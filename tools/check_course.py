@@ -1,7 +1,7 @@
 import re, sys
 from pathlib import Path
 from html.parser import HTMLParser
-ROOT = Path("/Users/rynno/teach/ai-context-engineering")
+ROOT = Path(__file__).resolve().parent.parent
 files = sorted(list((ROOT/"lessons").glob("*.html")) + list((ROOT/"reference").glob("*.html")))
 ids = {}
 class P(HTMLParser):

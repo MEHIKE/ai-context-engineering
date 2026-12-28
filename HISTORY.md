@@ -1,3 +1,15 @@
+# 2026-12-28 - README ja kontrollskripti tee
+
+## Files Changed
+
+- `README.md` (uus, versioon 1): kursuse sisu, kellele see on, projekti struktuur, alustamise järjekord, kontrolli ja vaate käsud, harjutuste käivitamine.
+- `tools/check_course.py`: kõva kodutee `ROOT` asendatud asukohast tuletatud teega (`Path(__file__).resolve().parent.parent`). Tulemus: `PROBLEMS: 0`.
+
+## Result
+
+- Repo juur on kirjeldatud, uus külastaja näeb kohe sisu ja alustamise järjekorda.
+- Avalikus repos ei ole enam kasutaja kodukausta teed.
+
 # 2026-12-27 - Kviisi õige vastuse järjekord tasakaaluks
 
 ## Issues Fixed

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cases/0014/test_f2.py</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/kujundus.js"></script>
+</head>
+<body>
+<!-- Genereeritud tools/md_vaade.py abil. Ära muuda käsitsi. -->
+<p class="allikas"><a href="../../../index.html">Avaleht</a> · <a href="../../index.html">Vaadatavad failid</a> · allikas: <code>cases/0014/test_f2.py</code></p>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" aria-selected="true" data-tab="vaade">Vaade</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="toor">Toorsisu</button>
+</div>
+<main id="vaade">
+<h1>cases/0014/test_f2.py</h1>
+<pre><code class="language-python">from datetime import date
+from search import filter_by_date
+def test_byDate():
+    # vahemik kaasaarvatud: 31. jaanuar peab olema sees
+    orders = [{&quot;id&quot;: 1, &quot;date&quot;: date(2026, 1, 5)}, {&quot;id&quot;: 2, &quot;date&quot;: date(2026, 1, 31)}, {&quot;id&quot;: 3, &quot;date&quot;: date(2026, 2, 1)}]
+    assert [o[&quot;id&quot;] for o in filter_by_date(orders, date(2026, 1, 1), date(2026, 1, 31))] == [1, 2]
+
+</code></pre>
+</main>
+<pre id="toor" hidden>from datetime import date
+from search import filter_by_date
+def test_byDate():
+    # vahemik kaasaarvatud: 31. jaanuar peab olema sees
+    orders = [{&quot;id&quot;: 1, &quot;date&quot;: date(2026, 1, 5)}, {&quot;id&quot;: 2, &quot;date&quot;: date(2026, 1, 31)}, {&quot;id&quot;: 3, &quot;date&quot;: date(2026, 2, 1)}]
+    assert [o[&quot;id&quot;] for o in filter_by_date(orders, date(2026, 1, 1), date(2026, 1, 31))] == [1, 2]
+</pre>
+<script>
+document.querySelectorAll('[data-tab]').forEach(function (nupp) {
+  nupp.addEventListener('click', function () {
+    document.querySelectorAll('[data-tab]').forEach(function (n) {
+      n.setAttribute('aria-selected', n === nupp ? 'true' : 'false');
+    });
+    document.getElementById('vaade').hidden = nupp.dataset.tab !== 'vaade';
+    document.getElementById('toor').hidden = nupp.dataset.tab !== 'toor';
+  });
+});
+</script>
+<script src="../../../assets/nav.js"></script>
+</body>
+</html>

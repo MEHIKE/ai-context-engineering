@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0028. Võrdlus, eelised ja otsus</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+
+<h1>Võrdlus, eelised ja otsus</h1>
+<p class="lede">Umbes 30 minutit. Pärast seda oskad võrrelda kolme lähenemist (vibe coding, kontekstipõhine, spec-driven), tead tööriistade erinevusi, oskad nimetada eelised ja puudused tõendite tasemega ning oskad otsustada ülesande järgi.</p>
+<p class="allikas">Viimati uuendatud: 2026-12-27, versioon 13.</p>
+
+<div class="callout">
+  <strong>Üks lause, mida pead meeles pidama</strong>
+  Ükski lähenemine ei ole kõigile parim. Otsus sõltub ülesande suurusest, eluajast ja riskist. Eelised ja puudused tuleb nimetada koos tõendite tasemega.
+</div>
+
+<h2 id="lahenemised">1. Kolm lähenemist</h2>
+<table>
+  <tr><th>Mõõde</th><th>Vibe coding</th><th>Kontekstipõhine (<a href="0001-luba-on-frontmatter.html">0001</a>-<a href="0018-kontekst-suur-migratsioon.html">0018</a>)</th><th>Spec-driven</th></tr>
+  <tr><td>Algus</td><td>prompt ja kohe kood</td><td>plaan enne koodi</td><td>spec enne koodi</td></tr>
+  <tr><td>Artefakt</td><td>vestlus</td><td>plaan, juhend, skillid</td><td>spec, plaan, ülesanded</td></tr>
+  <tr><td>Kontroll</td><td>inimene vaatab pärast</td><td>verify-käsk, reviewer</td><td>spec vs kood, testid, ülevaatus igal etapil</td></tr>
+  <tr><td>Sobib</td><td>visand, uurimus</td><td>igapäevane arendus</td><td>suur funktsioon, pikaealine süsteem</td></tr>
+  <tr><td>Hooldus</td><td>puudub</td><td>plaan logis</td><td>spec-first aegub; spec-anchored elab</td></tr>
+  <tr><td>Peamine risk</td><td>"unmaintainable, defective, one-off code" (TW)</td><td>kontekst kaob, juhend vananeb</td><td>üleformaliseerimine, dokumendid, lahknevus</td></tr>
+</table>
+<p>Vibe coding ja kontekstipõhine ei ole vastandid. Kontekstipõhine on vibe coding, millele on lisatud plaan ja kontroll. Spec-driven lisab kihi, mis asub plaani ees.</p>
+
+<h2 id="tooriistad">2. Tööriistad</h2>
+<table>
+  <tr><th>Mõõde</th><th>Oma mall</th><th>GitHub spec-kit</th><th>Kiro (AWS)</th><th>Tessl</th></tr>
+  <tr><td>Mis see on</td><td>kaustad ja mallid</td><td>CLI ja käsud agendis, MIT</td><td>IDE (VS Code fork)</td><td>CLI ja MCP server</td></tr>
+  <tr><td>Failid</td><td><code>docs/specs/</code>, <code>docs/plans/</code></td><td><code>specs/&lt;haru&gt;/</code>, <a href="../vaade/cases/0021/kontekst/.specify/memory/constitution.html"><code>memory/constitution.md</code></a></td><td><code>.kiro/specs/&lt;funktsioon&gt;/</code>: requirements.md, design.md, tasks.md</td><td>spec-fail ja kood 1:1 (Fowler)</td></tr>
+  <tr><td>Voog</td><td>sina määrad</td><td>constitution, specify, clarify, plan, checklist, tasks, analyze, implement, converge</td><td>Requirements-First või Design-First (valitakse loomisel)</td><td>spec, edit, build</td></tr>
+  <tr><td>Integratsioon</td><td>Claude ja Copilot</td><td>41 tööriista, sh Claude ja Copilot</td><td>Kiro IDE</td><td>mitu assistenti (Fowler)</td></tr>
+  <tr><td>Staatus</td><td>meie</td><td>avalik; viimase release'i kuupäev ei ole nähtav</td><td>dokumentatsioon 2026</td><td>private beta (Fowler 2025)</td></tr>
+  <tr><td>Ülevaatus</td><td>sina igal sammul</td><td>inimene igal sammul (README)</td><td>faasi kinnitus, Review-nupp</td><td>mitte kirjeldatud</td></tr>
+  <tr><td>Bugi</td><td>plaan ja verify</td><td>eraldi bugi voog (extension)</td><td>Bugfix Spec</td><td>-</td></tr>
+  <tr><td>Hinnang (Fowler)</td><td>-</td><td>"richer orchestration", "a LOT of markdown files"</td><td>"mostly spec-first"</td><td>"spec-anchored", tulemused ebaselged</td></tr>
+</table>
+<p><em>Fowler kirjutab 2025 septembris tehtud katsest. Tööriistad muutuvad kiiresti, seega kontrolli enne otsust praegust seisu (vt <a href="../reference/viimased-muutused.html">viimased muutused</a>).</em></p>
+
+<p>Thoughtworks Technology Radar (nov 2026 uuendus) liigitab OpenSpec-i ringi Trial. Ringi tähendus Radaris on, et tööriista tasub proovida projektil, mis talub riski. Radar märgib, et persistentse spec'i hoidmine nõuab distsipliini ja et agendid genereerivad spec-faile liiga palju. Ta soovitab ka tööriista vajadust ümber hinnata, kui agendid paranevad (<a href="https://thoughtworks.com/en-us/radar/tools/openspec">Thoughtworks Radar: OpenSpec</a>, kontrollitud 2026-12-27).</p>
+
+<h2 id="eelised">3. Eelised</h2>
+<p>Allikad on tähistatud: TW = Thoughtworks, AR = arXiv, FW = Fowler, KI = Kiro dokumentatsioon, OS = Osmani.</p>
+<ul>
+  <li><strong>Ebaselgus väheneb.</strong> Spec sunnib nõuded enne koodi välja. "Clear specifications can still help reduce model hallucinations and produce more robust code" (TW).</li>
+  <li><strong>Jagatud tõe-allikas.</strong> Spec on inimesele ja AI-le ühine viide (FW).</li>
+  <li><strong>Lühem tagasiside tsükkel.</strong> "shorter and effective" tagasiside kui puhas vibe coding (TW).</li>
+  <li><strong>Testitavus.</strong> EARS ja acceptance criteria teevad nõuded kontrollitavaks (KI, OS).</li>
+  <li><strong>Kontrollpunktid.</strong> Inimene vaatab igal etapil (AR, KI).</li>
+  <li><strong>Hooldus.</strong> Spec-anchored hoiab dokumentatsiooni koodiga kooskõlas (AR).</li>
+  <li><strong>Tokenisäästlikkus.</strong> "it can help save tokens" (TW). Osmani hoiatab, et rohkem tokeneid ei tähenda alati paremat.</li>
+</ul>
+
+<h2 id="puudused">4. Puudused ja riskid</h2>
+<ul>
+  <li><strong>Üleformaliseerimine.</strong> "over-formalized specs can cause unnecessary trouble, and slow down change and feedback cycles" (TW).</li>
+  <li><strong>Dokumentide hulk.</strong> Fowler: "I'd rather review code than all these markdown files" (FW).</li>
+  <li><strong>Ei ole ühtset voogu.</strong> "there's a lack of consensus on the 'correct' spec-driven development workflow" (TW).</li>
+  <li><strong>Hindamist ei ole.</strong> "there's not yet a systematic way to evaluate specs as we do with evals" (TW).</li>
+  <li><strong>Mitte-determinism.</strong> "Code generation from spec to LLMs isn't deterministic" (TW).</li>
+  <li><strong>Vale spec annab truu, aga vale tulemuse.</strong> Test kontrollib ainult vastavust specile (AR).</li>
+  <li><strong>Agent ei järgi kõiki juhiseid.</strong> Fowler: "I frequently saw the agent ultimately not follow all the instructions."</li>
+  <li><strong>Väike töö ei sobi.</strong> Fowler: "neither of them is suitable for the majority of real life coding problems". Kiro: Feature Spec "not ideal" bugi ja uurimuse jaoks.</li>
+  <li><strong>Completed ei tähenda valmis.</strong> Workflow'i staatus <code>completed</code> tähendab, et sammud lõppesid. Testid võivad olla punased ja ülesanded lahti. Meie katses oli implement <code>completed</code>, kuigi T022 jäi lahti (<a href="0025-spec-kit-workflow.html">0025</a>, jaotis 10). Valmis on siis, kui review on OK ja testid läbivad (<a href="0025-spec-kit-workflow.html">0025</a>, jaotis 11).</li>
+  <li><strong>Brownfield on raskem.</strong> Fowler (15.10.2025): kolmest proovitud tööriistast kahe puhul oli olemasoleva koodi sisseviimine veel rohkem tööd. Brownfield'i kasutust on raske hinnata.</li>
+  <li><strong>Tõendid on nõrgad.</strong> arXiv: "no original experiments". Juhtumid mõõtmata, üks väide 75% tsükliaja kohta ilma baseline'ita.</li>
+</ul>
+
+<h3>Spec-teater: märgid</h3>
+<p>Artikli autori termin (Wasowski, 2026-11-16, sekundaarne). Märgid, et spec on vormi jaoks, mitte töö jaoks:</p>
+<ul>
+  <li>Spec kirjutatakse pärast otsust, mitte enne seda.</li>
+  <li>Ülevaade ei muuda specit ühegi korra.</li>
+  <li>Keegi ei oska öelda, millist klauslit PR täidab.</li>
+  <li>Specide arv on ainus mõõdik.</li>
+</ul>
+<p>Artikli soovitatud mõõdik: vale failide arv agendi commit'ides ja hetk, kui ülevaataja tsiteerib spec-i klauslit, mitte ei küsi kavatsust.</p>
+
+<h2 id="millal">5. Millal kasutada</h2>
+<table>
+  <tr><th>Ülesanne</th><th>Soovitus</th><th>Põhjus</th></tr>
+  <tr><td>Väike parandus, üks fail</td><td>kontekstipõhine</td><td>spec oleks lisatöö (FW, AR)</td></tr>
+  <tr><td>Keskmine muudatus, mitu faili</td><td>kontekstipõhine, plaan kirjalikult</td><td>plaan katab vajaduse</td></tr>
+  <tr><td>Uus funktsioon, selge eesmärk</td><td>spec-first, lühike spec, plaan, ülesanded</td><td>nõuded vähendavad ebaselgust</td></tr>
+  <tr><td>Suur mitme osaga süsteem</td><td>spec-anchored</td><td>AR: sweet spot pikaealistele süsteemidele</td></tr>
+  <tr><td>Uurimus, ebaselge eesmärk</td><td>ära kasuta spec-i enne uurimist</td><td>KI: "not ideal"</td></tr>
+  <tr><td>Bugi</td><td>bugi kirjeldus ja test</td><td>KI: Bugfix Spec eraldi</td></tr>
+</table>
+
+<h2 id="kriitika">6. Kriitika ja lahtised küsimused</h2>
+<ul>
+  <li><strong>Terminoloogia.</strong> "semantically diffused" (FW).</li>
+  <li><strong>Waterfall?</strong> TW nimetab SDD-d mõnikord "return to waterfall". Autor ei nõustu, aga küsimus jääb lahtiseks.</li>
+  <li><strong>Kes kirjutab?</strong> Arendaja, tootejuht või mõlemad (FW).</li>
+  <li><strong>MDD (mudelipõhine arendus) paralleel.</strong> Fowler: spec-as-source võib saada MDD puudused: jäikus ja mitte-determinism.</li>
+  <li><strong>Viimane küsimus.</strong> Fowler: "Are we making something worse in the attempt of making it better?"</li>
+</ul>
+
+<h2 id="toendid">7. Tõendite tase</h2>
+<p>Iga väide peab olema hinnatud tõendi tasemega. Kasuta seda tabelit, kui keegi küsib "kas see on tõestatud?".</p>
+<table>
+  <tr><th>Väide</th><th>Kust</th><th>Tõend</th><th>Hinnang</th></tr>
+  <tr><td>SDD vähendab ebaselgust</td><td>TW, AR</td><td>loogika ja argumendid, mitte katse</td><td>mõistlik, tõendamata</td></tr>
+  <tr><td>SDD säästab tokeneid</td><td>TW</td><td>väide</td><td>tõendamata</td></tr>
+  <tr><td>Spec-anchored sobib tootmissüsteemidele</td><td>AR</td><td>autori arvamus ja juhtumid</td><td>nõrk tõend</td></tr>
+  <tr><td>75% tsükliaja lühenemine</td><td>AR, juhtum</td><td>baseline puudub</td><td>mõõtmata</td></tr>
+  <tr><td>Kiro bugi ja funktsiooni spec sobivus</td><td>KI</td><td>vendori dokumentatsioon</td><td>vendori väide</td></tr>
+  <tr><td>spec-kit'i "richer orchestration"</td><td>FW</td><td>autori tähelepanek</td><td>kvalitatiivne</td></tr>
+</table>
+<p>Meie kursuse kontekstipõhine lähenemine on samuti mõõtmata. Kõigi kolme kohta kehtib sama reegel: katseta ise ja mõõda (vt <a href="0013-juhend-on-hupotees.html">0013</a> ja <a href="0012-mootmine.html">0012</a>).</p>
+
+<h3>Meie mõõtmised (2026-12-23)</h3>
+<p>Üks väike näide, üks inimene, üks kord. See tõendab, et voog töötab ja mis see maksab. See ei tõenda tootlikkust, sest käsitsi ajakulu ei mõõtnud.</p>
+<table>
+  <tr><th>Mida mõõtsime</th><th>Tulemus</th><th>Krediidid</th><th>Aeg</th></tr>
+  <tr><td>Constitution, 3 põhimõtet (<a href="0021-spec-kit-labor.html">0021</a>)</td><td>Valmis, muudeti ainult constitution.md</td><td>17,58</td><td>42 s</td></tr>
+  <tr><td>Workflow kuni spec-gate (specify)</td><td>Spec: 3 kasutajalugu, 10 nõuet, 5 edukriteeriumi</td><td>14,19</td><td>44 s</td></tr>
+  <tr><td>Plan, pärast spec-approve</td><td>Plan, tehnoloogiapinn eeldusena</td><td>18,48</td><td>1 min 4 s</td></tr>
+  <tr><td>Tasks ja implement, pärast plan-approve</td><td>23 ülesannet, 22 tehtud. 3 testifaili, 23 testi läbi</td><td>53,76</td><td>6 min 47 s</td></tr>
+  <tr><td>Teine workflow kuni spec-gate, reject</td><td>Staatus aborted, plaani ei tekkinud</td><td>13,47</td><td>43 s</td></tr>
+</table>
+<p>Kokku umbes 117 krediiti. Iga rida on eraldi käivitus, mitte sama katse kordus. Kõik mõõtmised on 2026-12-23 scratch-koopiatel. Vt <a href="0025-spec-kit-workflow.html">0025</a>, jaotis 10, kus on käsud ja väljundid.</p>
+
+<h2 id="harjutus">8. Harjutus: kolm juhtumit, üks otsus</h2>
+
+<p>Ülesanne: kolm juhtumit (A, B, C) ja iga juhtumi kohta lähenemine. Otsuse kontroll loeb otsuse kirjet ja ütleb, kas neli osa on olemas. Juhtumid on kirjeldatud, mitte lahendatud koodina.</p>
+
+<h3>Variant 1: kontekstipõhine (otsus suuruse ja riskiga)</h3>
+<p>Juhtum B (CSV eksport, viis nõuet, kaks rolli). Otsus, mis põhjendab ainult sõnaga "parem":</p>
+<pre><code>Otsus: spec-driven.
+Põhjus: parem.
+
+$ python3 <a href="../vaade/cases/0028/otsus_check.html">otsus_check.py</a> <a href="../vaade/cases/0028/otsus_halb.html">otsus_halb.txt</a>
+FAIL: otsuses puuduvad: Mõõdik:, Ülevaatus:
+exit=1</code></pre>
+<p>Sama juhtum, põhjus suurusest ja riskist, mõõdik ja ülevaatus lisatud:</p>
+<pre><code>Otsus: spec-first ülesandele "CSV eksport".
+Põhjus: suurus keskmine, risk on rolliõigused.
+Mõõdik: õiguste test R3 roheline.
+Ülevaatus: 2027-03-31.
+
+$ python3 <a href="../vaade/cases/0028/otsus_check.html">otsus_check.py</a> <a href="../vaade/cases/0028/spec_otsus.html">spec_otsus.txt</a>
+OK: neli osa on olemas</code></pre>
+<p><strong>Mis muutus:</strong> "parem" ei ole põhjus ja otsus ilma mõõdiku ja ülevaatuseta kehtib igavesti. Kontroll ei tea, kas otsus on õige, aga teab, et see on kirjas.</p>
+
+<h3>Variant 2: spec-driven (ülevaatus kalendrisse)</h3>
+<p>Otsus on sama, mis variandis 1, aga ülevaatus on lisaks kalendrisse või piletisse. Kontroll ei näe kalendrit, seega peab inimene selle kinnitama. Kontroll läbib ka siis, kui kalender puudub, sest ta näeb ainult faili.</p>
+
+<h3>Sinu katse</h3>
+<ol>
+  <li>
+    <p><strong>Kontrolli oma otsus.</strong> Kopeeri <a href="../vaade/cases/0028/otsus_check.html"><code>otsus_check.py</code></a> ja oma otsuse fail. Käivita ja kirjuta välja FAIL-id.</p>
+    <p><em>Oodatud tulemus:</em> puuduvad osad annavad FAIL. Kui OK, kontrolli, et iga osa on sisult täidetud, mitte pealkirjana.</p>
+    <p><em>Levinud viga:</em> kirjutad pealkirjad ja jätad sisu tühjaks.</p>
+  </li>
+  <li>
+    <p><strong>Võrdle kahte juhtumit.</strong> Vali juhtum A ja C, kirjuta mõlemale otsus neli osa ja käivita kontroll.</p>
+    <p><em>Oodatud tulemus:</em> OK mõlemal. Mõõdik "kiirus" on liiga üldine: mõõdik peab olema kontrollitav.</p>
+    <p><em>Levinud viga:</em> mõõdikuks kirjutad "kvaliteet". Kvaliteeti ei saa kontrollida, õiguste test saab.</p>
+  </li>
+  <li>
+    <p><strong>Vasta.</strong> Miks on ülevaatuse kuupäev otsuse osa? Kirjuta üks lause.</p>
+    <p><em>Oodatud vastus:</em> otsus ilma ülevaatuseta kehtib igavesti, ka siis, kui olukord muutub. Kuupäev paneb otsuse ajas kontrollima.</p>
+  </li>
+</ol>
+
+<p><strong>Kontroll:</strong> kontrolli väljund FAIL ja OK otsuse kohta, kahe juhtumi otsus ja sinu vastus nimetab ülevaatuse kuupäeva eesmärki.</p>
+
+<h2 id="otsus">9. Otsuse kirjutamine</h2>
+<p>Otsus kirjutatakse <a href="../vaade/templates/HISTORY.html"><code>HISTORY.md</code></a>-sse või <code>docs/</code> kausta. Mudel on lühike ja vastab neljale küsimusele. Näide juhtumile B:</p>
+<pre><code>Otsus: spec-first ülesandele "CSV eksport".
+Põhjus: suurus keskmine (5 nõuet, 3 faili), risk on rolliõigused, eluiga püsiv.
+Mõõdik: õiguste test (R3) on roheline; baseline: eksporditud kirjete arv kahe rolliga, käsitsi kontrollitud.
+Ülevaatus: 2027-03-31 või pärast esimest eksporti, mis tuli kasutajalt.</code></pre>
+<p>Kirjuta oma otsus samas vormis. Ülevaatuse kuupäev on oluline: see paneb otsuse ajas kontrollima. Otsus ilma ülevaatuseta jääb igavesti kehtima, ka siis, kui olukord muutub.</p>
+<p><em>Levinud viga:</em> otsus on "Põhjus: sest see on parem". Põhjus peab olema suurus, eluiga või risk, mitte hinnang.</p>
+
+<p><strong>Kontroll:</strong> kolm juhtumit on vastatud kolme küsimusega, igaühel on lähenemine, kaks eelist ja puudus, kolleegi või iseenda võrdlus on kirjas, mõõdikud või küsimused on olemas ja otsus on kirjutatud nelja küsimusega, ülevaatuse kuupäevaga.</p>
+
+<h2 id="kusimused">10. Kontroll arusaamisest</h2>
+
+<div class="quiz" data-correct="B" data-why="Allikad ei tõesta seda. Juhtumid on mõõtmata ja väited on autorite omad. Hoia see tõendi tase meeles.">
+  <p class="q">1. Kolleeg väidab: "SDD säästab alati aega." Mis on õige vastus?</p>
+  <ol>
+    <li><button data-answer="A">Jah, arXiv tõestab 75% kokkuhoiu</button></li>
+    <li><button data-answer="B">Allikad ei tõesta seda. Juhtumid on mõõtmata ja väited on autorite omad</button></li>
+    <li><button data-answer="C">Jah, Thoughtworks mõõtis seda</button></li>
+    <li><button data-answer="D">Ei kunagi, SDD on aja raiskamine</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="quiz" data-correct="C" data-why="Spec-driven ei sobi uurimisele ega ebaselge eesmärgiga tööle, sest spec eeldab selget eesmärki. Kiro dokumentatsioon ütleb seda ise.">
+  <p class="q">2. Millal EI ole spec-driven mõistlik?</p>
+  <ol>
+    <li><button data-answer="A">Suur mitme osaga funktsioon</button></li>
+    <li><button data-answer="B">Pikaealine toode</button></li>
+    <li><button data-answer="C">Uurimus, kus eesmärk on veel ebaselge</button></li>
+    <li><button data-answer="D">Nõuded on selged ja testitavad</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="quiz" data-correct="D" data-why="Üleformaliseerimine aeglustab tagasisidet (TW). Lihtsusta: jaota, eemalda vajalik-mitte juhud ja kaalu, kas funktsioon sobib spec-driven'ile.">
+  <p class="q">3. Spec on 20 lehekülge ja ülevaataja ei jaksa seda lugeda. Mis on õige?</p>
+  <ol>
+    <li><button data-answer="A">Kiirenda ülevaatust, sest dokumente on palju</button></li>
+    <li><button data-answer="B">Pikem spec on alati parem</button></li>
+    <li><button data-answer="C">Jäta ülevaade ära</button></li>
+    <li><button data-answer="D">Lihtsusta: jaota tükkideks, eemalda juhud, mida pole vaja, ja kaalu, kas funktsioon sobib spec-driven'ile</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<h2 id="allikas">11. Allikad</h2>
+<ul>
+  <li>Fowler ja Böckeler, <a href="https://www.martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html">Understanding Spec-Driven-Development: Kiro, spec-kit, and Tessl</a> (15.10.2025). Kontrollitud 2026-12-23.</li>
+  <li>Thoughtworks, Liu Shangqi, <a href="https://www.thoughtworks.com/en-ca/insights/blog/agile-engineering-practices/spec-driven-development-unpacking-2025-new-engineering-practices">Spec-driven development: Unpacking one of 2025's key new AI-assisted engineering practices</a> (04.12.2025). Kontrollitud 2026-12-23.</li>
+  <li>Piskala, <a href="https://arxiv.org/html/2602.00180v1">arXiv:2602.00180</a> (30.01.2026). Kontrollitud 2026-12-23.</li>
+  <li>Osmani, <a href="https://addyosmani.com/blog/good-spec/">How to write a good spec for AI agents</a> (13.01.2026). Kontrollitud 2026-12-23.</li>
+  <li>Kiro, <a href="https://kiro.dev/docs/specs/">Specs</a> (kiro.dev). Kontrollitud 2026-12-23. Vendori dokumentatsioon.</li>
+  <li>GitHub spec-kit, <a href="https://github.com/github/spec-kit">README</a> ja <a href="https://github.github.io/spec-kit/quickstart.html">quickstart</a>. Kontrollitud 2026-12-23.</li>
+  <li><a href="https://thoughtworks.com/en-us/radar/tools/openspec">Thoughtworks Radar: OpenSpec (Trial, nov 2026 uuendus), kontrollitud 2026-12-27</a></li>
+</ul>
+
+<h2 id="viited">12. Edasi lugemiseks</h2>
+<ul>
+  <li><a href="../reference/spec-driven.html">Spec-driven arendus: juhend</a>, jaotised 3, 7 ja 9</li>
+  <li><a href="0021-spec-kit-labor.html">0021, spec-kit praktikas</a></li>
+  <li><a href="../reference/arendusvoog.html">Arendusvoog</a> (kontekstipõhine voog)</li>
+  <li><a href="../reference/katsetused.html">Katsete register: spec-kit, tulemused ja krediidid</a></li>
+</ul>
+
+<div class="next-step">
+  <p>Küsi mulle järgmisena, kui midagi on segane.</p>
+  <p>Kui oled kolm juhtumit lahendanud, kirjuta otsus <a href="../vaade/templates/HISTORY.html"><code>HISTORY.md</code></a>-sse. Spec-driven moodul lõpeb siin. Kasutusele võtmine: <a href="../reference/sisseviimine.html">sisseviimine olemasolevasse projekti</a>.</p>
+</div>
+
+<script src="../assets/quiz.js"></script>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

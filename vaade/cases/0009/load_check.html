@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cases/0009/load_check.py</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/kujundus.js"></script>
+</head>
+<body>
+<!-- Genereeritud tools/md_vaade.py abil. Ära muuda käsitsi. -->
+<p class="allikas"><a href="../../../index.html">Avaleht</a> · <a href="../../index.html">Vaadatavad failid</a> · allikas: <code>cases/0009/load_check.py</code></p>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" aria-selected="true" data-tab="vaade">Vaade</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="toor">Toorsisu</button>
+</div>
+<main id="vaade">
+<h1>cases/0009/load_check.py</h1>
+<pre><code class="language-python">import json, sys
+s = json.load(open(sys.argv[1], encoding=&quot;utf-8&quot;))
+allow = s.get(&quot;permissions&quot;, {}).get(&quot;allow&quot;, [])
+deny = s.get(&quot;permissions&quot;, {}).get(&quot;deny&quot;, [])
+probs = []
+if any(a in (&quot;Bash&quot;, &quot;Bash(*)&quot;) or a.startswith(&quot;Bash(git *&quot;) for a in allow):
+    probs.append(&quot;laiad allow-reeglid: &quot; + &quot;, &quot;.join(a for a in allow if &quot;*&quot; in a or a == &quot;Bash&quot;))
+if not any(&quot;git push&quot; in d for d in deny):
+    probs.append(&quot;deny puudub: git push&quot;)
+if probs:
+    print(&quot;FAIL:&quot;, &quot;; &quot;.join(probs)); sys.exit(1)
+print(&quot;OK: allow&quot;, allow, &quot;| deny&quot;, deny)
+
+</code></pre>
+</main>
+<pre id="toor" hidden>import json, sys
+s = json.load(open(sys.argv[1], encoding=&quot;utf-8&quot;))
+allow = s.get(&quot;permissions&quot;, {}).get(&quot;allow&quot;, [])
+deny = s.get(&quot;permissions&quot;, {}).get(&quot;deny&quot;, [])
+probs = []
+if any(a in (&quot;Bash&quot;, &quot;Bash(*)&quot;) or a.startswith(&quot;Bash(git *&quot;) for a in allow):
+    probs.append(&quot;laiad allow-reeglid: &quot; + &quot;, &quot;.join(a for a in allow if &quot;*&quot; in a or a == &quot;Bash&quot;))
+if not any(&quot;git push&quot; in d for d in deny):
+    probs.append(&quot;deny puudub: git push&quot;)
+if probs:
+    print(&quot;FAIL:&quot;, &quot;; &quot;.join(probs)); sys.exit(1)
+print(&quot;OK: allow&quot;, allow, &quot;| deny&quot;, deny)
+</pre>
+<script>
+document.querySelectorAll('[data-tab]').forEach(function (nupp) {
+  nupp.addEventListener('click', function () {
+    document.querySelectorAll('[data-tab]').forEach(function (n) {
+      n.setAttribute('aria-selected', n === nupp ? 'true' : 'false');
+    });
+    document.getElementById('vaade').hidden = nupp.dataset.tab !== 'vaade';
+    document.getElementById('toor').hidden = nupp.dataset.tab !== 'toor';
+  });
+});
+</script>
+<script src="../../../assets/nav.js"></script>
+</body>
+</html>

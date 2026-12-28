@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tööriistade kaart: Claude Code ja GitHub Copilot</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+
+<h1>Tööriistade kaart: Claude Code ja GitHub Copilot</h1>
+<p class="lede">Kus iga asi elab mõlemas tööriistas. Veerus "Allikas" on kuupäev, millal kontrolliti. Detailid on eraldi kaartides: <a href="instruction-layers.html">juhendite kihid</a>, <a href="agent-roles.html">agendirollid</a>, <a href="permissions.html">load</a>, <a href="glossary.html">sõnastik</a>.</p>
+<p class="allikas">Viimati uuendatud: 2026-12-26, versioon 4.</p>
+
+<h2 id="juhend">Juhised</h2>
+<table>
+  <tr><th>Asi</th><th>Claude Code</th><th>GitHub Copilot</th><th>Allikas</th></tr>
+  <tr><td>Repo-laiune</td><td><a href="../vaade/templates/CLAUDE.html"><code>CLAUDE.md</code></a> projekti juures</td><td><code>.github/<a href="../vaade/templates/copilot-instructions.html">copilot-instructions.md</a></code></td><td>2026-12-23</td></tr>
+  <tr><td>Ainult teatud failidele</td><td><code>.claude/rules/*.md</code> koos <code>paths</code>-iga</td><td><code>.github/instructions/*.instructions.md</code> koos <code>applyTo</code>-ga</td><td>2026-12-23</td></tr>
+  <tr><td>Agendi juhend</td><td><a href="../vaade/templates/AGENTS.html"><code>AGENTS.md</code></a> (vaikimisi ainult ilma <a href="../vaade/templates/CLAUDE.html">CLAUDE.md</a>-ta)</td><td><a href="../vaade/templates/AGENTS.html"><code>AGENTS.md</code></a>, <a href="../vaade/templates/CLAUDE.html"><code>CLAUDE.md</code></a>, <code>GEMINI.md</code> (keskkonniti erinev)</td><td>2026-12-23</td></tr>
+  <tr><td>Isiklik</td><td><code>~/.claude/CLAUDE.md</code></td><td><code>~/.copilot/copilot-instructions.md</code> (CLI)</td><td>2026-12-23</td></tr>
+  <tr><td>Kohalik, mitte commit</td><td><code>./CLAUDE.local.md</code></td><td>pole kinnitatud</td><td>2026-12-23</td></tr>
+  <tr><td>Organisatsioon</td><td>managed policy</td><td>organisatsiooni juhised (ainult GitHub.com)</td><td>2026-12-23</td></tr>
+</table>
+
+<h2 id="agents">Agendid</h2>
+<table>
+  <tr><th>Asi</th><th>Claude Code</th><th>GitHub Copilot</th><th>Allikas</th></tr>
+  <tr><td>Asukoht (repo)</td><td><code>.claude/agents/*.md</code></td><td><code>.github/agents/*.agent.md</code></td><td>2026-12-23</td></tr>
+  <tr><td>Tööriistad</td><td><code>tools: Read, Grep, Glob, Bash</code></td><td><code>tools: ["read", "search", "execute"]</code>. Puudub = kõik. Tühi = ükski.</td><td>2026-12-23</td></tr>
+  <tr><td>Mudel agendis</td><td><code>model: haiku</code></td><td><code>model</code> (vt mudeli kaart). Ei muuda peamist sessiooni.</td><td>2026-12-23</td></tr>
+  <tr><td>Käivitus</td><td>kirjelduse järgi või nimega promptis</td><td><code>/agent</code>, nimega promptis, või <code>copilot --agent NIMI</code></td><td>2026-12-23</td></tr>
+  <tr><td>Keha piir</td><td>soovitus alla 200 rea (juhendid)</td><td>30 000 tähemärki</td><td>2026-12-23</td></tr>
+  <tr><td>Sünkroon</td><td colspan="2">Sinu sünkroonimisskript teisendab tööriistanimed (<a href="sync-checklist.html">kontrollnimekiri</a>)</td><td>kursuse näide</td></tr>
+</table>
+
+<h2 id="skillid">Skillid</h2>
+<table>
+  <tr><th>Asi</th><th>Claude Code</th><th>GitHub Copilot</th><th>Allikas</th></tr>
+  <tr><td>Skill</td><td><code>.claude/skills/NIMI/SKILL.md</code></td><td><code>.github/skills/NIMI/SKILL.md</code></td><td>kursuse näide</td></tr>
+</table>
+
+<h2 id="mudelid">Mudelid</h2>
+<p>Vaata <a href="model-criteria.html">mudeli valiku kriteeriume</a>. Nimekiri muutub. Kontrolli elavat lehte.</p>
+
+<h2 id="load">Load</h2>
+<p>Vaata <a href="permissions.html">load ja permissions</a>. Claude: deny, ask, allow. Seadete failid: managed, käsurea, local, project, user. Copilot: deny võidab allow-d. Assisted-režiim ja failipääs: vt <a href="ai-security-checklist.html">AI turvakaart</a>.</p>
+
+<h2 id="lahtekoht">Allikas ja muudatuse reegel</h2>
+<p>Üks allikas, mida sünkroonitakse. Muuda <code>.claude</code> faili ja käivita sünk uuesti. Ära muuda <code>.github/agents</code> faili käsitsi, sest järgmine sünk kirjutab selle üle.</p>
+
+<script src="../assets/nav.js"></script>
+</body>
+</html>

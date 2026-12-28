@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cases/0008/prompt_check.py</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/kujundus.js"></script>
+</head>
+<body>
+<!-- Genereeritud tools/md_vaade.py abil. Ära muuda käsitsi. -->
+<p class="allikas"><a href="../../../index.html">Avaleht</a> · <a href="../../index.html">Vaadatavad failid</a> · allikas: <code>cases/0008/prompt_check.py</code></p>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" aria-selected="true" data-tab="vaade">Vaade</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="toor">Toorsisu</button>
+</div>
+<main id="vaade">
+<h1>cases/0008/prompt_check.py</h1>
+<pre><code class="language-python">import sys
+t = open(sys.argv[1], encoding=&quot;utf-8&quot;).read()
+osad = [&quot;Ebaõnnestus:&quot;, &quot;Tõene:&quot;, &quot;Keelatud:&quot;]
+puudu = [o for o in osad if o not in t]
+if puudu:
+    print(&quot;FAIL: puudu osad:&quot;, &quot;, &quot;.join(puudu)); sys.exit(1)
+print(&quot;OK: kõik kolm osa on olemas&quot;)
+
+</code></pre>
+</main>
+<pre id="toor" hidden>import sys
+t = open(sys.argv[1], encoding=&quot;utf-8&quot;).read()
+osad = [&quot;Ebaõnnestus:&quot;, &quot;Tõene:&quot;, &quot;Keelatud:&quot;]
+puudu = [o for o in osad if o not in t]
+if puudu:
+    print(&quot;FAIL: puudu osad:&quot;, &quot;, &quot;.join(puudu)); sys.exit(1)
+print(&quot;OK: kõik kolm osa on olemas&quot;)
+</pre>
+<script>
+document.querySelectorAll('[data-tab]').forEach(function (nupp) {
+  nupp.addEventListener('click', function () {
+    document.querySelectorAll('[data-tab]').forEach(function (n) {
+      n.setAttribute('aria-selected', n === nupp ? 'true' : 'false');
+    });
+    document.getElementById('vaade').hidden = nupp.dataset.tab !== 'vaade';
+    document.getElementById('toor').hidden = nupp.dataset.tab !== 'toor';
+  });
+});
+</script>
+<script src="../../../assets/nav.js"></script>
+</body>
+</html>

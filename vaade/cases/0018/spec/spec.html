@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>spec</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+<script src="../../../../assets/kujundus.js"></script>
+</head>
+<body>
+<!-- Genereeritud tools/md_vaade.py abil. Ära muuda käsitsi. -->
+<p class="allikas"><a href="../../../../index.html">Avaleht</a> · <a href="../../../index.html">Vaadatavad failid</a> · allikas: <code>cases/0018/spec/spec.md</code></p>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" aria-selected="true" data-tab="vaade">Vaade</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="toor">Toorsisu</button>
+</div>
+<main id="vaade">
+<p>R1. WHEN kaal on 0 kuni 5 kg, THE SYSTEM SHALL tagastada 7.5. Kontroll: test_five_kg_flat_rate.
+R2. WHEN kaal on üle 5 kg, THE SYSTEM SHALL arvutada 7.5 + (kaal - 5) * 1.2. Kontroll: test_seven_kg.
+R3. Negatiivne kaal: praegu 0.0. Kas see jääb? [kinnitatud: jääb 0.0, otsus 2026-12-25, kasutaja]
+R4. Migratsiooni ajal ei muudeta ühtegi vana väärtust. Kontroll: characterization_test.py roheline.</p>
+</main>
+<pre id="toor" hidden>R1. WHEN kaal on 0 kuni 5 kg, THE SYSTEM SHALL tagastada 7.5. Kontroll: test_five_kg_flat_rate.
+R2. WHEN kaal on üle 5 kg, THE SYSTEM SHALL arvutada 7.5 + (kaal - 5) * 1.2. Kontroll: test_seven_kg.
+R3. Negatiivne kaal: praegu 0.0. Kas see jääb? [kinnitatud: jääb 0.0, otsus 2026-12-25, kasutaja]
+R4. Migratsiooni ajal ei muudeta ühtegi vana väärtust. Kontroll: characterization_test.py roheline.
+</pre>
+<script>
+document.querySelectorAll('[data-tab]').forEach(function (nupp) {
+  nupp.addEventListener('click', function () {
+    document.querySelectorAll('[data-tab]').forEach(function (n) {
+      n.setAttribute('aria-selected', n === nupp ? 'true' : 'false');
+    });
+    document.getElementById('vaade').hidden = nupp.dataset.tab !== 'vaade';
+    document.getElementById('toor').hidden = nupp.dataset.tab !== 'toor';
+  });
+});
+</script>
+<script src="../../../../assets/nav.js"></script>
+</body>
+</html>

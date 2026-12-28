@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0016. Lead ja failid</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+
+<h1>Lead ja failid</h1>
+<p class="lede">Umbes 25 minutit. Pärast seda oskad juhtida mitut agenti nii, et kaks agenti ei kirjuta sama faili üle, tead, miks lead'i juhend on versioonitud, ja oskad valida mudeli agendi faili järgi.</p>
+<p class="allikas">Viimati uuendatud: 2026-12-27, versioon 16.</p>
+
+<div class="callout">
+  <strong>Üks lause, mida pead meeles pidama</strong>
+  Kaks kirjutajat samas failis ei anna viga. Esimese töö kaob vaikselt. Korraldus ja kontroll peavad selle ennetama, mitte tööriist.
+</div>
+
+<h2 id="oht">1. Miks see on oht</h2>
+<p>Copilot <code>/fleet</code> blogi kirjeldab: subagendid jagavad failisüsteemi, lukustust ei ole, ja "the last one to finish wins". Claude agent teams dokumentatsioon ütleb: kaks teammate'i, kes muudavad sama faili, viivad ülekirjutamiseni. Tööriist ei hoia sind kinni. Vt <a href="../reference/lead-ja-juhtimine.html">lead ja juhtimine</a>, jaotis 5.</p>
+
+<h2 id="kaitsed">2. Neli kaitset</h2>
+<ol>
+  <li><strong>Ennetus.</strong> Plaanis on omanik igale failile. Kahel sammul ei tohi olla sama fail. Kui on, järjesta need.</li>
+  <li><strong>Isoleerimine.</strong> Iga paralleelne kirjutaja saab oma git worktree'i. Claude: <code>isolation: worktree</code>. Copilot: <code>git worktree add</code> käsitsi.</li>
+  <li><strong>Kontroll.</strong> <a href="../vaade/templates/tools/check-owners.html"><code>tools/check-owners.sh fail1 fail2</code></a> loetleb kõik muudetud failid ja annab koodi 1, kui on lubamatu. Käivita pärast iga agenti.</li>
+  <li><strong>Ühendamine.</strong> <code>git merge</code> haru kaupa. Konflikt: peata ja küsi. Üle kirjutatud fail: loe praegune versioon ja rakenda oma muudatus uuesti.</li>
+</ol>
+
+<h2 id="juhend">3. Lead'i juhend on versioonitud</h2>
+<p>Juhend on <a href="../vaade/templates/docs/lead/LEAD.html"><code>docs/lead/LEAD.md</code></a>. Päises on <code>versioon</code>. Kui reegel muutub, teed uue versiooni, muudatuse Gitis ja kirje <a href="../vaade/templates/HISTORY.html"><code>HISTORY.md</code></a>-sse. Iga lead'i logikirje lisab rea <code>lead v&lt;versioon&gt;</code>. Nii näed hiljem, millise reegli järgi töö tehti.</p>
+<p>Enne esimest tööd vastab lead küsimusele: kas tööriist suudab juhtida? Kui alamagendid, mudeli määramine või isoleerimine ei tööta, tee kõik järjestikku. Esimene kontroll on skript <a href="../vaade/templates/tools/lead-preflight.html"><code>tools/lead-preflight.sh</code></a> (vt <a href="../reference/lead-ja-juhtimine.html">lead ja juhtimine</a>, jaotis 11).</p>
+
+<h2 id="mudel">4. Mudel failis</h2>
+<p>Mudel kuulub agendi faili, mitte promptu. Claude: <code>model: haiku</code>, <code>sonnet</code> või <code>opus</code>. Copilot: <code>model</code> väli (tekst). Väärtus on mudeli nimi, mida sinu plaan lubab; vaata lehelt supported models. Lead ei pea olema kallis mudel. Sisu teevad alamagendid. Tõsta mudelit ainult siis, kui odav ei tööta, ja kirjuta põhjus.</p>
+
+<h2 id="harjutus">5. Harjutus: kaks agenti, üks repo</h2>
+
+<p>Ülesanne: kaks agenti muudavad oma faile (agent A faili <a href="../vaade/cases/0016/kontekst-wt-a/a.html"><code>a.txt</code></a>, agent B faili <a href="../vaade/cases/0016/kontekst-wt-a/b.html"><code>b.txt</code></a>). Kumbki ei tohi puutuda teist faili. Keisid on päris git ja päris <a href="../vaade/cases/0016/kontekst-wt-a/tools/check-owners.html"><code>check-owners.sh</code></a> (kursuse mall). Kood ja väljundid on päris, aga ülesanne on näide.</p>
+
+<h3>Variant 1: kontekstipõhine (worktree ja check-owners iga agendi järel)</h3>
+<p>Iga agent töötab oma worktree'is ja käivitab kontrolli lubatud failidega. Agent B eksib ja muudab ka <a href="../vaade/cases/0016/kontekst-wt-a/a.html"><code>a.txt</code></a>:</p>
+<pre><code>$ ./<a href="../vaade/cases/0016/kontekst-wt-a/tools/check-owners.html">tools/check-owners.sh</a> <a href="../vaade/cases/0016/kontekst/b.html">b.txt</a>
+LUBAMATU muudatus: <a href="../vaade/cases/0016/kontekst/a.html">a.txt</a>
+exit=1</code></pre>
+<p>Agent B võtab muudatuse tagasi ja käivitab kontrolli uuesti:</p>
+<pre><code>$ git checkout -- <a href="../vaade/cases/0016/kontekst/a.html">a.txt</a> &amp;&amp; ./tools/check-owners.sh <a href="../vaade/cases/0016/kontekst/b.html">b.txt</a>
+OK: kõik muudatused on lubatud failid.
+exit=0</code></pre>
+<p>Pärast mõlema agendi committimist ühendab lead haru põhiharusse:</p>
+<pre><code>*   e13d387 Merge branches 'agent-a' and 'agent-b'
+|\
+| * d13342e agent B
+* | b1f9113 agent A</code></pre>
+<p><strong>Mis muutus:</strong> eksimus tuli välja enne ühendamist. Kontroll ei tea, kas agent oli õige, see teab ainult, kas tema fail on puutumata. Muudatused on eraldi, nii et ühendamine on puhas.</p>
+
+<h3>Variant 2: spec-driven (konflikt peatab, lead küsib)</h3>
+<p>Plaanis on omanik igale failile. Mõlemad agendid muudavad sama faili <a href="../vaade/cases/0016/kontekst/c.html"><code>c.txt</code></a>, mida plaanis ei ole (see on tahtlik test). Ühendamine:</p>
+<pre><code>$ git merge konf-a konf-b
+Auto-merging c.txt
+CONFLICT (add/add): Merge conflict in c.txt
+Automatic merge failed; fix conflicts and then commit the result.
+exit=1
+$ git status --short
+AA <a href="../vaade/cases/0016/spec-wt-a/c.html">c.txt</a></code></pre>
+<p><strong>Mis muutus:</strong> lead ei lahenda konflikti ise. Ta peatub ja küsib kasutajalt, kumb versioon on õige, ja kirjutab, mida mõlemad muutsid. Konflikt on otsus, mitte tehniline valik.</p>
+
+<h3>Sinu katse</h3>
+<ol>
+  <li>
+    <p><strong>Tee eksimus ja kontroll.</strong> Loo kaust, kaks faili, commit. Kopeeri <a href="../vaade/cases/0016/kontekst-wt-a/tools/check-owners.html"><code>check-owners.sh</code></a> repo <code>tools/</code> kausta, commit'i see enne worktree'de loomist. Tee worktree'd ja eksimus. Käivita kontroll.</p>
+    <p><em>Oodatud tulemus:</em> eksimusega <code>LUBAMATU muudatus</code> ja exit 1. Pärast parandust OK ja exit 0.</p>
+    <p><em>Levinud viga:</em> lood worktree'd enne, kui <code>tools/</code> on commit'itud. Siis worktree'des ei ole skripti.</p>
+  </li>
+  <li>
+    <p><strong>Tekita konflikt.</strong> Mõlemad lisavad faili <a href="../vaade/cases/0016/kontekst/c.html"><code>c.txt</code></a> erineva sisuga ja ühendad.</p>
+    <p><em>Oodatud tulemus:</em> <code>CONFLICT (add/add)</code> ja <code>AA c.txt</code>.</p>
+    <p><em>Levinud viga:</em> valid ise, kumb versioon jääb. Konflikt, mis puudutab kellegi tööd, on otsus.</p>
+  </li>
+  <li>
+    <p><strong>Vasta.</strong> Kirjuta üks lause, mida sa kasutajalt küsid konflikti kohta.</p>
+    <p><em>Oodatud vastus:</em> lause nimetab mõlemad versioonid ja küsib, kumb on õige, mitte ainult "mis teha".</p>
+  </li>
+</ol>
+
+<p><strong>Kontroll:</strong> kontrolli väljund eksimuse ja parandusega, konflikt on peatatud ja sinu lause küsib kasutajalt.</p>
+
+<h2 id="kusimused">6. Kontroll arusaamisest</h2>
+
+<div class="quiz" data-correct="C" data-why="Blogi: 'the last one to finish wins'. Lukustust ei ole. Seepärast korraldus peab ennetama.">
+  <p class="q">1. Kaks Copilot /fleet subagenti kirjutavad sama faili. Mis juhtub?</p>
+  <ol>
+    <li><button data-answer="A">Muudatused ühenduvad automaatselt</button></li>
+    <li><button data-answer="B">Tööriist küsib kasutajalt, kumba muudatust hoida</button></li>
+    <li><button data-answer="C">Viimane lõpetaja kirjutab eelmise muudatuse üle, ilma teateta</button></li>
+    <li><button data-answer="D">Teine agent ootab, kuni esimene on lõpetanud</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="quiz" data-correct="D" data-why="Skript näitab, et muudatus ei kuulu plaani järgi agendile. Ära ühenda enne, kui oled selgeks teinud, kelle fail see on.">
+  <p class="q">2. <a href="../vaade/templates/tools/check-owners.html"><code>check-owners.sh</code></a> näitab lubamatut muudatust. Mis teed?</p>
+  <ol>
+    <li><button data-answer="A">Ignoreerin, sest töö tundub valmis</button></li>
+    <li><button data-answer="B">Ühendan kõik ja vaatan pärast</button></li>
+    <li><button data-answer="C">Kustutan faili ja käivitan agendi uuesti</button></li>
+    <li><button data-answer="D">Peatun, vaatan, kelle fail see plaani järgi on, ja ei ühenda enne</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="quiz" data-correct="A" data-why="Versioon, Gitis jälgitav muudatus ja HISTORY kirje teevad reegli jälgitavaks. Logi näitab, millise versiooni järgi töö tehti.">
+  <p class="q">3. Lead'i juhendi reegel peab muutuma. Mis on õige viis?</p>
+  <ol>
+    <li><button data-answer="A">Uus versioon päises, muudatus Gitis ja kirje HISTORY.md-sse</button></li>
+    <li><button data-answer="B">Muudan agendi faili promptis ega jäta jälge</button></li>
+    <li><button data-answer="C">Kustutan vana versiooni, sest see on valesti</button></li>
+    <li><button data-answer="D">Muudan ainult selle sessiooni prompti, et muudatus kehtiks ainult praegu</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="callout"><strong>Märkus: järjest või paralleelselt</strong>
+Kui osad tööst sõltuvad üksteisest, tee see ühe agendiga järjest. Paralleelne töö sobib sõltumatutele osadele. Anthropicu postitus (2026-03-23) kirjeldab sama eristust.
+</div>
+
+<h2 id="allikas">7. Allikad</h2>
+<ul>
+  <li><a href="https://www.anthropic.com/research/long-running-claude">Anthropic: long-running Claude for scientific computing</a>. Üldised soovitused pikale tööle. 2026-03-23, kontrollitud 2026-12-26.</li>
+  <li><a href="https://blog.github.com/ai-and-ml/github-copilot/run-multiple-agents-at-once-with-fleet-in-copilot-cli/">GitHub blog: /fleet</a>. Kontrollitud 2026-12-23 (redirect 301).</li>
+  <li><a href="https://docs.github.com/en/copilot/concepts/agents/copilot-cli/fleet">Copilot CLI: /fleet</a>. Kontrollitud 2026-12-23.</li>
+  <li><a href="https://code.claude.com/docs/en/agent-teams">Claude Code: agent teams</a>. Kontrollitud 2026-12-23, katsetuslik.</li>
+  <li><a href="https://code.claude.com/docs/en/sub-agents">Claude Code: sub-agents</a>. Kontrollitud 2026-12-23. Isolation worktree, mudel, sügavus.</li>
+  <li><a href="https://docs.github.com/en/copilot/reference/custom-agents-configuration">Copilot custom agents configuration</a>. Kontrollitud 2026-12-23.</li>
+</ul>
+
+<h2 id="viited">8. Edasi lugemiseks</h2>
+<ul>
+  <li><a href="../reference/lead-ja-juhtimine.html">Lead ja juhtimine</a></li>
+  <li><a href="../reference/agendi-ja-skilli-formaat.html">Agendid ja skillid: formaadid</a></li>
+  <li><a href="../reference/arendusvoog.html">Arendusvoog algusest jätkuni</a></li>
+  <li><a href="../lessons/0006-rollid-ja-load.html">0006, rollid ja load</a></li>
+</ul>
+
+<div class="next-step">
+  <p>Küsi mulle järgmisena, kui midagi on segane.</p>
+  <p>Kui oled harjutuse läbinud, kirjuta selle tulemus oma projekti <a href="../vaade/templates/HISTORY.html"><code>HISTORY.md</code></a>-sse.</p>
+  <p>Järgmine õppetund: <a href="0017-kontekst-tuhi-projekt.html">0017, tühi projekt kontekstipõhiselt</a>.</p>
+</div>
+
+<script src="../assets/quiz.js"></script>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

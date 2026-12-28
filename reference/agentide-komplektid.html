@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agentide komplektid ja näited</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+
+<h1>Agentide komplektid ja näited</h1>
+<p class="lede">Kuidas valida agendid ja rollid: millal üks roll piisab, millal lisada uus, ja kolm näidet. Komplektid on algpunkt. Lisa roll ainult siis, kui konkreetne viga või töö näitab, et vana komplekt ei piisa.</p>
+<p class="allikas">Viimati uuendatud: 2026-12-26, versioon 5.</p>
+
+<h2>1. Põhireegel</h2>
+<p>Roll on vastutus, mitte inimene. Üks roll on üks vastutus, üks kontekst ja üks väljund. Lisa uus roll, kui vähemalt üks neist kehtib:</p>
+<ul>
+  <li>Kontekst on eraldi: teine stack, teine kood või teine plaan.</li>
+  <li>Kontroll peab olema sõltumatu: keegi, kes ei kirjutanud koodi, kontrollib seda puhtas kontekstis ja soovitavalt erineva mudeliga.</li>
+  <li>Load või tööriistad on erinevad: näiteks reviewer ei tohi faile muuta, implementer peab.</li>
+</ul>
+<p>Kui ükski ei kehti, jää ühe rolli juurde.</p>
+
+<h2>2. Rollid ja millal neid lisada</h2>
+<p>Rollid on Claude'is ja Copilot'is samad. Failid: Claude <code>.claude/agents/&lt;roll&gt;.md</code>, Copilot <code>.github/agents/&lt;roll&gt;.agent.md</code>. Kursuse mallid: <code>templates/claude/agents/</code> ja <code>templates/github/agents/</code>.</p>
+<table>
+  <tr><th>Roll</th><th>Vastutus</th><th>Millal lisada</th><th>Millal mitte</th></tr>
+  <tr><td>analyst</td><td>muudab soovi nõueteks ja acceptance criteria'ks. Kirjutab spec'i (vt <a href="../lessons/0019-spec-enne-koodi.html">0019</a>, <a href="../lessons/0020-spec-kirjutamine.html">0020</a>).</td><td>soov on ebaselge või suur, või "valmis" ei ole kirjas.</td><td>nõuded on juba plaanis või spec'is.</td></tr>
+  <tr><td>architect</td><td>teeb otsused enne koodi: moodulid, liidesed, andmemudel. Vajadusel ADR (vt <a href="../lessons/0017-kontekst-tuhi-projekt.html">0017</a>).</td><td>muudatus puudutab mitut moodulit või uut tehnoloogiat.</td><td>ühe faili parandus.</td></tr>
+  <tr><td>implementer</td><td>kirjutab koodi ühele piiritletud osale. See on arendaja roll.</td><td>igal muudatusel, mis kirjutab koodi.</td><td>ei ole eraldi roll, vaid põhiroll.</td></tr>
+  <tr><td>backend, frontend</td><td>sama mis implementer, aga kitsama kontekstiga: eri stack, eri verify-käsud, eri reeglid.</td><td>kontekst ei mahu ühte agenti või stack'id nõuavad eri reegleid.</td><td>muudatus on ühes kihis. Kasuta ühte implementerit.</td></tr>
+  <tr><td>sql</td><td>skeemi muudatused, migratsioonid, päringud ja indeksid. Migratsioonid vaadatakse üle.</td><td>mahukas DB töö või migratsioon, mida tuleb eraldi üle vaadata.</td><td>üks väike veerg. Reegel läheb implementeri juhendisse.</td></tr>
+  <tr><td>tester</td><td>kirjutab testid acceptance criteria järgi. Ei muuda production koodi.</td><td>implementer kirjutaks testid oma koodile, siis test kinnitab koodi, mitte nõuet.</td><td>väike muudatus, kus test on triviaalne ja reviewer kontrollib seda.</td></tr>
+  <tr><td>reviewer</td><td>kontrollib diffi plaani ja reeglite vastu. Ei muuda faile.</td><td>autor ei tohi oma tööd ise kontrollida.</td><td>verify-käsk on ainus vajalik kontroll ja see katab muudatuse.</td></tr>
+  <tr><td>security</td><td>vaatab autentimist, sisendeid, saladusi ja lube. Vt <a href="ai-security-checklist.html">AI turvakontrollnimekiri</a>.</td><td>uus endpoint, autentimise või loa muudatus, isikuandmete töötlemine.</td><td>sisemine kasutajaliidese muudatus ilma sisendita.</td></tr>
+  <tr><td>optimizer</td><td>parandab jõudlust mõõdetud baseline'i põhjal (vt <a href="../lessons/0012-mootmine.html">0012</a>). Ilma mõõtmiseta ei muuda.</td><td>on mõõdetav probleem ja mõõtmise käsk on olemas.</td><td>"tundub aeglane" ilma numbriteta.</td></tr>
+  <tr><td>lead</td><td>jaotab töö ja juhib järjekorda, kui tööriist ise ei juhi (vt <a href="../lessons/0015-arendusvoog-ja-sisseviimine.html">0015</a>, jaotis 4).</td><td>mitu agenti korraga ja nad puudutavad samu alasid.</td><td>tööriist juhib ise paralleelset tööd (Copilot /fleet, Claude agent teams).</td></tr>
+</table>
+
+<h2>3. Kiired vastused küsimustele</h2>
+<table>
+  <tr><th>Küsimus</th><th>Vastus</th></tr>
+  <tr><td>Kas implementer on arendaja ja eraldi pole vaja?</td><td>Jah. Implementer on arendaja roll. Frontend ja backend on sama roll kitsama kontekstiga. Lisa eraldi, kui kontekst hakkab segama.</td></tr>
+  <tr><td>Kas tester on vaja eraldi või tehakse lihtsamalt?</td><td>Väikeses muudatuses piisab, kui implementer kirjutab testid ja reviewer kontrollib, et need katavad nõude. Suuremas töös, kus implementer testiks oma koodi, on eraldi tester parem. Tester kirjutab testid nõude järgi ilma koodi nägemata.</td></tr>
+  <tr><td>Kas security peaks rakendust testima?</td><td>Security agent teeb peamiselt ülevaate: kood, sisendid, load ja saladused. Turvatestid, mis käivitavad rünnakuid või skannivad keskkonda, on eraldi töö. Need vajavad kirjalikku luba ja tehakse testkeskkonnas. Tavalised turvatestid (nt autentimise testid) kirjutab tester, lähtudes security reeglitest.</td></tr>
+  <tr><td>Kas architect ja analyst on mõlemad vaja?</td><td>Väikese ülesande plaan katab mõlemad. Suures töös on analyst nõuete eest ja architect lahenduse eest. Need ei kattu.</td></tr>
+  <tr><td>Kas optimizer on vaja?</td><td>Jah, kui on mõõdetav probleem ja mõõtmise käsk. Ilma baseline'ita ei alusta.</td></tr>
+  <tr><td>Kas SQL specialist on vaja?</td><td>Kui DB töö on mahukas või migratsioon on riskantne, jah. Väikese veeru jaoks piisab implementeri reeglist.</td></tr>
+  <tr><td>Mis vahe on backend ja frontend agendil?</td><td>Kontekst ja verify-käsud. Kui stack'i kohta on palju reegleid, on eraldi agent mõttekas.</td></tr>
+</table>
+
+<h2>4. Komplektid</h2>
+<table>
+  <tr><th>Komplekt</th><th>Rollid</th><th>Kellele</th></tr>
+  <tr><td>A: minimaalne</td><td>implementer ja verify-oskus</td><td>väike muudatus ühes kohas. Algus, enne kui midagi lisad.</td></tr>
+  <tr><td>B: väike meeskond</td><td>implementer, reviewer, verify ja lead (ainult siis, kui tööriist ei juhi ise)</td><td>muudatus mitme failiga, kus autor ei tohi ise kontrollida. Vastab mallile <code>templates/</code>.</td></tr>
+  <tr><td>C: täielik</td><td>analyst, architect, backend, frontend, sql, tester, reviewer, security, optimizer, verify, lead (ainult siis, kui tööriist ei juhi ise)</td><td>suur süsteem. Ei käivitata korraga. Ühes ülesandes kasutatakse 2 kuni 4 neist.</td></tr>
+</table>
+
+<h2>5. Näited</h2>
+
+<h3>Näide 1: e-posti valideerimine registreerimisvormil (komplekt A)</h3>
+<p>Üks implementer muudab vormi ja lisab testi. Verify-käsk jookseb: test läbib, lint on puhas. Reviewer ei ole vaja, sest muudatus on üks fail ja test kontrollib nõuet.</p>
+
+<h3>Näide 2: tellimuste REST-endpoint ja tabel (komplekt B, osaliselt C)</h3>
+<ol>
+  <li>Architect, ainult kui on uus moodul: otsustab liidese ja kirjutab ADR-i.</li>
+  <li>SQL: migratsioon. Migratsioon vaadatakse üle enne rakendamist.</li>
+  <li>Backend implementer: endpoint, failid ainult selle mooduli sees.</li>
+  <li>Tester: testid nõuete järgi, ilma backend koodi muutmata.</li>
+  <li>Security: uus endpoint, sisendid ja load.</li>
+  <li>Reviewer: diff vs plaan. Merge alles siis, kui kõik verify-käsud on läbi.</li>
+</ol>
+<p>Agendid käivitatakse järjest, mitte korraga. Iga faili omanik on üks agent (vt <a href="../lessons/0016-lead-ja-failid.html">0016</a>, <a href="../vaade/templates/tools/check-owners.html"><code>check-owners</code></a>).</p>
+
+<h3>Näide 3: aruande päring on aeglane (optimizer ja SQL)</h3>
+<ol>
+  <li>Mõõda baseline: päringu aeg ja plaan. Salvesta number HISTORY-sse.</li>
+  <li>Optimizer või SQL teeb ettepaneku, ainult päringu failis.</li>
+  <li>Mõõda uuesti samade andmete ja sama mõõtmisega.</li>
+  <li>Kui paranemist pole, võta muudatus tagasi. Kui on, reviewer ja merge.</li>
+</ol>
+
+<h2>6. Kuidas komplekt kokku panna</h2>
+<ol>
+  <li>Alusta komplektiga A.</li>
+  <li>Kui viga tuleb, kirjuta põhjus HISTORY-sse ja küsi: kas roll X oleks selle püüdnud? Kui jah, lisa roll X.</li>
+  <li>Iga roll peab olema kirjas failis: vastutus, sisend, väljund, tööriistad ja mudel. Roll ilma failita ei kehti.</li>
+  <li>Ära lisa rolli "igaks juhuks".</li>
+</ol>
+
+<h2>7. Staatus</h2>
+<p>Komplektide A, B ja C agendifailid on mallides (<code>templates/claude/agents/</code> ja <code>templates/github/agents/</code>). Komplekt C on kirjeldatud ja failid on olemas, aga reaalses projektis veel katsetamata. Enne kasutamist vaata iga roll üle ja kohanda kataloogi ning verify-käsud oma projektile. Kohad <code>[TÄIDA]</code> jäävad täitmata, kuni need on täidetud.</p>
+
+<div class="next-step">
+  <p>Rollide kirjeldus: <a href="agent-roles.html">agendirollid ja tööriistad</a>. Lead on vajalik ainult siis, kui tööriist ei juhi ise: <a href="../lessons/0015-arendusvoog-ja-sisseviimine.html">0015</a>, jaotis 4. Kontroll ja failiomanikud: <a href="../lessons/0016-lead-ja-failid.html">0016</a>. Mudel: <a href="model-criteria.html">mudeli kriteeriumid</a>.</p>
+</div>
+
+<script src="../assets/nav.js"></script>
+</body>
+</html>

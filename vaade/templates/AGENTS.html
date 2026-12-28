@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AGENTS.md</title>
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/kujundus.js"></script>
+</head>
+<body>
+<!-- Genereeritud tools/md_vaade.py abil. Ära muuda käsitsi. -->
+<p class="allikas"><a href="../../index.html">Avaleht</a> · <a href="../index.html">Vaadatavad failid</a> · allikas: <code>templates/AGENTS.md</code></p>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" aria-selected="true" data-tab="vaade">Vaade</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="toor">Toorsisu</button>
+</div>
+<main id="vaade">
+<h1><a href="AGENTS.html">AGENTS.md</a></h1>
+<!-- Versioon: 1.3, 2026-12-26 -->
+
+<p>Copilot CLI juhend tööprojektile. Koduprojektis kasuta CLAUDE.md-d. Hoia alla 200 rea. Kirjuta ainult see, mida koodist ei tuleta.</p>
+<h2>Projekt</h2>
+<ul>
+<li>[TÄIDA] Mis see on, üks lause.</li>
+<li>[TÄIDA] Tehnoloogiad ja versioonid, ainult need, mis on vaieldavad.</li>
+</ul>
+<h2>Käsud</h2>
+<ul>
+<li>Paigaldus: <code>[TÄIDA]</code></li>
+<li>Käivitus: <code>[TÄIDA]</code></li>
+<li>Kõik testid: <code>[TÄIDA]</code></li>
+<li>Ühe testi käivitus: <code>[TÄIDA]</code></li>
+<li>Lint ja vormindus: <code>[TÄIDA]</code></li>
+<li>Ehitus: <code>[TÄIDA]</code></li>
+</ul>
+<h2>Töö piir</h2>
+<ul>
+<li>Tee ainult see, mida palutakse. Muu märgatud töö lisa vastuse lõppu loendina ja ära tee seda.</li>
+<li>Muudetud osa testid käivita iga muudatuse järel. Kogu komplekt käivita üks kord lõpus. Ära käivita uuesti läbinud teste, kui ei palu.</li>
+<li>Raskesti taasesitatav viga või riskantne muudatus (migratsioon, andmed): kontrolli nii palju, kui vaja.</li>
+<li>Näita väljundit. Kui miski ebaõnnestus, ütle, mis ebaõnnestus.</li>
+</ul>
+<h2>Reeglid</h2>
+<ul>
+<li>
+<p>[TÄIDA] Reegel ja põhjus, üks rida.</p>
+</li>
+<li>
+<p>Ülevaataja (<code>reviewer</code>) käivitatakse alati puhtas kontekstis, uue alamagendina või eraldi sessioonina, ja soovitavalt erineva mudeliga kui implementer.</p>
+</li>
+</ul>
+<h2>Stiil ja vorming</h2>
+<p>Reviewer kontrollib diffi nende reeglite vastu. Reegel, mis on siin kirjas, on leid. Juhtum, mida reegel ei kata, on märkus. Näide on Java. Kui projekt ei ole Java, asenda see jaotis.</p>
+<h3>Koodi stiil ja parimad tavad</h3>
+<ul>
+<li>Andmete kandja (DTO, väärtusobjekt, API vastus) on Java 16+ <code>record</code>. Olemasolev klass, mis on ainult andmete kandja, muudetakse recordiks, kui kasutus seda lubab. JPA <code>@Entity</code> jääb klassiks.</li>
+<li>Uues koodis <code>jakarta.*</code> importid, mitte <code>javax.*</code>.</li>
+<li>Viga ei neelata. Tühi <code>catch</code> ja <code>e.printStackTrace()</code> ei ole lubatud. Viga logitakse või visatakse edasi.</li>
+<li>Nimetused: klass <code>PascalCase</code>, meetod ja muutuja <code>camelCase</code>, konstant <code>UPPER_SNAKE_CASE</code>.</li>
+<li>Ei kasutata tärnimporti (<code>import x.*</code>).</li>
+<li>Kommentaar selgitab, miks, mitte mida. Ilmse koodi kohta kommentaari ei lisata.</li>
+</ul>
+<h3>Vorming</h3>
+<ul>
+<li>Rea pikkus: soovitus 120 märki. Pikem rida on lubatud, kui see on loetavam (nt pikk string või URL), kuid mitte üle 140 märgi. Üle 140 on leid.</li>
+<li>Üks avaldus rea kohta.</li>
+<li>Meetodil, millel on enam kui 2 parameetrit, on iga parameeter eraldi real, alates esimesest. Avav sulg jääb meetodi nime järele.</li>
+<li>Kui parameetreid on enam kui 3, kaalu builderit või parameetriobjekti (<code>record</code>). Builder sobib siis, kui osa väärtusi on valikulised.</li>
+<li>Vorming järgib projekti formaatijat. Muid ridu ümber ei vormindata, kui ülesanne neid ei puuduta.</li>
+</ul>
+<p>Näide, meetod 3 parameetriga (üle 2, seega iga oma real):</p>
+<pre><code class="language-java">Tellimus loo(
+        String kliendiId,
+        String toode,
+        int kogus) {
+</code></pre>
+<h2>Kohad, mis koodis eksitavad</h2>
+<ul>
+<li>[TÄIDA] Vana muster, mida uus kood ei tohi kopeerida, ja miks.</li>
+</ul>
+<h2>Otsused, mis ei ole koodis</h2>
+<ul>
+<li>[TÄIDA] Näiteks veavalide käsitlus, deploy, migratsioonide ülevaatus.</li>
+</ul>
+<h2>Kus on olek</h2>
+<ul>
+<li>Praegune töö: <a href="tasks/todo.html"><code>tasks/todo.md</code></a></li>
+<li>Tehtud töö: <a href="HISTORY.html"><code>HISTORY.md</code></a></li>
+<li>Plaanid: <code>docs/plans/</code></li>
+<li>Üleandmine: <a href="docs/handover.html"><code>docs/handover.md</code></a></li>
+</ul>
+<h2>Piirangud</h2>
+<ul>
+<li>Saladused ei kuulu siia. Need on <code>.env</code>-is, mida ei commit'ita.</li>
+<li>Ära lisa ega uuenda sõltuvusi ilma küsimata. Enne versioonimuutust käivita ehitus ja testid ning kontrolli ühilduvust failis <a href="docs/stack/_template.html"><code>docs/stack.md</code></a>.</li>
+<li>Turvaalert (Dependabot, Trivy) on eraldi muudatus, ära paranda seda koos muu tööga. Alertide läbivaatuseks kasuta skilli <code>dependency-review</code>.</li>
+<li>[TÄIDA] Mida agent ei tohi teha ilma küsimata, näiteks push, deploy või kustutamine.</li>
+</ul>
+</main>
+<pre id="toor" hidden># AGENTS.md
+&lt;!-- Versioon: 1.3, 2026-12-26 --&gt;
+
+Copilot CLI juhend tööprojektile. Koduprojektis kasuta CLAUDE.md-d. Hoia alla 200 rea. Kirjuta ainult see, mida koodist ei tuleta.
+
+## Projekt
+- [TÄIDA] Mis see on, üks lause.
+- [TÄIDA] Tehnoloogiad ja versioonid, ainult need, mis on vaieldavad.
+
+## Käsud
+- Paigaldus: `[TÄIDA]`
+- Käivitus: `[TÄIDA]`
+- Kõik testid: `[TÄIDA]`
+- Ühe testi käivitus: `[TÄIDA]`
+- Lint ja vormindus: `[TÄIDA]`
+- Ehitus: `[TÄIDA]`
+
+## Töö piir
+- Tee ainult see, mida palutakse. Muu märgatud töö lisa vastuse lõppu loendina ja ära tee seda.
+- Muudetud osa testid käivita iga muudatuse järel. Kogu komplekt käivita üks kord lõpus. Ära käivita uuesti läbinud teste, kui ei palu.
+- Raskesti taasesitatav viga või riskantne muudatus (migratsioon, andmed): kontrolli nii palju, kui vaja.
+- Näita väljundit. Kui miski ebaõnnestus, ütle, mis ebaõnnestus.
+
+## Reeglid
+- [TÄIDA] Reegel ja põhjus, üks rida.
+
+- Ülevaataja (`reviewer`) käivitatakse alati puhtas kontekstis, uue alamagendina või eraldi sessioonina, ja soovitavalt erineva mudeliga kui implementer.
+
+## Stiil ja vorming
+
+Reviewer kontrollib diffi nende reeglite vastu. Reegel, mis on siin kirjas, on leid. Juhtum, mida reegel ei kata, on märkus. Näide on Java. Kui projekt ei ole Java, asenda see jaotis.
+
+### Koodi stiil ja parimad tavad
+- Andmete kandja (DTO, väärtusobjekt, API vastus) on Java 16+ `record`. Olemasolev klass, mis on ainult andmete kandja, muudetakse recordiks, kui kasutus seda lubab. JPA `@Entity` jääb klassiks.
+- Uues koodis `jakarta.*` importid, mitte `javax.*`.
+- Viga ei neelata. Tühi `catch` ja `e.printStackTrace()` ei ole lubatud. Viga logitakse või visatakse edasi.
+- Nimetused: klass `PascalCase`, meetod ja muutuja `camelCase`, konstant `UPPER_SNAKE_CASE`.
+- Ei kasutata tärnimporti (`import x.*`).
+- Kommentaar selgitab, miks, mitte mida. Ilmse koodi kohta kommentaari ei lisata.
+
+### Vorming
+- Rea pikkus: soovitus 120 märki. Pikem rida on lubatud, kui see on loetavam (nt pikk string või URL), kuid mitte üle 140 märgi. Üle 140 on leid.
+- Üks avaldus rea kohta.
+- Meetodil, millel on enam kui 2 parameetrit, on iga parameeter eraldi real, alates esimesest. Avav sulg jääb meetodi nime järele.
+- Kui parameetreid on enam kui 3, kaalu builderit või parameetriobjekti (`record`). Builder sobib siis, kui osa väärtusi on valikulised.
+- Vorming järgib projekti formaatijat. Muid ridu ümber ei vormindata, kui ülesanne neid ei puuduta.
+
+Näide, meetod 3 parameetriga (üle 2, seega iga oma real):
+
+```java
+Tellimus loo(
+        String kliendiId,
+        String toode,
+        int kogus) {
+```
+
+## Kohad, mis koodis eksitavad
+- [TÄIDA] Vana muster, mida uus kood ei tohi kopeerida, ja miks.
+
+## Otsused, mis ei ole koodis
+- [TÄIDA] Näiteks veavalide käsitlus, deploy, migratsioonide ülevaatus.
+
+## Kus on olek
+- Praegune töö: `tasks/todo.md`
+- Tehtud töö: `HISTORY.md`
+- Plaanid: `docs/plans/`
+- Üleandmine: `docs/handover.md`
+
+## Piirangud
+- Saladused ei kuulu siia. Need on `.env`-is, mida ei commit&#x27;ita.
+- Ära lisa ega uuenda sõltuvusi ilma küsimata. Enne versioonimuutust käivita ehitus ja testid ning kontrolli ühilduvust failis `docs/stack.md`.
+- Turvaalert (Dependabot, Trivy) on eraldi muudatus, ära paranda seda koos muu tööga. Alertide läbivaatuseks kasuta skilli `dependency-review`.
+- [TÄIDA] Mida agent ei tohi teha ilma küsimata, näiteks push, deploy või kustutamine.
+</pre>
+<script>
+document.querySelectorAll('[data-tab]').forEach(function (nupp) {
+  nupp.addEventListener('click', function () {
+    document.querySelectorAll('[data-tab]').forEach(function (n) {
+      n.setAttribute('aria-selected', n === nupp ? 'true' : 'false');
+    });
+    document.getElementById('vaade').hidden = nupp.dataset.tab !== 'vaade';
+    document.getElementById('toor').hidden = nupp.dataset.tab !== 'toor';
+  });
+});
+</script>
+<script src="../../assets/nav.js"></script>
+</body>
+</html>

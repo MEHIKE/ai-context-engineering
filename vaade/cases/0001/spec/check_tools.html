@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cases/0001/spec/check_tools.py</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+<script src="../../../../assets/kujundus.js"></script>
+</head>
+<body>
+<!-- Genereeritud tools/md_vaade.py abil. Ära muuda käsitsi. -->
+<p class="allikas"><a href="../../../../index.html">Avaleht</a> · <a href="../../../index.html">Vaadatavad failid</a> · allikas: <code>cases/0001/spec/check_tools.py</code></p>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" aria-selected="true" data-tab="vaade">Vaade</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="toor">Toorsisu</button>
+</div>
+<main id="vaade">
+<h1>cases/0001/spec/check_tools.py</h1>
+<pre><code class="language-python">import sys
+def frontmatter(path):
+    lines = open(path, encoding=&quot;utf-8&quot;).read().splitlines()
+    end = lines.index(&quot;---&quot;, 1)
+    return lines[1:end]
+fm = frontmatter(sys.argv[1])
+tools_line = [l for l in fm if l.startswith(&quot;tools:&quot;)]
+if not tools_line:
+    print(&quot;FAIL: tools rida puudub (Copilot: kõik tööriistad)&quot;); sys.exit(1)
+tools = [t.strip() for t in tools_line[0].split(&quot;:&quot;, 1)[1].strip().strip(&quot;[]&quot;).split(&quot;,&quot;)]
+bad = [t for t in tools if t in (&quot;edit&quot;, &quot;execute&quot;, &quot;Edit&quot;, &quot;Write&quot;, &quot;Bash&quot;)]
+if bad:
+    print(&quot;FAIL: reviewer'il ei tohi olla&quot;, bad); sys.exit(1)
+print(&quot;OK: tools =&quot;, tools)
+
+</code></pre>
+</main>
+<pre id="toor" hidden>import sys
+def frontmatter(path):
+    lines = open(path, encoding=&quot;utf-8&quot;).read().splitlines()
+    end = lines.index(&quot;---&quot;, 1)
+    return lines[1:end]
+fm = frontmatter(sys.argv[1])
+tools_line = [l for l in fm if l.startswith(&quot;tools:&quot;)]
+if not tools_line:
+    print(&quot;FAIL: tools rida puudub (Copilot: kõik tööriistad)&quot;); sys.exit(1)
+tools = [t.strip() for t in tools_line[0].split(&quot;:&quot;, 1)[1].strip().strip(&quot;[]&quot;).split(&quot;,&quot;)]
+bad = [t for t in tools if t in (&quot;edit&quot;, &quot;execute&quot;, &quot;Edit&quot;, &quot;Write&quot;, &quot;Bash&quot;)]
+if bad:
+    print(&quot;FAIL: reviewer&#x27;il ei tohi olla&quot;, bad); sys.exit(1)
+print(&quot;OK: tools =&quot;, tools)
+</pre>
+<script>
+document.querySelectorAll('[data-tab]').forEach(function (nupp) {
+  nupp.addEventListener('click', function () {
+    document.querySelectorAll('[data-tab]').forEach(function (n) {
+      n.setAttribute('aria-selected', n === nupp ? 'true' : 'false');
+    });
+    document.getElementById('vaade').hidden = nupp.dataset.tab !== 'vaade';
+    document.getElementById('toor').hidden = nupp.dataset.tab !== 'toor';
+  });
+});
+</script>
+<script src="../../../../assets/nav.js"></script>
+</body>
+</html>

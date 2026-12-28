@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0021. Spec-kit praktikas</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+
+<h1>Spec-kit praktikas</h1>
+<p class="lede">Umbes 40 minutit lugemist ja harjutust, lisaks paigaldus. Pärast seda oskad paigaldada GitHub spec-kit'i, käia läbi selle voo Taskify näitel, tead, millist faili mis käsk loob, ja oskad otsustada, kas jätkad spec-kit'iga.</p>
+<p class="allikas">Viimati uuendatud: 2026-12-27, versioon 14.</p>
+
+<div class="callout">
+  <strong>Üks lause, mida pead meeles pidama</strong>
+  Spec-kit annab valmis voo ja palju faile. Käivita üks samm korraga, loe iga tulemust ja alles siis jätka.
+</div>
+
+<h2 id="mis">1. Mis see on</h2>
+<p>GitHub spec-kit on avatud lähtekoodiga (MIT) tööriistakomplekt. README järgi annab see AI kodeerimisagentidele struktureeritud protsessid. Põhiosa on spec-driven arendus. Lisaks on olemas integratsioonid 41 tööriistale, sh Claude Code ja GitHub Copilot. Sama spec-kit töötab mõlemas, aga komandid ja skillid on iga tööriista jaoks eraldi. README näited kasutavad GitHub Copilot'i, seega Copilot-teel on see kõige otsesem valik. GitHub nimetab seda toolkit'iks, mitte standardiks. Kontrollitud 2026-12-24 (README ja GitHubi blogi, 02.09.2025).</p>
+
+<h3>Mis see on, täpsemalt</h3>
+<ul>
+  <li><strong>CLI (<code>specify</code>)</strong>: paigaldab faile ja uuendab neid. Ei tee tööd ise. Ei käivita agenti ega lisa mudelit. Init ei seadista serverit. Käsk <code>specify mcp</code> on eraldi ja katseline, init seda ei paigalda.</li>
+  <li><strong>Skillid (<a href="../vaade/templates/claude/skills/naide/SKILL.html"><code>SKILL.md</code></a>)</strong>: Markdown-juhised agendile, sammud, reeglid ja mallid. Ei ole käivitatav kood. Kui avad faili, loed juhendit.</li>
+  <li><strong>Agent (Copilot või Claude)</strong>: loeb skilli, küsib küsimusi ja teeb muudatusi. Mudel ja selle seaded on sinu agendi omad, mitte spec-kit'i.</li>
+  <li><strong>Skriptid (<code>.specify/scripts/</code>)</strong>: abifunktsioonid, näiteks feature'i kausta loomine ja malli valik. Skripte käivitab agent, mitte sina.</li>
+</ul>
+<p>Spec-kit ei ole raamistik, millesse kirjutad koodi. See on protsess ja mallid, mida agent järgib.</p>
+
+<h2 id="eeldused">2. Eeldused</h2>
+<ul>
+  <li>Python 3.11 või uuem ja <code>uv</code> (paigaldus: <a href="https://docs.astral.sh/uv/">uv</a>).</li>
+  <li>Toetatud agent: Claude Code või GitHub Copilot CLI.</li>
+  <li>Windows: PowerShell 7 või uuem, sest skriptid on <code>.ps1</code>.</li>
+  <li>Git ei ole vaikimisi voo jaoks vajalik. Quickstart: ainult valikuline git-laiend kasutab harusid. Fowleri artikkel kirjeldab iga spec-i jaoks haru. Meie test ei loonud harusid, sest feature'it ei tehtud. Core-skript <a href="../vaade/cases/genereeritud/spec-kit/create-new-feature.html"><code>create-new-feature.sh</code></a> haru ei loo: harud tulevad git-laiendusest (<code>specify extension add git</code>). Kontrolli oma versiooni.</li>
+</ul>
+
+<h2 id="paigaldus">3. Paigaldus</h2>
+<p>Need käsud on quickstart lehelt (2026-12-23). Käivita terminalis:</p>
+<pre><code>uv tool install specify-cli
+specify init taskify --integration copilot
+cd taskify</code></pre>
+<p>Claude Code kasutajale: vaheta <code>copilot</code> väärtusele <code>claude</code>. Käsk <code>specify init</code> võib küsida tööriista interaktiivselt. Skriptivariandi saad valida lipuga <code>--script sh|ps|py</code>.</p>
+<p>Kui ei taha tööriista globaalselt paigaldada, saad proovida ühekordselt: <code>uvx --from specify-cli specify init taskify --integration copilot</code>. Proovisime 2026-12-23 versiooniga 1.5.1 (vt jaotis 6).</p>
+<p><strong>Oluline:</strong> voo käske annad agendi vestluses, mitte terminalis. Käivita agent projekti kaustas ja anna käsud ükshaaval.</p>
+
+<h2 id="voog">4. Voog: käsud ja tulemused</h2>
+<p>Quickstart kirjeldab järgmist järjekorda. Kuju <code>/speckit-*</code> on README järgi. Spec-driven.md kasutab kuju <code>/speckit.*</code>. Copilot CLI skills-režiimis (vaikimisi) on kuju <code>/speckit-specify</code> (integrations/cli.html tabel). Kasuta seda, mida sinu tööriist näitab.</p>
+<table>
+  <tr><th>Samm</th><th>Käsk</th><th>Mis juhtub</th><th>Mida kontrollid</th></tr>
+  <tr><td>1</td><td><code>/speckit-constitution &lt;põhimõtted&gt;</code></td><td>Seab projekti põhimõtted. Ühe korra projekti kohta.</td><td>Kas põhimõtted on kolm kuni viis ja testitavad?</td></tr>
+  <tr><td>2</td><td><code>/speckit-specify &lt;kirjeldus&gt;</code></td><td>Loob funktsiooni spec-i. Hoiab <code>checklists/requirements.md</code>.</td><td>Loe <a href="../vaade/cases/0021/spec/specs/001-paeviku-otsing/spec.html"><code>spec.md</code></a>. Kas ebaselged kohad on märgitud?</td></tr>
+  <tr><td>3</td><td><code>/speckit-clarify [fookus]</code></td><td>Küsib ebamääraste kohtade kohta küsimusi ja lisab vastused spec-i.</td><td>Kas küsimused olid õiged? Kas vastused on spec-is?</td></tr>
+  <tr><td>4</td><td><code>/speckit-plan &lt;tehnoloogia&gt;</code></td><td>Loob disainifailid spec-i põhjal.</td><td>Loe <a href="../vaade/cases/0021/kontekst/specs/001-paeviku-otsing/plan.html"><code>plan.md</code></a>. Kas tehnilised valikud on põhjendatud?</td></tr>
+  <tr><td>5</td><td><code>/speckit-checklist</code></td><td>Loob kohandatud kvaliteedi kontrollnimekirja.</td><td>Kontrollnimekiri on "unit tests for your requirements". Märgi ainult see, mida ülevaataja kinnitab.</td></tr>
+  <tr><td>6</td><td><code>/speckit-tasks</code></td><td>Loob sõltuvusjärjestatud <a href="../vaade/cases/0021/spec/specs/001-paeviku-otsing/tasks.html"><code>tasks.md</code></a>.</td><td>Kas ülesanded on väikesed ja eraldi testitavad?</td></tr>
+  <tr><td>7</td><td><code>/speckit-analyze</code></td><td>Ainult lugemine. Otsib konflikte, lünki ja ebamääraseid kohti spec, plan ja tasks vahel.</td><td>Kui leiab probleeme, paranda allikas ja käivita uuesti.</td></tr>
+  <tr><td>8</td><td><code>/speckit-implement</code></td><td>Täidab <a href="../vaade/cases/0021/spec/specs/001-paeviku-otsing/tasks.html"><code>tasks.md</code></a> sõltuvuste järjekorras.</td><td>Enne algust loeb checklisti ja küsib, kui mõni punkt on märkimata.</td></tr>
+  <tr><td>9</td><td><code>/speckit-converge</code></td><td>Võrdleb koodi spec-i, plaani ja ülesannetega. Lisab lüngad <a href="../vaade/cases/0021/spec/specs/001-paeviku-otsing/tasks.html"><code>tasks.md</code></a>-sse.</td><td>Korda implement ja converge, kuni vastus on "Converged".</td></tr>
+</table>
+<p>Quickstart näitab lühemat teed: specify, plan, tasks, implement, converge. Clarify, checklist ja analyze on valikulised, aga soovitatavad.</p>
+
+<h3>Automaatne variant: workflow</h3>
+<p>Projektis on fail <code>.specify/workflows/speckit/workflow.yml</code> (nimi "Full SDD Cycle", versioon 1.0.2). See jooksutab järjest specify, plan, tasks ja implement. Pärast specify'd ja pärast plan'i on inimkinnitus: <code>review-spec</code> ja <code>review-plan</code>, valikud approve või reject. Reject lõpetab voo (<code>on_reject: abort</code>). Failis on nimekiri integratsioonidest (copilot, claude, gemini, alquimia, opencode). See on soovitus, mitte piirang.</p>
+<p>Workflow'd käivitab käsk <code>specify workflow run speckit -i spec="&lt;kirjeldus&gt;"</code>. Dry-run lippu ei ole, seega käivitus läheb kohe agendi sammudeni. Workflow nimetab käske punktiga (<code>speckit.specify</code>), skillide kaustad on kriipsuga (<code>speckit-specify</code>). Käsu register tunneb punktiga nime. Kuidas need käivitusel seostuvad, pole meil kontrollitud.</p>
+<p><strong>Käivitatud 2026-12-23</strong> scratch-koopias: spec, plan, tasks, implement ja reject-tee. Tulemused ja krediidid: <a href="0025-spec-kit-workflow.html">0025</a>, jaotis 10. Harjutus (sammud 1 kuni 8) on endiselt käsitsi tehtav.</p>
+
+<h2 id="taskify">5. Näide: Taskify</h2>
+<p>Quickstart kasutab näitena Taskify'i, väikest tiimi tootlikkuse platvormi. Allpool on quickstart'i promptid, täpselt nagu lehel.</p>
+<ul>
+  <li><strong>Constitution:</strong> "Taskify is a 'Security-First' application." Lisaks: sisendid valideeritakse, arhitektuur on mikroteenused, kood on täielikult dokumenteeritud.</li>
+  <li><strong>Specify:</strong> "Develop Taskify, a team productivity platform where predefined users create projects," ja edasi: ülesanded määratakse, kommenteeritakse ja liigutatakse Kanban-veergude vahel (To Do, In Progress, In Review, Done). Viis kasutajat (üks tootejuht, neli arendajat), kolm näiteprojekti, esimeses faasis ilma sisselogimiseta.</li>
+  <li><strong>Clarify:</strong> "Focus on task card behavior - status changes, comment permissions, and user assignment."</li>
+  <li><strong>Plan:</strong> ".NET Aspire ja Postgres. Esikülg on Blazor Server, lohistatavad tahvlid ja reaalajas uuendused. REST API projektidele, ülesannetele ja teavitustele."</li>
+</ul>
+<p><strong>Oluline:</strong> quickstart ei näita <a href="../vaade/cases/0021/spec/specs/001-paeviku-otsing/spec.html"><code>spec.md</code></a> sisu. Allpool on meie illustratsioon, mis põhineb ainult promptidel. See ei ole tööriista väljund.</p>
+<pre><code># Spec: ülesande olekumuutus (illustratsioon, mitte tööriista väljund)
+
+## Nõuded
+- R1. WHEN kasutaja muudab ülesande olekut, THE SYSTEM SHALL salvestada uue oleku
+      ja kuvada selle kõigile projekti liikmetele. Kontroll: test test_status_change.
+- R2. WHEN kasutaja pole ülesande määratud, THE SYSTEM SHALL keelata kommentaari
+      lisamise. Kontroll: test test_comment_permission.
+- R3. WHEN ülesanne määratakse kasutajale, THE SYSTEM SHALL teavitada kasutajat.
+      Kontroll: test test_assignment_notification.
+
+## Piirangud
+- Alati tee: kontrolli sisendid serveri poolel.
+- Küsi enne: uue teenuse lisamine.
+- Ära tee iial: saladuste lisamine koodi.</code></pre>
+<p>Mida selles näites kontrollida: kas olekud (To Do, In Progress, In Review, Done) on kõik kirjas? Kas "kommentaari õigused" on täpsustatud? Clarify samm peaks need küsimused esitama.</p>
+
+<h2 id="failid">6. Mida see loob</h2>
+<table>
+  <tr><th>Fail</th><th>Mis see on</th></tr>
+  <tr><td><code>specs/NNN-nimi/spec.md</code></td><td>funktsiooni spec</td></tr>
+  <tr><td><code>specs/NNN-nimi/plan.md</code>, <code>research.md</code>, <code>data-model.md</code>, <code>quickstart.md</code></td><td>plaan ja taust</td></tr>
+  <tr><td><code>specs/NNN-nimi/contracts/</code></td><td>liidesed</td></tr>
+  <tr><td><code>specs/NNN-nimi/tasks.md</code></td><td>ülesanded sõltuvuste järjekorras</td></tr>
+  <tr><td><a href="../vaade/cases/0021/kontekst/.specify/memory/constitution.html"><code>.specify/memory/constitution.md</code></a></td><td>projekti põhimõtted</td></tr>
+  <tr><td><a href="../vaade/cases/genereeritud/spec-kit/.specify/feature.html"><code>.specify/feature.json</code></a></td><td>aktiivne funktsioon. Käsud kasutavad seda, mitte Git haru.</td></tr>
+  <tr><td><code>.github/skills/speckit-*/SKILL.md</code></td><td>genereeritud skillid Copilot-ile (artifacts leht)</td></tr>
+</table>
+<p><code>NNN</code> on kolmekohaline järjestikune number (<code>001</code>, <code>002</code> jne). Nimi tuleb kirjeldusest. Skript <a href="../vaade/cases/genereeritud/spec-kit/create-new-feature.html"><code>create-new-feature.sh</code></a> loob kausta ja kirjutab <a href="../vaade/cases/genereeritud/spec-kit/.specify/feature.html"><code>.specify/feature.json</code></a>-i. Numbri asemel saab kasutada ajatemplit (<code>--timestamp</code>).</p>
+<p>Skript <a href="../vaade/cases/genereeritud/spec-kit/create-new-feature.html"><code>create-new-feature.sh</code></a> on genereeritud, mitte käsitsi kirjutatud. Sinu versioonis ja repos võib see olla teistsugune (versioon, preset, overrides). Näide ja põhjus: <a href="../vaade/cases/genereeritud/README.html">genereeritud/README</a>.</p>
+<p>Fowler: spec-kit loob ühe spec-i jaoks mitu faili. Tema kommentaar: "a LOT of markdown files". Ülevaatus võtab aega.</p>
+
+<h3>Praktiline proov (2026-12-23)</h3>
+<p>Proovisime versiooniga 1.5.1 ilma globaalse paigalduseta (<code>uvx</code>) tühja kausta, kuhu init tehti ilma git-ita. Init lisas 9 skilli (<code>.github/skills/speckit-*</code>) ja kausta <code>.specify/</code> (mallid, skriptid, manifestid, constitution). Ei tekkinud <code>.git</code>, <code>specs/</code> ega <a href="../vaade/cases/genereeritud/spec-kit/.specify/feature.html"><code>.specify/feature.json</code></a>; viimane tekib esimesel <code>/speckit-specify</code> käsul. <code>.github/agents/</code> ja <code>.github/prompts/</code> ei tekkinud, sest Copilot kasutab skills-režiimi.</p>
+<p>Märkus: <a href="../vaade/cases/genereeritud/spec-kit/.specify/init-options.html"><code>.specify/init-options.json</code></a> sisaldab <code>"feature_numbering": "sequential"</code>, aga dokumentatsioonis numeratsiooni reeglit ei ole. Käsud ja faililoend: <a href="../reference/katsetused.html">katsete register</a>, rida 1.</p>
+
+<h3>Constitution: käivitus agendist (2026-12-23)</h3>
+<p>Käivitasime ühe agendi käsu mitteinteraktiivselt (Copilot CLI 1.0.129, scratch-koopia). Tulemus: 42 sekundit, 17,58 krediiti. Muudeti ainult <a href="../vaade/cases/0021/kontekst/.specify/memory/constitution.html"><code>.specify/memory/constitution.md</code></a> (kontrolliti <code>diff -rq</code>-ga). Sisu: kolm põhimõtet, versioon 1.0.0. Agent lisas kaks sektsiooni, mida ei küsitud.</p>
+<p><strong>Õppetund:</strong> agent tegi rohkem, kui palusid. Enne commit'i loe diff läbi ja kustuta või kinnita iga lisatud sektsioon ise. Käsk ja väljund: <a href="../reference/katsetused.html">katsete register</a>, rida 11.</p>
+
+<h3>Uus projekt: alguskontroll</h3>
+<ol>
+  <li><strong>Git.</strong> Init Git'i ei tee. Käivita <code>git init</code> enne spec-kit'i, et näed, mida init lisas.</li>
+  <li><strong>Esimene commit enne init'i.</strong> Siis <code>specify init</code> ja teine commit "spec-kit init". Nii on lisatud failid eraldi ülevaatuses.</li>
+  <li><strong>Constitution.</strong> Kolm kuni viis põhimõtet, mis on praegu tõesed või tiim on kokku leppinud. Sama reegel kehtib uue projekti kohta, vt <a href="0022-tuhi-projekt-stack-ja-alus.html">0022</a>.</li>
+  <li><strong>Versioon.</strong> Kui tiim kasutab spec-kit'i, pane <code>.specify/</code> ja <code>.github/skills/</code> Gitti ning kirjuta CLI versioon README-sse. Vt <a href="0024-spec-kit-versioonid-ja-hooldus.html">0024</a>.</li>
+</ol>
+
+<h2 id="kontroll">7. Kontrollpunktid</h2>
+<ul>
+  <li>Käivita iga käsk eraldi ja loe tulemus enne järgmist (README).</li>
+  <li>Analyze leiab probleemi: paranda allikas (spec või plan) ja käivita uuesti. Ära paranda ainult tasks.md-d.</li>
+  <li>Implement kontrollib checklisti. Kui punkte on märkimata, küsib ta enne jätkamist.</li>
+  <li>Converge: lõpeta, kui vastus on "Converged". Ainult see on selge lõpetamise signaal.</li>
+</ul>
+<p><strong>Hoiatus:</strong> "Converged" tähendab, et kood vastab spec-ile, plaanile ja ülesannetele. See ei tähenda, et spec oli õige. Testid ja ülevaataja on ikka vajalikud (Osmani, arXiv).</p>
+
+<h2 id="kohandamine">8. Kohandamine ja hooldus</h2>
+<ul>
+  <li><strong>Ära muuda genereeritud komandeid ega skille käsitsi.</strong> Integratsioonide leht: "Do not manually edit Spec Kit-generated agent commands or skills."</li>
+  <li>Kohandused tehakse <strong>presets</strong> või <strong>project-local overrides</strong> kaudu (<code>.specify/templates/overrides/</code>).</li>
+  <li>Uuendamine: <code>specify integration upgrade copilot</code>. Muudetud genereeritud fail peatab uuenduse, kuni lisad <code>--force</code>. Täpsemalt ja proovitult: <a href="0024-spec-kit-versioonid-ja-hooldus.html">0024</a>.</li>
+</ul>
+
+<h2 id="turvalisus">9. Turvalisus</h2>
+<p>README: "Catalog listings are not audits or endorsements, so review community source code before installing or running it." Kogukonna laiendused (<code>specify extension add</code>) võivad käivitada koodi. Loe enne paigaldamist. Sama kehtib igale kolmanda osapoole laiendusele.</p>
+
+<h2 id="harjutus">10. Harjutus: spec-kit'i kolm kihti</h2>
+
+<p>Ülesanne: lisa päevikusse otsing ja loo see spec-kit'i kaustastruktuuriga (spec, plan, tasks). Spec-kit'i käsku siin ei käivitata (see sõltub versioonist), aga kaustastruktuur ja kontroll on samad. Failid on näited.</p>
+
+<h3>Variant 1: kontekstipõhine (constitution ja plan, spec puudub)</h3>
+<p>Constitution ja plan on olemas, aga spec on kirjutamata:</p>
+<pre><code>$ python3 <a href="../vaade/cases/0021/kit_check.html">kit_check.py</a> .
+FAIL: <a href="../vaade/cases/0021/spec/specs/001-paeviku-otsing/spec.html">spec.md</a> puudub; <a href="../vaade/cases/0021/spec/specs/001-paeviku-otsing/tasks.html">tasks.md</a> puudub
+exit=1</code></pre>
+<p><strong>Mis muutus:</strong> plaan on kirjutatud, aga plaan ütleb, kuidas, mitte mida. Kontroll ei luba ülejäänud samme enne, kui spec on olemas.</p>
+
+<h3>Variant 2: spec-driven (kolm kihti, ülesanded kontrollitavad)</h3>
+<p>Spec sisaldab nõudeid ja ühe lahtise küsimuse, mis on vastatud. Tasks on ülesanded, igaühel verify:</p>
+<pre><code>$ python3 <a href="../vaade/cases/0021/kit_check.html">kit_check.py</a> .
+OK: specs/001-paeviku-otsing spec, plan, tasks olemas ja ülesannetel verify
+exit=0</code></pre>
+<p><strong>Mis muutus:</strong> kolm kihti on kirjas ja iga ülesanne on kontrollitav. Kontroll ei tea, kas nõuded on õiged, ta teab, et neid on kirjutatud.</p>
+
+<h3>Sinu katse</h3>
+<ol>
+  <li>
+    <p><strong>Käivita kontroll oma projektis.</strong> Kopeeri <a href="../vaade/cases/0021/kit_check.html"><code>kit_check.py</code></a> ja käivita oma repos. Kui <code>specs/</code> kausta ei ole, on FAIL õige tulemus.</p>
+    <p><em>Oodatud tulemus:</em> FAIL koos puuduvate failidega. Kui OK, kontrolli, et tasks.md ülesannetel on verify.</p>
+    <p><em>Levinud viga:</em> loed OK-d kui "spec on hea". OK tähendab ainult, et failid on ja verify on olemas.</p>
+  </li>
+  <li>
+    <p><strong>Tee variant 2 oma funktsiooniga.</strong> Kirjuta spec (R1 kuni R3, üks lahtine küsimus), plan ja tasks (verify igal ülesandel). Käivita kontroll.</p>
+    <p><em>Oodatud tulemus:</em> OK. Kui FAIL "[küsi]", vasta küsimusele spec-is ja käivita uuesti.</p>
+    <p><em>Levinud viga:</em> kirjutad plani enne spec-i. Kontroll ei näe järjekorda, aga sisu näeb.</p>
+  </li>
+  <li>
+    <p><strong>Vasta.</strong> Kui tasks.md-s on "implementeeri otsing" ilma verify-ta, mis kontroll ütleb ja miks? Kirjuta üks lause.</p>
+    <p><em>Oodatud vastus:</em> FAIL "ülesannetel verify puudub". Ülesanne, mida ei saa kontrollida, ei ütle, kas ta on tehtud.</p>
+  </li>
+</ol>
+
+<p><strong>Kontroll:</strong> kontrolli väljund variandi 1 ja oma projekti kohta ning sinu vastus nimetab verify-ta ülesande riski.</p>
+
+<h2 id="kusimused">11. Kontroll arusaamisest</h2>
+
+<div class="quiz" data-correct="A" data-why=".specify/feature.json määrab aktiivse funktsiooni. Quickstart: käsud kasutavad seda kausta, mitte Git haru.">
+  <p class="q">1. Vahetasid Git haru. Mis määrab, millist funktsiooni käsud kasutavad?</p>
+  <ol>
+    <li><button data-answer="A">Fail .specify/feature.json</button></li>
+    <li><button data-answer="B">Git haru nimi</button></li>
+    <li><button data-answer="C">Viimane commit</button></li>
+    <li><button data-answer="D">Fail constitution.md</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="quiz" data-correct="C" data-why="Converged tähendab, et kood vastab spec-ile, plaanile ja ülesannetele. Spec ise võib olla vale, seega testid ja ülevaataja on vajalikud.">
+  <p class="q">2. Converge ütleb "Converged". Kas oled valmis?</p>
+  <ol>
+    <li><button data-answer="A">Jah, merge kohe</button></li>
+    <li><button data-answer="B">Ei, käivita alati implement veel kord</button></li>
+    <li><button data-answer="C">Kood vastab spec-ile, aga ülevaataja ja testid kontrollivad veel, kas spec oli õige</button></li>
+    <li><button data-answer="D">Jah, ülevaataja ei vaja</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="quiz" data-correct="B" data-why="Genereeritud skillid ja komandid ei muudeta käsitsi. Kohandused lähevad presets või project-local overrides kaudu.">
+  <p class="q">3. Tahad muuta spec-kit'i genereeritud skilli. Mis on õige?</p>
+  <ol>
+    <li><button data-answer="A">Muuda SKILL.md faili käsitsi</button></li>
+    <li><button data-answer="B">Tee kohandus presets või project-local overrides kaudu</button></li>
+    <li><button data-answer="C">Ära tee midagi, uuendus kirjutab kõik üle</button></li>
+    <li><button data-answer="D">Kustuta .github kaust</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<h2 id="allikas">12. Allikad</h2>
+<ul>
+  <li><a href="https://github.github.io/spec-kit/quickstart.html">spec-kit quickstart</a>. Kontrollitud 2026-12-23. Taskify näide ja käsud.</li>
+  <li><a href="https://github.com/github/spec-kit">spec-kit README</a>, <a href="https://github.com/github/spec-kit/blob/main/spec-driven.md">spec-driven.md</a>. Kontrollitud 2026-12-23. MIT.</li>
+  <li><a href="https://github.github.io/spec-kit/integrations/index.html">spec-kit integrations</a> ja <a href="https://github.github.io/spec-kit/overview/artifacts.html">artifacts</a>. Kontrollitud 2026-12-23.</li>
+  <li>Fowler ja Böckeler, <a href="https://www.martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html">Understanding Spec-Driven-Development</a> (15.10.2025). Kontrollitud 2026-12-23. Git haru ja "a LOT of markdown files".</li>
+  <li><a href="https://github.github.io/spec-kit/installation.html">spec-kit installation</a>, <a href="https://github.github.io/spec-kit/integrations/cli.html">integrations/cli</a>, <a href="https://github.github.io/spec-kit/upgrade.html">upgrade</a>, <a href="https://github.github.io/spec-kit/how-to/existing-projects.html">existing-projects</a>, <a href="https://github.github.io/spec-kit/cheat-sheet.html">cheat-sheet</a>. Kontrollitud 2026-12-23. Versioon 1.5.1.</li>
+  <li><a href="https://raw.githubusercontent.com/github/spec-kit/refs/heads/main/CHANGELOG.md">CHANGELOG.md</a>. Kontrollitud 2026-12-23. Viimane kirje 1.5.1 (2026-12-15).</li>
+</ul>
+<p>Olemasoleva koodi ja uuendamise juhised: <a href="0023-spec-kit-olemasoleval-koodil.html">0023</a> ja <a href="0024-spec-kit-versioonid-ja-hooldus.html">0024</a>. Lugemata jäi: persisting-specs.html.</p>
+
+<h2 id="viited">13. Edasi lugemiseks</h2>
+<ul>
+  <li><a href="../reference/spec-driven.html">Spec-driven arendus: juhend</a>, jaotis 7</li>
+  <li><a href="0023-spec-kit-olemasoleval-koodil.html">0023, spec-kit olemasoleval koodil</a></li>
+  <li><a href="0024-spec-kit-versioonid-ja-hooldus.html">0024, spec-kit versioonid, muutmine ja hooldus</a></li>
+  <li><a href="0025-spec-kit-workflow.html">0025, spec-kit workflow: automaatne voog ja inimkinnitus</a></li>
+  <li><a href="0028-voordlus-ja-otsus.html">0028, võrdlus, eelised ja otsus</a></li>
+</ul>
+
+<div class="next-step">
+  <p>Küsi mulle järgmisena, kui midagi on segane.</p>
+  <p>Järgmine õppetund: <a href="0022-tuhi-projekt-stack-ja-alus.html">0022, tühi projekt: stack ja alus</a>.</p>
+</div>
+
+<script src="../assets/quiz.js"></script>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

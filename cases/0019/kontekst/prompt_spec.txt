@@ -1,0 +1,1 @@
+Otsing on case-insensitive. Tulemused sorditakse kuupäeva järgi kahanevalt (uuemad enne). Tühi päring tagastab tühja loendi.

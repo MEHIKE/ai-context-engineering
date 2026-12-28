@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0001. Luba elab frontmatter'is, mitte tekstis</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+
+<h1>Luba elab frontmatter'is, mitte tekstis</h1>
+<p class="lede">Umbes 20 minutit. Pärast seda oskad kontrollida, kas agendi piirang on tõeline, ja tead, miks Copilot-agent võib olla lubatud rohkem, kui tema tekst ütleb.</p>
+<p class="allikas">Viimati uuendatud: 2026-12-27, versioon 16.</p>
+
+<div class="callout">
+  <strong>Üks lause, mida pead meeles pidama</strong>
+  Tööriistade nimekiri on luba. Tekst agendi kehas on palve mudelile.
+</div>
+
+<h2 id="mis-juhtus">1. Kaks kihti: frontmatter ja keha</h2>
+<p>Agendi fail on kaks osa. Ülemine osa on frontmatter, kolm kriipsu vahel: nimi, kirjeldus ja tööriistade rida. Alumine osa on keha, tekst mudelile. Mudel loeb mõlemat, aga tööriistu piirab ainult frontmatter. Keha lause "Read-only. Never edit." on palve. Ta võib olla kirjas ja samal ajal mitte kehtida.</p>
+
+<p>Kaks Copilot-agenti, mille keha on täpselt sama. Erinevus on ainult frontmatteri tööriistade real:</p>
+<pre><code>---
+name: reviewer
+description: Kontrollib koodi
+---
+Read-only. Never edit.</code></pre>
+<pre><code>---
+name: reviewer
+description: Kontrollib koodi
+tools: [read, search]
+---
+Read-only. Never edit.</code></pre>
+<p>Kontroll näeb vahet:</p>
+<pre><code>$ python3 <a href="../vaade/cases/0001/spec/check_tools.html">check_tools.py</a> a_ilma_tools.agent.md
+FAIL: tools rida puudub (Copilot: kõik tööriistad)
+exit=1
+
+$ python3 <a href="../vaade/cases/0001/spec/check_tools.html">check_tools.py</a> b_tools.agent.md
+OK: tools = ['read', 'search']
+exit=0</code></pre>
+<p><strong>Mis muutus:</strong> tekst on mõlemas failis sama, aga ainult teine piirab tööriistu. Esimene fail on Copilot-agent, millel on kõik tööriistad, sest tööriistade rea puudumine tähendab kõiki (Copilot dokumentatsioon: "If unset, all tools"). Seda, mida agent tohib, määrab frontmatter, mitte keha.</p>
+<p>Tavaline viga on see, et tekst ütleb "read-only", frontmatteris ei ole tööriistade rida ning fail näeb korrektne välja. Keegi ei märka seda enne, kui agent midagi muudab.</p>
+
+<h2 id="nimed">2. Kuidas Copilot tööriistanimed loeb</h2>
+<p>Copilot tunneb lühikesi tööriistanimesid (read, search, edit, execute jt) ja ei erista suur- ja väiketähti. Tundmatu nimi jäetakse välja. Täielik tabel on <a href="../reference/agent-roles.html">agendirollide kaardil</a>.</p>
+<table>
+  <tr><th>Claude</th><th>Copilot</th></tr>
+  <tr><td><code>Read</code></td><td><code>read</code></td></tr>
+  <tr><td><code>Grep</code>, <code>Glob</code></td><td><code>search</code></td></tr>
+  <tr><td><code>Edit</code>, <code>Write</code></td><td><code>edit</code></td></tr>
+  <tr><td><code>Bash</code></td><td><code>execute</code></td></tr>
+  <tr><td><code>WebSearch</code>, <code>WebFetch</code></td><td><code>web</code></td></tr>
+  <tr><td><code>Agent</code></td><td><code>agent</code></td></tr>
+  <tr><td><code>AskUserQuestion</code></td><td>vastet puudub, sellele ei saa Copilotis toetuda</td></tr>
+</table>
+<p>Sama agendi viimisel Claude'ist Copilot'i kirjuta tööriistad ümber nende nimedega.</p>
+
+<h2 id="nuanss">3. Nüanss: Bash saab kirjutada</h2>
+<p>Claude reviewer on "read-only" ainult niivõrd, kui tema tööriistade nimekiri seda lubab. <code>Bash</code> on nimekirjas. Claude permissions dokumentatsioon ütleb: "<code>Bash(git *)</code> allows every git command." Ja Bash-reegel ei ole turvapiir: kui Bash on lubatud, saab Claude kasutada ka <code>curl</code>-i. Käsu tasemel keeluks kasuta <code>permissions.deny</code> reegleid (nt <code>Bash(git push *)</code>). Võrgupiiriks kasuta sandboxing-ut (permissions, 2026-12-23).</p>
+<p>Küsi alati: mida see tööriist täpselt teeb, mitte mida kirjeldus ütleb.</p>
+
+<h2 id="miks">4. Miks tööriistu piirata</h2>
+<p>Tööriistade rida vastab küsimusele, mida agent tohib teha. Vastus peab olema kirjas enne, kui agent käivitub. Kui agent saab ainult lugeda ja otsida, ei saa ta juhuslikult faile muuta. Kirjutamise ja käskude õigus tuleb anda ainult sinna, kus see on vaja.</p>
+<p>Roll määrab tööriistad. Kursuse mallides on näiteks:</p>
+<ul>
+  <li><strong>reviewer:</strong> <code>read, search</code>. Loeb ja otsib, ei muuda faile.</li>
+  <li><strong>implementer:</strong> <code>read, search, edit, execute</code>. Muudab kindla osa koodi ja käivitab testid.</li>
+</ul>
+<p>Tekst "Ära muuda faile" on palve, mitte piir. Piiri teeb frontmatteri rida. Claude poolel täiendavad seda load (<a href="0009-load-ja-saladused.html">0009</a>). Kui tööriistade rida puudub, on Copilotis kõik lubatud.</p>
+
+<h2 id="lahenemised">5. Kolm lähenemist ja tööriistad</h2>
+<p>Vibe coding-us tööriistu ei piirata, sest keegi ei kirjuta neid üles. Kontekstipõhises ja spec-driven viisis on piir kirjas. Erinev on see, kas piir on kirjas enne tööd ja kas seda kontrollitakse.</p>
+<table>
+  <tr><th>Lähenemine</th><th>Kuidas tööriistu piiratakse</th><th>Sobib</th></tr>
+  <tr><td>Vibe coding</td><td>ei ole kirjas, inimene vaatab tulemust pärast</td><td>visand, lühike uurimus</td></tr>
+  <tr><td>Kontekstipõhine (<a href="0006-rollid-ja-load.html">0006</a>)</td><td>agendifaili päises (frontmatter) on tööriistade rida. Kontroll: verify-käsk (nt <code>pytest</code>) ja reviewer, kes faile ei muuda</td><td>igapäevane arendus</td></tr>
+  <tr><td>Spec-driven</td><td>tööriistade tabel on spec-is enne agendifaili, kontroll loeb sama tabelit</td><td>uus funktsioon, pikaealine süsteem</td></tr>
+</table>
+<p>Otsustamiseks ava <a href="../reference/arendusviisid.html">arendusviisid</a>. Seal on plussid, miinused ja soovitus ülesande suuruse järgi. Vibe coding ja kontekstipõhine ei ole vastandid: kontekstipõhine on vibe coding, millele on lisatud plaan ja kontroll.</p>
+
+<h2 id="harjutus">6. Harjutus: reviewer, mis ei muuda faile</h2>
+
+<p>Ülesanne: tee reviewer-agent, mis ei muuda faile. Kontroll on <code>grep</code> ja väike skript, mis loeb frontmatteri. Failid on näited, mitte kursuse failid.</p>
+
+<h3>Variant 1: kontekstipõhine (tööriistade rida on kirjas)</h3>
+<p>Copilot-agendi frontmatteris on <code>tools: [read, search]</code> ja keha ütleb sama, mis enne: "Ära muuda faile". Kontroll loeb frontmatteri ja ütleb, mis on lubatud:</p>
+<pre><code>$ python3 <a href="../vaade/cases/0001/spec/check_tools.html">check_tools.py</a> <a href="../vaade/cases/0001/kontekst/reviewer.agent.html">reviewer.agent.md</a>
+OK: tools = ['read', 'search']
+exit=0</code></pre>
+<p>Kui keegi lisab rea <code>edit</code>, kontroll peatub:</p>
+<pre><code>$ python3 <a href="../vaade/cases/0001/spec/check_tools.html">check_tools.py</a> <a href="../vaade/cases/0001/spec/bad.agent.html">bad.agent.md</a>
+FAIL: reviewer'il ei tohi olla ['edit']
+exit=1</code></pre>
+<p><strong>Mis muutus:</strong> piirang on frontmatteris ja kontrollitav. Keha tekst ei ole enam ainus kaitse. Kontroll ei loe keha, ta loeb tööriistade nimekirja.</p>
+
+<h3>Variant 2: spec-driven (nõue enne faili)</h3>
+<p>Nõue enne faili: "Reviewer ei kirjuta faile ega käivita käske. Kontroll: <a href="../vaade/cases/0001/spec/check_tools.html"><code>check_tools.py</code></a> ei anna FAIL-i." Sama kontroll pärast faili kirjutamist:</p>
+<pre><code>$ python3 <a href="../vaade/cases/0001/spec/check_tools.html">check_tools.py</a> <a href="../vaade/cases/0001/spec/reviewer.agent.html">reviewer.agent.md</a>
+OK: tools = ['read', 'search']
+exit=0</code></pre>
+<p><strong>Mis muutus:</strong> nõue on kirjas enne faili ja kontroll on sama kohas. Variant 1 ja 2 lõppevad sama failiga. Erinevus on see, et variant 2 tekkis nõudest, mitte failist.</p>
+
+<h3>Sinu katse</h3>
+<ol>
+  <li>
+    <p><strong>Vaata oma repo agendeid.</strong> Käivita <code>grep -n '^tools:' .github/agents/*.agent.md</code> (või <code>.claude/agents/*.md</code>). Leia agent, millel tööriistade rida puudub.</p>
+    <p><em>Oodatud tulemus:</em> nimekiri agentidest, kus rida puudub. Puuduv rida tähendab Copilot dokumentatsiooni järgi kõiki tööriistu (vt jaotis 2).</p>
+    <p><em>Levinud viga:</em> arvad, et keha lause "ei muuda" on piirang. Grep näitab, et see ei ole.</p>
+  </li>
+  <li>
+    <p><strong>Kontrolli oma reviewer.</strong> Kopeeri <a href="../vaade/cases/0001/spec/check_tools.html"><code>check_tools.py</code></a>, käivita oma failil. Lisa <code>edit</code> ja käivita uuesti.</p>
+    <p><em>Oodatud tulemus:</em> hea fail OK (exit 0), muudetud fail FAIL (exit 1). Kui FAIL ei tule, loe rida uuesti: kas lisasid frontmatteri sisse?</p>
+    <p><em>Levinud viga:</em> lisad <code>Bash</code> ja arvad, et see on ohutu, sest see on "ainult lugemiseks". Bash on kõige laiem tööriist (jaotis 3).</p>
+  </li>
+  <li>
+    <p><strong>Vasta.</strong> Kas reviewer võib käivitada testid, kui tal on <code>Bash</code>? Kirjuta üks lause ja nimeta, mis keelab kirjutava käsu.</p>
+    <p><em>Oodatud vastus:</em> tööriistade rida ei keela kirjutavat käsku. Keeluks on <code>permissions.deny</code> reegel (Claude) või vastav piirang Copilot CLI-s, eraldi kihina.</p>
+  </li>
+</ol>
+
+<p><strong>Kontroll:</strong> grep-tulemus oma repost, kontrolli OK ja FAIL oma failiga, ja sinu vastus eristab tööriistade rida ja keelu reeglit.</p>
+
+<h2 id="kusimused">7. Kontroll arusaamisest</h2>
+
+<div class="quiz" data-correct="C" data-why="Copilot custom agents configuration: tools omitted = all tools.">
+  <p class="q">1. Copilot-agendi failis puudub <code>tools</code> rida. Mis dokumentatsiooni järgi juhtub?</p>
+  <ol>
+    <li><button data-answer="A">Agent ei käivitu ilma tööriistadeta.</button></li>
+    <li><button data-answer="B">Agent saab ainult lugemisõigused.</button></li>
+    <li><button data-answer="C">Agent saab kõik saadaolevad tööriistad.</button></li>
+    <li><button data-answer="D">Agent jätab piirangud kirjeldusest välja.</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="quiz" data-correct="A" data-why="Tekst on palve mudelile. Tööriistade nimekiri on jõustatud piirang, kui sinna ei jää <code>edit</code> ega <code>Bash</code>. Bash-i keelamiseks käsu tasemel kasuta <code>permissions.deny</code> reegleid.">
+  <p class="q">2. Agendi tekst ütleb "Never edit files". Mis takistab reviewer-agenti tegelikult faile muutmast?</p>
+  <ol>
+    <li><button data-answer="A">Tööriistade nimekiri, millest on välja jäetud edit ja Bash.</button></li>
+    <li><button data-answer="B">Kirjeldus, kus on kirjas read-only reegel.</button></li>
+    <li><button data-answer="C">Mudel, mis on odavam ja kiirem.</button></li>
+    <li><button data-answer="D">Projekti juhend, mis nõuab suurt ettevaatust.</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="quiz" data-correct="B" data-why="Aliaste tabel: web hõlmab WebSearch ja WebFetch.">
+  <p class="q">3. Mis on Copilot primaarne alias Claude tööriistale <code>WebFetch</code>?</p>
+  <ol>
+    <li><button data-answer="A">read</button></li>
+    <li><button data-answer="B">web</button></li>
+    <li><button data-answer="C">execute</button></li>
+    <li><button data-answer="D">agent</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<h2 id="allikas">8. Allikad</h2>
+<ul>
+  <li><a href="https://docs.github.com/en/copilot/reference/custom-agents-configuration">GitHub Docs: custom agents configuration</a>. Tööriistade aliasid, vaikimisi kõik tööriistad. Kontrollitud 2026-12-23.</li>
+  <li><a href="https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/create-custom-agents-for-cli">GitHub Docs: custom agents for CLI</a>. Faili asukohad.</li>
+  <li><a href="https://code.claude.com/docs/en/permissions">Claude Code: permissions</a>. Bash-reeglite piirang. Kontrollitud 2026-12-23, lõpp lugemata.</li>
+</ul>
+
+<h2 id="viited">9. Edasi lugemiseks</h2>
+<ul>
+  <li><a href="../reference/arendusviisid.html">Arendusviisid: plussid, miinused ja millal mida</a></li>
+  <li><a href="../reference/cross-tool-config-map.html">Tööriistade kaart</a></li>
+  <li><a href="../reference/agent-roles.html">Agendirollid ja tööriistade aliasid</a></li>
+  <li><a href="../reference/glossary.html#frontmatter">Sõnastik: frontmatter</a></li>
+</ul>
+
+<div class="next-step">
+  <p>Küsi mulle järgmisena, kui midagi on segane. Ütle, millist lauset ei mõistnud, ja ma selgitan teisiti.</p>
+  <p>Järgmine õppetund: <a href="0002-juhendite-kihid.html">0002, juhendite kihid</a>.</p>
+</div>
+
+<script src="../assets/quiz.js"></script>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

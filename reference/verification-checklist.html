@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verifitseerimise kontrollnimekiri</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+
+<h1>Verifitseerimise kontrollnimekiri</h1>
+<p class="lede">Mida kontrollida enne muutmist, pärast muutmist ja autonoomse töö ajal.</p>
+<p class="allikas">Viimati uuendatud: 2026-12-27, versioon 4.</p>
+<p class="allikas">Allikad: Claude Code best practices, verification-osa, kontrollitud 2026-12-23; Playwright, Writing tests, kontrollitud 2026-12-27; Hypothesis dokumentatsioon, kontrollitud 2026-12-27.</p>
+<p>Claude "stops when the work looks done". Anna talle kontroll, mis ei sõltu tema hinnangust.</p>
+
+<h2>Enne muutmist</h2>
+<ul class="checklist">
+  <li>☐ Viga on reprodutseeritud testiga, mis ebaõnnestub.</li>
+  <li>☐ Käsk on kirjutatud, mis tagastab pass või fail. Näited: testikäsk, build, linter, väljundi võrdlus fikstuuriga, ekraanipilt.</li>
+</ul>
+
+<h2>Pärast muutmist</h2>
+<ul class="checklist">
+  <li>☐ Agent on esitanud käsu ja selle väljundi. "All tests pass" üksi ütleb vähe (best practices).</li>
+  <li>☐ Testi ei ole nõrgendatud, et see läbiks.</li>
+  <li>☐ Piirjuhud on testitud: tühi, puuduv, piirväärtused, tõstutundlikkus, korduv ja vigane sisend.</li>
+  <li>☐ Integratsioonitestid läbivad, kui AC puudutab mitut kihti.</li>
+  <li>☐ Reviewer on eraldi kontekstis ja soovitavalt erineva mudeliga kui implementer. Ta ei näinud, kuidas kood kirjutati (best practices: "a reviewer that hasn't seen how the code was written").</li>
+  <li>☐ Reviewer otsib probleeme, ei kiida heaks automaatselt. Stiili nõudeid ei ole, kui need ei muuda käitumist.</li>
+</ul>
+
+<h2>Autonoomsel käitumisel</h2>
+<ul class="checklist">
+  <li>☐ Limiit: maksimaalne arv pöördeid või kulu (best practices: "give it a cap on turns or spend").</li>
+  <li>☐ Inimene kinnitab tulemuse lõpus.</li>
+  <li>☐ Claude: Stop hook, mis saadab Claude'i tagasi tööle, kui skript lõpeb koodiga 2. See on Claude'i funktsioon, Copilotis ei ole kinnitatud.</li>
+</ul>
+
+<h2>Kasutajaliidese kontroll brauseris</h2>
+<p>Kui töö muudab ekraani, kontrolli seda brauseris, mitte ainult unit-testiga. Playwright on üks valik (Playwright docs, "Writing tests", kontrollitud 2026-12-27). Näide: avaleht laeb ja näitab pealkirja.</p>
+<pre><code>import { test, expect } from "@playwright/test";
+
+test("avaleht laeb ja näitab pealkirja", async ({ page }) =&gt; {
+  await page.goto("http://localhost:3000");
+  await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+});</code></pre>
+<ul class="checklist">
+  <li>☐ Element leitakse rolli ja nime järgi (<code>getByRole</code>), mitte CSS-klassi järgi.</li>
+  <li>☐ <code>toBeVisible()</code> proovib uuesti, kuni tingimus täitub või tekib ajalimiit (vaikimisi 5 sekundit).</li>
+  <li>☐ Käsu väljund näitab, mis testiti ja mis läks läbi, mitte ainult "passed".</li>
+</ul>
+
+<h2>Omaduspõhine test</h2>
+<p>Üks näide kontrollib ainult ühte juhtumit. Omaduspõhine test (property-based testing) kirjeldab reegli, mis peab kehtima kõigile sisenditele. Tööriist genereerib sisendid ja kui leiab vastunäite, taandab selle lihtsaimaks juhtumiks, mis veel vea tekitab. Hypothesis (Python) dokumentatsioon toob näite: sorteerimise tulemus sisaldab samu elemente ja iga element on järgmisest väiksem või võrdne. Seal näitab tööriist vastunäidet nan-väärtustega, mistõttu sisendit piiratakse (<a href="https://hypothesis.readthedocs.io/en/latest/">Hypothesis docs</a>, kontrollitud 2026-12-27).</p>
+<ul class="checklist">
+  <li>☐ Reegel on kirjas üldises vormis ("iga sisendi korral kehtib X"), mitte ainult ühe näitena.</li>
+  <li>☐ Vastunäide on taandatud lihtsaimaks juhtumiks, et viga oleks loetav.</li>
+</ul>
+
+<h2>Näidisküsimused</h2>
+<ul>
+  <li>"Mis käsku sa jooksutasid ja mis oli väljund?"</li>
+  <li>"Millise testiga tõestasid, et viga on parandatud?"</li>
+  <li>"Mis ei muutunud, mida sa ei puutunud?"</li>
+</ul>
+
+<div class="next-step">
+  <p>Tagasi <a href="../lessons/0005-kontrolltsukkel.html">õppetunni 0005</a> juurde. Plaan: <a href="plan-template.html">plaani mall</a>.</p>
+</div>
+
+<script src="../assets/nav.js"></script>
+</body>
+</html>

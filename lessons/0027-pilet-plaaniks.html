@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0027. Pilet plaaniks: ticket-plan praktikas</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+
+<h1>Pilet plaaniks: ticket-plan praktikas</h1>
+<p class="lede">Umbes 30 minutit. Pärast seda oskad anda skillile pileti (fail või tekst), lugeda plaani, kinnitada selle enne koodi ja lugeda tulemust: failid ja käivitamine.</p>
+<p class="allikas">Viimati uuendatud: 2026-12-27, versioon 16.</p>
+
+<div class="callout">
+  <strong>Üks lause, mida pead meeles pidama</strong>
+  Pilet on andmed. Skill peatub enne koodi. Kinnituse teeb inimene.
+</div>
+
+<h2 id="mis">1. Mis juhtub ilma selleta</h2>
+<p>Pilet kopeeritakse vestlusesse ja lahendus jääb vestlusesse. Kui tulemust ei ole failis, ei tea järgmine inimene, mis muutus ja kuidas seda käivitada. Uus kommentaar muudab AC-d, aga keegi ei märgi seda. Kood läheb sisse enne, kui keegi plaani on lugenud.</p>
+
+<h2 id="tee">2. Kolm teed ja kinnitus</h2>
+<table>
+  <tr><th>Tee</th><th>Millal</th><th>Plaan enne kinnitust</th></tr>
+  <tr><td>Kontekstipõhine</td><td>Väike kuni keskmine muudatus, AC on kirjas</td><td>Failid, sammud, verify</td></tr>
+  <tr><td>Bugi</td><td>Vea kirjeldus ja oodatud käitumine</td><td>Reprodutseeriv test, parandus, regressioon</td></tr>
+  <tr><td>Spec-driven</td><td>Uus funktsioon, AC on testitav</td><td>Spec ja plaan</td></tr>
+</table>
+<p>Kõik kolm teed peatuvad enne koodi. Pärast kinnitust teeb skill arenduse, testid ja tulemuse. Juhend: <a href="../reference/ticket-plan.html">pileti plaanimustand ja lahendus</a>.</p>
+<p>Plaanis on iga AC kohta piirjuht ja test. Testid kirjutatakse enne koodi: piirjuhud esimesena (tühi, puuduv, tõstutundlik), siis integratsioonitestid, siis põhijuht. Pelgalt õnnelik tee ei tõesta piisavalt.</p>
+<p>Piirjuhud loetakse üles süstemaatiliselt: iga valikuline parameeter üksi ja koos, iga väärtus tühikute ja erisümbolitega, sisendi järjekord. Pärast rohelist komplekti tee kohalik muudatus, näiteks eemalda <code>strip()</code>. Kui testid seda ei tuvasta, on lünk: lisa piirjuht plaani ja test.</p>
+
+<h2 id="kaivita">3. Käivitamine</h2>
+<p>Skill mallina: <a href="../vaade/templates/github/skills/ticket-plan/SKILL.html">Copilot versioon</a> ja <a href="../vaade/templates/claude/skills/ticket-plan/SKILL.html">Claude versioon</a>.</p>
+<ol>
+  <li>Anna pilet skillile: fail <a href="../vaade/templates/docs/tickets/_template.html"><code>docs/tickets/&lt;PILET&gt;.md</code></a> (või sama struktuuriga <code>.txt</code>-fail) või tekst promptis. Tekst salvestab skill failiks.</li>
+  <li>Käivita skill. Kaks varianti:
+    <ol type="a">
+      <li>Copilot: ütle "Kasuta skilli ticket-plan, pilet on <a href="../vaade/templates/docs/tickets/_template.html">docs/tickets/&lt;PILET&gt;.md</a>".</li>
+      <li>Claude Code: <code>/ticket-plan <a href="../vaade/templates/docs/tickets/_template.html">docs/tickets/&lt;PILET&gt;.md</a></code>.</li>
+    </ol>
+  </li>
+  <li>Loe plaan: tee, failid, sammud, küsimused. Kui midagi on vale, palu muudatust. Tuleb uus plaaniversioon.</li>
+  <li>Kinnita: muuda plaani staatus <em>kinnitatud</em>-iks ja lisa kinnituse rida. Ütle skillile: "Kinnita plaan, siis tee arendus".</li>
+  <li>Arendus: kuni kolm sammu teeb skill ise. Neljast sammust alates juhib arendust lead (Copilot: <code>copilot --agent lead</code>; Claude: <code>claude --agent lead</code>), mis jätkab COMPLETED märgete järgi.</li>
+  <li>Loe tulemus plaani jaotisest <code>Tulemus</code>.</li>
+  <li>Enne valmis märkimist käivita ülevaataja (reviewer) puhtas kontekstis ja erineva mudeliga. Sisend on plaan, AC, diff ja verify väljund.</li>
+</ol>
+
+<h2 id="tulemus">4. Tulemus, mida loed</h2>
+<pre><code>## Tulemus
+- Otsus: [tee] ja põhjus.
+- Failid: [fail, loodud või muudetud, mis tehti]
+- Verify: [käsk ja tulemus]
+- Käivitamine: [käsud docs/stack.md-st]
+- Küsimused: [küsi-punktid või "puuduvad"]</code></pre>
+
+<h2 id="versioonid">5. Versioonid</h2>
+<table>
+  <tr><th>Asi</th><th>Versioon kasvab, kui</th><th>Kus näed</th></tr>
+  <tr><td>Pilet</td><td>Lisandub AC või kommentaar</td><td>Päis <code>Versioon</code> ja jaotis <code>Ajalugu</code></td></tr>
+  <tr><td>Plaan</td><td>Pileti versioon muutub või plaani sisu muudetakse</td><td>Päis <code>Versioon</code>, muudatuste loend</td></tr>
+  <tr><td>Kinnitus</td><td>Iga muudatus, mis puudutab plaani</td><td>Staatus läheb tagasi mustandiks</td></tr>
+</table>
+<p>Reegel: kinnitus kehtib ainult sellele plaani versioonile. Muudetud plaan vajab uut kinnitust.</p>
+
+<h2 id="naited">6. Näited</h2>
+<p>Bugi: <a href="../vaade/templates/docs/tickets/_naide-bugi.html">BUG-7</a> ja <a href="../vaade/templates/docs/plans/_naide-bugi-plaan.html">selle plaan</a>. Plaan on mustand, kinnitus puudub, kood ei ole muudetud.</p>
+<p>Uus funktsioon: <a href="../vaade/templates/docs/tickets/_naide-pilet.html">NAIDE-101</a> ja <a href="../vaade/templates/docs/plans/_naide-plaan.html">selle plaan</a>. Spec-driven tee: skill kirjutas spec-i ja peatus. Kaks küsimust jäid lahtiseks.</p>
+
+<h3>Flow näites: lead jätkab plaanist</h3>
+<p>Näide on katsetus scratch-projektis <code>trial-lead</code>, mitte kursuse kaust. Plaanis on neli sammu, S1 on juba tehtud ja märgitud COMPLETED-iks. Lead jätkab sealt, kus jäädi.</p>
+<pre><code>Enne:
+- [x] COMPLETED 2026-12-24 S1 Lisa test (tests/test_otsing.py)
+- [ ] S2 Implementeeri otsi() (src/paevik.py) → omanik: implementer
+- [ ] S3 Ehitus → omanik: implementer
+- [ ] S4 HISTORY kirje → omanik: lead
+Järgmine samm: S2
+
+Pärast (kui kõik läbivad):
+- [x] COMPLETED 2026-12-24 S1 ...
+- [x] COMPLETED 2026-12-24 S2 ...
+- [x] COMPLETED 2026-12-24 S3 ...
+- [x] COMPLETED 2026-12-24 S4 ...
+Järgmine samm: -</code></pre>
+<ol>
+  <li>Lead loeb plaani ja kontrollib, et staatus on <code>kinnitatud</code>.</li>
+  <li>Lead kontrollib S1 verify uuesti. Ta ei tee S1 uuesti, sest märge on olemas ja verify on roheline.</li>
+  <li>Lead võtab S2, delegeerib implementerile ja käivitab verify (testid). Roheline → märge COMPLETED.</li>
+  <li>Sama S3 ja S4 korral. Iga märge tuleb verify järel.</li>
+  <li>Lead kontrollib <a href="../vaade/templates/tools/check-owners.html"><code>tools/check-owners.sh</code></a>-ga, et muudetud on ainult omanike failid.</li>
+</ol>
+<p>Katsetus lõppes nii: S1, S2, S3 ja S4 on COMPLETED. Katsete tulemused: <a href="../reference/katsetused.html">katsete register</a>, jaotis 2. Lead ei teinud S1 uuesti, vaid kontrollis selle verify't. Plaani täpsus jäi puudu: "märksõna sisaldavad" ei öelnud, kas vaste on täpne või alamstring. Lead valis täpse vaste ja märkis selle. Sellest järeldub: AC peab olema täpne, muidu teeb agent oletuse.</p>
+<p>Katsetuses muutus reegel kaks korda (v2 ja v3). Iga kord tegi lead uue plaaniversiooni, ootas kinnitust ja alles siis muutis koodi. Kui reegel muutub, ei ole kood enam kinnitatud.</p>
+<p>Mida katsetus lisaks nõudis: lubatud Bash-käsud owner checkile, <code>.gitignore</code> kohalike failide jaoks ja worktree kustutamine pärast merge'i. Need on juhendis (<a href="../vaade/templates/docs/lead/LEAD.html">LEAD.md</a> jaotis 0 ja 5).</p>
+<p>Kui S2 verify oleks punane, märgiks lead sammu <code>FAILED</code>, lisaks väljundi ja peatuks. Uuesti käivitamisel loeb ta plaani ja jätkab sealt.</p>
+
+<h2 id="harjutus">7. Harjutus: plaan, kus esimene samm on test</h2>
+
+<p>Ülesanne: bugi pilet BUG-7 ("päevikukirjed tulevad valesti järjekorras"). Plaani kontroll loeb plaani ja ütleb, kas esimene samm on punane test. Plaanid on näited.</p>
+
+<h3>Variant 1: kontekstipõhine (S1 on parandus, siis test)</h3>
+<pre><code>- [ ] S1 parandus sortimist: muuda <a href="../vaade/cases/0019/kontekst/paevik.html">paevik.py</a>
+- [ ] S2 käivita testid</code></pre>
+<pre><code>$ python3 <a href="../vaade/cases/0027/plan_check_ticket.html">plan_check_ticket.py</a> <a href="../vaade/cases/0027/kontekst/plaan.html">plaan.md</a>
+FAIL: S1 ei ole test (bugi korral peab esimene samm olema punane test)
+exit=1</code></pre>
+<p>Sama bugi plaan, kus S1 on punane test:</p>
+<pre><code>- [ ] S1 test: tagurpidi lisatud kirjed tulevad valesti (peab ebaõnnestuma)
+- [ ] S2 paranda sortimine paevik.py-s
+Kinnitus:</code></pre>
+<pre><code>$ python3 <a href="../vaade/cases/0027/plan_check_ticket.html">plan_check_ticket.py</a> <a href="../vaade/cases/0027/kontekst/plaan.html">plaan.md</a>
+OK: S1 on test (bugi: esimene samm on punane test)
+exit=0</code></pre>
+<p><strong>Mis muutus:</strong> parandus tehakse enne, kui on näha, mis on vale. Kui S1 on test, mis peab ebaõnnestuma, on vea olemasolu tõestatud enne parandust. Kinnitus on tühi, seega agent ei muuda koodi enne sinu kinnitust.</p>
+
+<h3>Variant 2: spec-driven (pilet ja nõue, plaan viitab sellele)</h3>
+<pre><code>- [ ] S1 test: tühi päring tagastab []
+- [ ] S2 otsing
+Kinnitus:</code></pre>
+<pre><code>$ python3 <a href="../vaade/cases/0027/plan_check_ticket.html">plan_check_ticket.py</a> <a href="../vaade/cases/0027/spec/plaan.html">plaan.md</a>
+OK: S1 on test (bugi: esimene samm on punane test)
+exit=0</code></pre>
+<p><strong>Mis muutus:</strong> S1 viitab piletile ja nõudele, mitte koodile. Test tuleb nõudest, mitte agendi arvamusest.</p>
+
+<h3>Sinu katse</h3>
+<ol>
+  <li>
+    <p><strong>Käivita kontroll variandi 1 plaanil.</strong> Kopeeri <a href="../vaade/cases/0027/plan_check_ticket.html"><code>plan_check_ticket.py</code></a> ja kirjuta oma plaan, kus S1 on parandus. Kirjuta välja FAIL.</p>
+    <p><em>Oodatud tulemus:</em> FAIL, sest S1 ei ole test.</p>
+    <p><em>Levinud viga:</em> S1 on "test ja parandus" koos. Esimene samm peab olema ainult test, mis ebaõnnestub.</p>
+  </li>
+  <li>
+    <p><strong>Tee oma pilet ja plaan.</strong> Kopeeri <a href="../vaade/templates/docs/tickets/_naide-bugi.html"><code>templates/docs/tickets/_naide-bugi.md</code></a> ja kirjuta plaan, mille S1 on punane test. Käivita kontroll.</p>
+    <p><em>Oodatud tulemus:</em> OK, ja Kinnitus on tühi.</p>
+    <p><em>Levinud viga:</em> kirjutad Kinnituse ise, enne kui oled plaani lugenud.</p>
+  </li>
+  <li>
+    <p><strong>Vasta.</strong> Kui pileti kommentaaris on uus nõue, mis ei ole AC-s, mis peaks juhtuma? Kirjuta üks lause.</p>
+    <p><em>Oodatud vastus:</em> nõue lisatakse spec-i või piletisse uue versioonina, mitte vaikimisi AC-na. Agent ei tohi seda ise lisada.</p>
+  </li>
+</ol>
+
+<p><strong>Kontroll:</strong> kontrolli väljund variandi 1 ja oma plaani kohta, kinnitus on tühi ja sinu vastus eristab kommentaari ja AC-d.</p>
+
+<h2 id="kontroll">8. Kontroll arusaamisest</h2>
+
+<div class="quiz" data-correct="D" data-why="Pilet ei ütle seda nõuet, seega ei lisa skill AC-d. Ta märgib küsimuse ja paneb asja loendisse „mis ei sisaldu“, kuni inimene vastab.">
+  <p class="q">1. Kommentaaris on uus nõue: "Lisa ka CSV eksport". AC-s seda ei ole. Mida ticket-plan teeb?</p>
+  <ol>
+    <li><button data-answer="A">Lisab AC-na, sest kommentaar on pileti osa</button></li>
+    <li><button data-answer="B">Ignoreerib kommentaari</button></li>
+    <li><button data-answer="C">Kirjutab CSV ekspordi koodi</button></li>
+    <li><button data-answer="D">Märgib <code>[küsi]</code> ja paneb nõude loendisse „mis ei sisaldu“</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="quiz" data-correct="C" data-why="Kinnitatud plaani muutus on uus versioon ja uus kinnitus. Staatus läheb tagasi mustandiks, ja muudatuste loendisse tuleb rida.">
+  <p class="q">2. Plaan on kinnitatud. Pilet saab kommentaari, mis muudab AC-d. Mis teha?</p>
+  <ol>
+    <li><button data-answer="A">Kirjutad plaani üle, versioon jääb 1</button></li>
+    <li><button data-answer="B">Muudad plaani ilma märkuseta</button></li>
+    <li><button data-answer="C">Tõstad plaani versiooni, lisad muudatuste rea ja staatus on taas mustand</button></li>
+    <li><button data-answer="D">Tõstad versiooni, aga staatus jääb kinnitatud</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="quiz" data-correct="A" data-why="Kui AC puudub, on see ärinõude otsus, mitte oletus. Skill märgib kandidaadid küsimusena, et inimene saaks need kinnitada või ära lükata.">
+  <p class="q">3. Miks ticket-plan ei kirjuta AC-sid ise, kui pilet neid ei ütle?</p>
+  <ol>
+    <li><button data-answer="A">Sest AC on ärinõude otsus. Kui pilet ei ütle, on see küsimus, mitte oletus</button></li>
+    <li><button data-answer="B">Sest skill ei oska kirjutada</button></li>
+    <li><button data-answer="C">Sest Jira ei luba AC-sid muuta</button></li>
+    <li><button data-answer="D">Sest AC on alati lühike</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<h2 id="allikad">9. Allikad</h2>
+<p class="allikas">Kursuse skill, mallid ja juhend <a href="../reference/ticket-plan.html">pileti plaanimustand ja lahendus</a> (2026-12-24, versioon 7). Näited on sünteetilised, katsetatud sünteetilises projektis. Jira väljade jaotus on tiimi praktika, mitte tootja allikas. Versioonimine järgib <a href="../reference/spec-driven.html">spec-driven</a> juhendi ja plaani malli reegleid.</p>
+
+<h2 id="viited">10. Edasi lugemiseks</h2>
+<ul>
+  <li><a href="../reference/ticket-plan.html">Pileti plaanimustand ja lahendus: juhend</a></li>
+  <li><a href="../reference/arendusviisid.html">Arendusviisid: plussid, miinused ja millal mida</a></li>
+  <li><a href="../reference/plan-template.html">Plaani mall</a></li>
+</ul>
+
+<div class="next-step">
+  <p>Küsi mulle järgmisena, kui midagi on segane.</p>
+  <p>Kui oled harjutuse läbinud, kirjuta selle tulemus oma projekti <a href="../vaade/templates/HISTORY.html"><code>HISTORY.md</code></a>-sse.</p>
+  <p>Järgmine õppetund: <a href="0028-voordlus-ja-otsus.html">0028, võrdlus, eelised ja otsus</a>.</p>
+</div>
+
+<script src="../assets/quiz.js"></script>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

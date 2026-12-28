@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spec: tellimuse tühistamine</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+<script src="../../../../assets/kujundus.js"></script>
+</head>
+<body>
+<!-- Genereeritud tools/md_vaade.py abil. Ära muuda käsitsi. -->
+<p class="allikas"><a href="../../../../index.html">Avaleht</a> · <a href="../../../index.html">Vaadatavad failid</a> · allikas: <code>cases/0005/spec/spec.md</code></p>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" aria-selected="true" data-tab="vaade">Vaade</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="toor">Toorsisu</button>
+</div>
+<main id="vaade">
+<h1>Spec: tellimuse tühistamine</h1>
+<h2>Nõuded</h2>
+<ul>
+<li>R1. WHEN tellimus tühistatakse, THE SYSTEM SHALL panna staatuseks CANCELLED ja saata ühe e-kirja.
+      Kontroll: test_r1</li>
+<li>R2. WHEN tellimus on juba CANCELLED, THE SYSTEM SHALL mitte saata uut e-kirja.
+      Kontroll: test_r2</li>
+<li>R3. WHEN tellimus on SHIPPED, THE SYSTEM SHALL tagasi lükata tühistamine ValueErrori'ga.
+      Kontroll: test_r3</li>
+<li>R4. Kas PAID tellimust saab tühistada? Vastus: jah, aga e-kiri saadetakse ainult ühe korra. [kinnitatud]</li>
+</ul>
+</main>
+<pre id="toor" hidden># Spec: tellimuse tühistamine
+
+## Nõuded
+- R1. WHEN tellimus tühistatakse, THE SYSTEM SHALL panna staatuseks CANCELLED ja saata ühe e-kirja.
+      Kontroll: test_r1
+- R2. WHEN tellimus on juba CANCELLED, THE SYSTEM SHALL mitte saata uut e-kirja.
+      Kontroll: test_r2
+- R3. WHEN tellimus on SHIPPED, THE SYSTEM SHALL tagasi lükata tühistamine ValueErrori&#x27;ga.
+      Kontroll: test_r3
+- R4. Kas PAID tellimust saab tühistada? Vastus: jah, aga e-kiri saadetakse ainult ühe korra. [kinnitatud]
+</pre>
+<script>
+document.querySelectorAll('[data-tab]').forEach(function (nupp) {
+  nupp.addEventListener('click', function () {
+    document.querySelectorAll('[data-tab]').forEach(function (n) {
+      n.setAttribute('aria-selected', n === nupp ? 'true' : 'false');
+    });
+    document.getElementById('vaade').hidden = nupp.dataset.tab !== 'vaade';
+    document.getElementById('toor').hidden = nupp.dataset.tab !== 'toor';
+  });
+});
+</script>
+<script src="../../../../assets/nav.js"></script>
+</body>
+</html>

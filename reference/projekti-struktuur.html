@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projekti struktuur</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+
+<h1>Projekti struktuur</h1>
+<p class="lede">Milline fail kuhu kuulub, kes seda loeb ja miks iga fail peab olema ühe asja jaoks.</p>
+<p class="allikas">Viimati uuendatud: 2026-12-27, versioon 6.</p>
+<p class="allikas">Allikad: Claude Code memory ja skills (2026-12-23), Copilot custom instructions support, custom agents ja skills for CLI (2026-12-23).</p>
+<p>Iga fail on ühe asja jaoks. Iga tööriist loeb ainult oma faile ja need, mida dokumentatsioon lubab.</p>
+
+<div class="callout">
+  <strong>Üks lause, mida pead meeles pidama</strong>
+  Tööprojektis elavad Copilot-i failid <code>.github/</code> all. Koduprojektis elavad Claude-i failid <code>.claude/</code> all. Need ei segune, ja juhend on kumbki oma.
+</div>
+
+<h2>1. Kaks puud</h2>
+<h3>Tööprojekt (ainult Copilot lubatud)</h3>
+<pre><code>repo/
+  <a href="../vaade/templates/AGENTS.html">AGENTS.md</a>                         Copilot CLI juhend
+  <a href="../vaade/templates/HISTORY.html">HISTORY.md</a>                        tehtud töö logi
+  <a href="../vaade/templates/tasks/todo.html">tasks/todo.md</a>                     praegune ülesanne
+  <a href="../vaade/templates/tools/check-owners.html">tools/check-owners.sh</a>             kontrollib, et agent muutis ainult oma faile
+  docs/
+    <a href="../vaade/templates/docs/handover.html">handover.md</a>                     järgmise arendaja käsiraamat
+    <a href="../vaade/templates/docs/lead/LEAD.html">lead/LEAD.md</a>                    lead juhend (versioonitud)
+    plans/&lt;ülesanne&gt;.md             spec, omanikud, verify-sammud
+  .github/
+    <a href="../vaade/templates/copilot-instructions.html">copilot-instructions.md</a>         repo-üldine Copilot juhend (valikuline)
+    instructions/*.instructions.md  reeglid kindlale kaustale (applyTo)
+    <a href="../vaade/templates/github/agents/lead.agent.html">agents/lead.agent.md</a>            lead agent
+    <a href="../vaade/templates/github/agents/implementer.agent.html">agents/implementer.agent.md</a>     muudab ühe osa
+    <a href="../vaade/templates/github/agents/reviewer.agent.html">agents/reviewer.agent.md</a>        ülevaataja
+    <a href="../vaade/templates/github/skills/verify/SKILL.html">skills/verify/SKILL.md</a>          verify-käsud</code></pre>
+<p>Tööprojektis ei ole <code>.claude/</code> kausta ega <a href="../vaade/templates/CLAUDE.html"><code>CLAUDE.md</code></a>-d. Kui need on olemas, eemalda need enne commit'i.</p>
+
+<h3>Koduprojekt (Claude põhiselt)</h3>
+<pre><code>repo/
+  <a href="../vaade/templates/CLAUDE.html">CLAUDE.md</a>                         Claude põhifail
+  CLAUDE.local.md                   isiklik, .gitignore
+  <a href="../vaade/templates/HISTORY.html">HISTORY.md</a>
+  <a href="../vaade/templates/tasks/todo.html">tasks/todo.md</a>
+  <a href="../vaade/templates/tools/check-owners.html">tools/check-owners.sh</a>
+  docs/
+    <a href="../vaade/templates/docs/handover.html">handover.md</a>
+    <a href="../vaade/templates/docs/lead/LEAD.html">lead/LEAD.md</a>
+    plans/&lt;ülesanne&gt;.md
+  .claude/
+    <a href="../vaade/templates/claude/agents/lead.html">agents/lead.md</a>                  lead agent
+    <a href="../vaade/templates/claude/agents/implementer.html">agents/implementer.md</a>           muudab ühe osa, worktree'is
+    <a href="../vaade/templates/claude/agents/reviewer.html">agents/reviewer.md</a>              ülevaataja
+    rules/*.md                      reeglid paths: filtriga
+    <a href="../vaade/templates/claude/skills/verify/SKILL.html">skills/verify/SKILL.md</a>          verify-käsud</code></pre>
+<p>Koduprojektis <code>.github/</code> ei ole vajalik, kui Copilot-i ei kasutata. Kui kasutad mõlemat, hoia kaustad lahus ja ära kopeeri agenti ühest teise.</p>
+
+<h2>2. Kes loeb, mida</h2>
+<table>
+  <tr><th>Fail</th><th>Copilot CLI</th><th>Claude Code</th><th>Märkus</th></tr>
+  <tr><td><a href="../vaade/templates/AGENTS.html"><code>AGENTS.md</code></a></td><td>loeb</td><td>ainult siis, kui <a href="../vaade/templates/CLAUDE.html"><code>CLAUDE.md</code></a> puudub</td><td>tööprojekti juhend</td></tr>
+  <tr><td><a href="../vaade/templates/CLAUDE.html"><code>CLAUDE.md</code></a></td><td>loeb</td><td>loeb (põhifail)</td><td>koduprojekti juhend</td></tr>
+  <tr><td><code>CLAUDE.local.md</code></td><td>ei ole dokumenteeritud</td><td>loeb</td><td>isiklik, lisa <code>.gitignore</code>-i</td></tr>
+  <tr><td><code>.github/<a href="../vaade/templates/copilot-instructions.html">copilot-instructions.md</a></code></td><td>loeb</td><td>ei ole dokumenteeritud</td><td>Copilot Chat ja code review loevad seda ka GitHubis</td></tr>
+  <tr><td><code>.github/instructions/*.instructions.md</code></td><td>loeb</td><td>ei ole dokumenteeritud</td><td>kindel kaust, <code>applyTo</code></td></tr>
+  <tr><td><code>.github/agents/*.agent.md</code></td><td>loeb</td><td>ei kuulu</td><td>Copilot agendid</td></tr>
+  <tr><td><code>.claude/agents/*.md</code></td><td>ei kuulu</td><td>loeb</td><td>Claude agendid</td></tr>
+  <tr><td><code>.github/skills/*/SKILL.md</code></td><td>loeb</td><td>ei kuulu</td><td>Copilot skillid</td></tr>
+  <tr><td><code>.claude/skills/*/SKILL.md</code></td><td>loeb (create skills leht)</td><td>loeb</td><td>koduprojektis on Claude skill ka Copilot-ile nähtav</td></tr>
+  <tr><td><code>.claude/rules/*.md</code></td><td>ei ole ametlikus tabelis</td><td>loeb</td><td>kohalik kontroll näitas, et CLI laadib need; ära pane kriitilist reeglit sinna</td></tr>
+</table>
+<p>Vt täpsemalt formaate: <a href="agendi-ja-skilli-formaat.html">agendid ja skillid: formaadid</a>.</p>
+
+<h2>3. Eraldi, mitte sünkroonitud</h2>
+<ul>
+  <li><strong>Agendid ja skillid on eraldi.</strong> Copilot omad on <code>.github/</code> all, Claude omad <code>.claude/</code> all. Need ei pea olema sama tekstiga.</li>
+  <li><strong>Juhend võib olla sarnane, aga ei pea.</strong> <a href="../vaade/templates/AGENTS.html">AGENTS.md</a> ja <a href="../vaade/templates/CLAUDE.html">CLAUDE.md</a> ei pea olema kopeeritud.</li>
+  <li><strong>Ära dubleeri reegleid.</strong> Sama reegel kahes kohas lahkneb varem või hiljem.</li>
+  <li><strong>Valik, mitte nõue.</strong> Koduprojektis, kus tahad ühte faili, kasuta <a href="../vaade/templates/CLAUDE.html">CLAUDE.md</a>-s rida <code>@<a href="../vaade/templates/AGENTS.html">AGENTS.md</a></code>. Claude memory järgi laadib see mõlemad.</li>
+</ul>
+
+<h2>4. Mis kuhu läheb</h2>
+<table>
+  <tr><th>Sisu</th><th>Koht</th><th>Miks</th></tr>
+  <tr><td>Käsud (paigaldus, testid, ehitus, lint)</td><td><a href="../vaade/templates/AGENTS.html">AGENTS.md</a> (tööl) või <a href="../vaade/templates/CLAUDE.html">CLAUDE.md</a> (kodus)</td><td>Iga sessioon vajab neid. Best practices: test- ja build-käsk on kõige kasulikum rida.</td></tr>
+  <tr><td>Reeglid, mida kood ei näita</td><td>sama juhend</td><td>Ainult see, mida agent ei tuleta koodist. Kui agent leiaks reegli koodist, jäta välja.</td></tr>
+  <tr><td>Reegel ühele kaustale</td><td><code>.github/instructions/</code> (tööl) või <code>.claude/rules/</code> (kodus)</td><td>Laeb ainult siis, kui see osa koodist on kasutusel.</td></tr>
+  <tr><td>Lead ja juhtimisreeglid</td><td><a href="../vaade/templates/docs/lead/LEAD.html"><code>docs/lead/LEAD.md</code></a> ja agendi fail</td><td>Juhend on versioonitud. Agendi fail viitab juhendile.</td></tr>
+  <tr><td>Korduv töö (ülevaatus, muutmine)</td><td><code>.github/agents/</code> või <code>.claude/agents/</code></td><td>Eraldi kontekst, piiratud tööriistad, mudel failis.</td></tr>
+  <tr><td>Korduv protseduur</td><td><code>.github/skills/</code> või <code>.claude/skills/</code></td><td>Näiteks verify-käsud.</td></tr>
+  <tr><td>Praegune töö ja plaan</td><td><a href="../vaade/templates/tasks/todo.html"><code>tasks/todo.md</code></a>, <code>docs/plans/</code></td><td>Ainult üks aktiivne ülesanne korraga. Plaanis on omanikud.</td></tr>
+  <tr><td>Tehtud töö logi</td><td><a href="../vaade/templates/HISTORY.html"><code>HISTORY.md</code></a></td><td>Kuupäev, probleem, põhjus, lahendus, failid, tulemus, lead versioon.</td></tr>
+  <tr><td>Üleandmine</td><td><a href="../vaade/templates/docs/handover.html"><code>docs/handover.md</code></a></td><td>Kuidas käivitada, mis on kontrollitud, mis on lahti.</td></tr>
+  <tr><td>Isiklik eelistus</td><td><code>CLAUDE.local.md</code>, <code>~/.claude/</code>, <code>~/.copilot/</code></td><td>Ei kuulu repo-sse.</td></tr>
+  <tr><td>Saladused</td><td>ei kuhugi juhendisse</td><td>Juhendid on loetavad kõigile. Vt <a href="../lessons/0009-load-ja-saladused.html">0009</a>.</td></tr>
+</table>
+
+<h2>5. Mida mitte panna</h2>
+<ul>
+  <li><strong>Arhitektuuri kirjeldust ja failide nimekirja.</strong> Claude loeb repo ise. Best practices nimetab need vanadeks soovitusteks.</li>
+  <li><strong>Pikk fail.</strong> Claude memory järgi: "Longer files consume more context and reduce adherence." Hoia juhend alla 200 rea.</li>
+  <li><strong>IMPORTANT ja CAPS.</strong> Best practices: rõhutus ei aita. Kui reegel ei toimi, on fail liiga pikk või reegel kuulub hooki.</li>
+  <li><strong>Claude faile tööprojektis.</strong> Tööprojektis ei ole need lubatud.</li>
+  <li><strong>Sama reegel mitmes kohas.</strong></li>
+</ul>
+
+<h2>6. Nimed</h2>
+<p>Failinimed ja kaustad inglise keeles, nagu tööriistad ootavad (<a href="../vaade/templates/CLAUDE.html"><code>CLAUDE.md</code></a>, <a href="../vaade/templates/AGENTS.html"><code>AGENTS.md</code></a>, <code>.github/agents/</code>, <a href="../vaade/templates/claude/skills/naide/SKILL.html"><code>SKILL.md</code></a>). Sisu võib olla eesti keeles, kui meeskond nii töötab. See on minu soovitus, mitte allika nõue. Üks fail, üks teema, kebab-case nimi.</p>
+
+<h2>7. Kontroll</h2>
+<ul>
+  <li>Tööprojekt: <code>ls -a</code> ei tohi näidata <code>.claude</code> ega <a href="../vaade/templates/CLAUDE.html"><code>CLAUDE.md</code></a>-d.</li>
+  <li>Koduprojekt, Claude: uues sessioonis <code>/context all</code>, jaotis <strong>Memory files</strong>.</li>
+  <li>Copilot CLI: kohalik <code>copilot instruction list</code> (kohalikult kontrollitud 2026-12-23).</li>
+  <li>Agendid: Copilot <code>/agent</code>, Claude <code>claude --agent lead</code>.</li>
+  <li><a href="../vaade/templates/AGENTS.html">AGENTS.md</a> ja <a href="../vaade/templates/CLAUDE.html">CLAUDE.md</a> alla 200 rea.</li>
+</ul>
+
+<div class="next-step">
+  <h2>8. Juhendi kihid eraldi failidesse</h2>
+<p>CLAUDE.md võib importida teisi faile <code>@</code>-märgiga, nagu lessonis 0002 (<code>@AGENTS.md</code>). Nii jääb põhifail lühikeseks ja iga kiht on oma failis, mida on lihtne üle vaadata. Kihid, mida agent koodist ei tuleta:</p>
+<pre><code><a href="../vaade/templates/CLAUDE.html">CLAUDE.md</a>
+docs/
+  PRODUCT.md      toode: mida ehitame ja kellele
+  DESIGN.md       disain: komponendid, tekstid, ligipääsetavus
+  SECURITY.md     turve: sisendid, load, saladused
+  <a href="../vaade/templates/docs/stack/_template.html">stack.md</a>        tehnoloogiapinn (vt <a href="../vaade/templates/docs/stack/_template.html">templates/docs/stack/_template.md</a>)</code></pre>
+<p>CLAUDE.md sisu:</p>
+<pre><code># Projekti juhend
+Järgi neid põhimõtteid:
+@docs/PRODUCT.md
+@docs/DESIGN.md
+@docs/SECURITY.md
+@<a href="../vaade/templates/docs/stack/_template.html">docs/stack.md</a>
+Käivita verify enne, kui töö on valmis.</code></pre>
+<p>Kihte võib olla rohkem, nt testimise reeglid või API konventsioonid. Iga kiht on oma failis.</p>
+
+  <p>Järgmine: <a href="sisseviimine.html">sisseviimine olemasolevasse projekti</a>. Juhtimine: <a href="lead-ja-juhtimine.html">lead ja juhtimine</a>. Vaikeseadistus: <code>templates/</code> (vt <a href="../vaade/templates/README.html"><code>templates/README.md</code></a>).</p>
+  <p>Seotud õppetunnid: <a href="../lessons/0002-juhendite-kihid.html">0002</a>, <a href="../lessons/0009-load-ja-saladused.html">0009</a>, <a href="../lessons/0011-uhtlus-projektides.html">0011</a>, <a href="../lessons/0015-arendusvoog-ja-sisseviimine.html">0015</a>.</p>
+</div>
+
+<script src="../assets/nav.js"></script>
+</body>
+</html>

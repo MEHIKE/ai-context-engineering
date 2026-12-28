@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>verify</title>
+<link rel="stylesheet" href="../../../../../assets/style.css">
+<script src="../../../../../assets/kujundus.js"></script>
+</head>
+<body>
+<!-- Genereeritud tools/md_vaade.py abil. Ära muuda käsitsi. -->
+<p class="allikas"><a href="../../../../../index.html">Avaleht</a> · <a href="../../../../index.html">Vaadatavad failid</a> · allikas: <code>templates/github/skills/verify/SKILL.md</code></p>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" aria-selected="true" data-tab="vaade">Vaade</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="toor">Toorsisu</button>
+</div>
+<main id="vaade">
+<pre><code class="language-yaml">name: verify
+description: Käivita projekti verify-käsud ja näita väljundit. Kasuta enne, kui ütled, et muudatus on valmis, või kui küsitakse, kas kood töötab.
+</code></pre>
+<h1>verify</h1>
+<ol>
+<li>Loe <a href="../../../AGENTS.html"><code>AGENTS.md</code></a> jaotisest "Käsud" verify-käsud (testid, lint, ehitus).</li>
+<li>Käivita need järjest. Ära jäta väljundit kokku võtmata.</li>
+<li>Vasta nii:</li>
+<li>Käsk: <code>...</code></li>
+<li>Tulemus: läbis või ebaõnnestus</li>
+<li>Oluline väljundi rida. Kui ebaõnnestus, täpne veateade.</li>
+<li>Kui miski ebaõnnestus, ära ütle, et töö on valmis. Ütle, mis ebaõnnestus.</li>
+</ol>
+<!-- Versioon: 1.0, 2026-12-24 -->
+</main>
+<pre id="toor" hidden>---
+name: verify
+description: Käivita projekti verify-käsud ja näita väljundit. Kasuta enne, kui ütled, et muudatus on valmis, või kui küsitakse, kas kood töötab.
+---
+
+# verify
+
+1. Loe `AGENTS.md` jaotisest &quot;Käsud&quot; verify-käsud (testid, lint, ehitus).
+2. Käivita need järjest. Ära jäta väljundit kokku võtmata.
+3. Vasta nii:
+   - Käsk: `...`
+   - Tulemus: läbis või ebaõnnestus
+   - Oluline väljundi rida. Kui ebaõnnestus, täpne veateade.
+4. Kui miski ebaõnnestus, ära ütle, et töö on valmis. Ütle, mis ebaõnnestus.
+
+&lt;!-- Versioon: 1.0, 2026-12-24 --&gt;
+</pre>
+<script>
+document.querySelectorAll('[data-tab]').forEach(function (nupp) {
+  nupp.addEventListener('click', function () {
+    document.querySelectorAll('[data-tab]').forEach(function (n) {
+      n.setAttribute('aria-selected', n === nupp ? 'true' : 'false');
+    });
+    document.getElementById('vaade').hidden = nupp.dataset.tab !== 'vaade';
+    document.getElementById('toor').hidden = nupp.dataset.tab !== 'toor';
+  });
+});
+</script>
+<script src="../../../../../assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0012. Mõõtmine: kas AI aitab</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+
+<h1>Mõõtmine: kas AI aitab</h1>
+<p class="lede">Umbes 20 minutit. Pärast seda oskad lugeda uuringut kriitiliselt, tead, miks kolm uuringut annavad kolm vastust, ja oskad oma mõõtmise kokku panna.</p>
+<p class="allikas">Viimati uuendatud: 2026-12-27, versioon 13.</p>
+
+<div class="callout">
+  <strong>Üks lause, mida pead meeles pidama</strong>
+  Otsusta, kas AI aitab, enne muudatust kokku lepitud mõõdikute järgi. Ükski uuring ei ole sinu repo vastus.
+</div>
+
+<h2 id="kolm-uuringut">1. Kolm uuringut, kolm vastust</h2>
+
+<p><strong>GitHub Copilot, 2022 (arXiv 2302.06590).</strong> Peng, Kalliamvakou, Cihon, Demirer. Üks standardiseeritud ülesanne: HTTP server JavaScriptis. Copilot-grupi aeg oli 71,17 minutit, kontrollgrupi 160,89 minutit. Kiirem 55,8%, 95% CI [21%, 89%], p = 0,0017. Lõpetamismäär oli 7 protsendipunkti kõrgem, kuid see ei ole uuringu peamine tulemus. Autorid ei uurinud koodikvaliteeti. Märkus: arXiv-i HTML järgi lõpetas 35 värvatud 95-st. GitHubi blogi kirjeldab sama katset arvudega 1 h 11 min vs 2 h 41 min. Enne tsiteerimist kontrolli lõplikku paberit.</p>
+
+<p><strong>METR, 10. juuli 2025.</strong> 16 kogenud arendajat, 246 issue'd, suured avatud lähtekoodiga repod. AI lubamisel võttis töö <strong>19% kauem</strong>. Enne uuringut arvasid arendajad, et AI kiirendab 24%. Pärast uuringut uskusid nad, et kiirendas 20%. Leht piirab tulemust: "a snapshot of early-2025 AI capabilities in one relevant setting".</p>
+
+<p><strong>METR, 24. veebruar 2026.</strong> Autorid muutsid katse disaini ja avaldasid teise uuringu, mis algas augustis 2025. Andmed: 57 arendajat, 143 repot, 800+ ülesannet. Algse grupi 10 arendajat: −18% (CI −38% kuni +9%). Uus grupp, 47 arendajat: −4% (CI −15% kuni +9%). Autorid kirjeldavad andmeid kui "an unreliable signal of the current productivity effect of AI tools" ja ütlevad, et mõõdetud mõju on tõenäoliselt alamhinnang. Leht ei defineeri miinusmärgi tähendust, seega ära tõlgi neid arve ilma kontrollita.</p>
+
+<h2 id="miks">2. Miks vastused erinevad</h2>
+<ul>
+  <li><strong>Ülesanne.</strong> Standardiseeritud HTTP server vs reaalsed issue'd suures repos.</li>
+  <li><strong>Tööriist ja mudel.</strong> 2022 Copilot, 2025 Cursor koos Claude 3.5/3.7 Sonnet-iga, 2026 uuringu lehel ei ole mudeli versioone.</li>
+  <li><strong>Valik.</strong> METR 2026 ütleb, et katsest ei osalenud arendajad, kes ei oleks nõus tegema ilma AI-ta üle poole oma tööst. 30-50% arendajatest jätsid mõned ülesanded esitamata.</li>
+  <li><strong>Tasu.</strong> Tasu langes 150 $/h-st 50 $/h-ni, mis võis valikut mõjutada.</li>
+  <li><strong>Mõõtmine.</strong> Kui arendaja töötab mitme agendiga korraga, on aja jälgimine ebausaldusväärne.</li>
+</ul>
+
+<h2 id="dora">3. DORA viis mõõdikut</h2>
+<p>dora.dev leht (uuendatud 5. jaanuar 2026) kirjeldab viit mõõdikut: <strong>deployment frequency</strong>, <strong>change lead time</strong> (aeg committimisest tootmiseni), <strong>failed deployment recovery time</strong>, <strong>change fail rate</strong> ja <strong>deployment rework rate</strong>. Leht ei anna valemeid ega võrdlusväärtusi. Mudel on liikunud neljast mõõdikust viieni: 2023 nimetati MTTR ümber failed deployment recovery time'iks ja 2024 lisati deployment rework rate. Ühikud ja mõõtmisviis otsustab meeskond.</p>
+
+<h2 id="kava">4. Mõõtmise kava</h2>
+<table>
+  <tr><th>Enne muudatust</th><th>Pärast muudatust</th></tr>
+  <tr><td>Vali 1-2 mõõdikut ja kirjuta, mis loeb "muudatuseks"</td><td>Mõõda samu mõõdikuid samas ülesannete tüübis</td></tr>
+  <tr><td>Kirjuta, kuidas mõõdetakse (ajavõtt, käsud, kulu)</td><td>Kasuta sama mõõtmisviisi</td></tr>
+  <tr><td>Mõõda baasjoont vähemalt mitu sarnast ülesannet</td><td>Võrdle arvudega, mitte tundega</td></tr>
+</table>
+
+<h3>Baseline samm-sammult</h3>
+<ol>
+  <li><strong>Vali ülesanne ja kirjuta see üles.</strong> Sama tekst, sama sisend, sama repo. Kirjuta prompt sõna-sõnalt, et seda saaks korrata.</li>
+  <li><strong>Defineeri "valmis".</strong> Näiteks: käsk, mis annab väljundi 0 (testid rohelised). Ilma selleta ei tea, millal aega lõpetada.</li>
+  <li><strong>Kirjuta enne esimest mõõtmist üles:</strong> agendi faili mudel, mõõdik (aeg minutites), kuidas aega võetakse, mida loetakse "valmis" ja mitu korda mõõdad (viis).</li>
+  <li><strong>Alusta iga kord uue sessiooniga.</strong> Uus vestlus ilma eelmise ajaloota (<a href="../reference/glossary.html#fresh-session">fresh session</a>, vt <a href="0008-sessiooni-hugieen.html">õppetund 0008</a>). Iga mõõtmine algab samast seisust.</li>
+  <li><strong>Mõõda aega.</strong> Alusta, kui saadad prompti. Lõpeta, kui "valmis" kontroll on roheline. Kui katkestad, kirjuta mõõtmine listi selle kestusega (näiteks 30), ära jäta välja.</li>
+  <li><strong>Korda viis korda samas seisus.</strong> Pärast iga mõõtmist kirjuta arv listi, mitte hiljem mälu järgi.</li>
+  <li><strong>Arvuta mediaan.</strong> Sorteeri viis arvu ja võta keskmine. Üks pikk jooks ei tohi seda määrata.</li>
+</ol>
+<p><strong>Mida baseline ja muudatuse vahel ei muuda:</strong> ülesanne, prompt, agendi fail (mudel), mõõtmisviis, "valmis" kontroll ja sessiooni tüüp. Muutuda tohib ainult üks asi, juhendi test-käsk. Kui muudad midagi muud, tuleb baseline uuesti mõõta. Kui mõõtmised ulatuvad mitme päeva peale, kirjuta iga arvu juurde kuupäev ja agendi faili mudel.</p>
+
+<p><strong>Ühik ja valem.</strong> Selle harjutuse mõõtmised on ajavõtt minutites (min), sama ülesanne mõlemas grupis. Kõik arvud on sünteetilised, need näitavad arvutust, mitte uuringu tulemust. Aja lühenemine on (baseline mediaan - muudatuse mediaan) / baseline mediaan. Näide: (16 - 12) / 16 = 25%, ehk aeg lühenes 25%. See ei ole kiiruse tõus: kiirus on 1 / aeg, seega 16 / 12 = 1,33, ehk kiirus kasvas 33%. Sama tüüpi arv on 1. peatüki uuringus: Copilot-grupi "kiirem 55,8%" on (160,89 - 71,17) / 160,89 = 55,8%, see on aja lühenemine kontrollgrupi suhtes.</p>
+
+<h2 id="harjutus">5. Harjutus: mõõtmine, mis otsustab</h2>
+
+<p>Ülesanne: kas juhendisse lisatud test-käsk teeb agendi tööd kiiremaks? Mõõtmised on sünteetilised (sama väärtus kõigis variantides), et näha arvutust. Sinu mõõtmised on päris ja need peavad olema sinu omad.</p>
+<p><strong>Miks aeg võiks lüheneda.</strong> Ilma test-käsuta võib agent öelda "valmis" enne kontrolli, inimene leiab vea ja algab uus ring. Testiga agent näeb punast kohe ja parandab samas jooksus, nii et ringe on vähem.</p>
+<p><strong>Miks aeg ei pruugi lüheneda.</strong> Test käivitub ja loeb väljundit, see võtab aega igas ringis. Kumb mõju on suurem, näitab ainult mõõtmine.</p>
+
+<h3>Variant 1: kontekstipõhine (kolm mõõtmist ja mediaan)</h3>
+<p>Mõõtmisviis on enne alustamist kirjas ja tulemus arvutatakse mediaaniga. Kolm mõõtmist igas grupis:</p>
+<pre><code>baseline: [14, 22, 18] min, mediaan 18 min
+muudatus:  [11, 13, 25] min, mediaan 13 min
+aja lühenemine: (18 - 13) / 18 = 28%</code></pre>
+<p><strong>Mis muutus:</strong> mediaan on vähem tundlik ühe pika jooksu suhtes. Aja lühenemine on suur (28%), aga see on kolme mõõtmisega. Variant 1 ei öelnud veel, kas tulemus on usaldusväärne.</p>
+
+<h3>Variant 2: spec-driven (kriteerium enne mõõtmist)</h3>
+<p>Spec ütleb, et otsus tehakse ainult siis, kui igas grupis on vähemalt viis mõõtmist ja mediaan on vähemalt 20% lühem. Kolme mõõtmisega:</p>
+<pre><code>EI OTSUSTA: 3 mõõtmist on liiga vähe (nõue: vähemalt 5 igas grupis)</code></pre>
+<p>Viie mõõtmisega (sünteetilised numbrid):</p>
+<pre><code>baseline mediaan 16 min, muudatus mediaan 12 min, aja lühenemine (16 - 12) / 16 = 25%
+OTSUS: aeg lühenes (&gt;=20%)</code></pre>
+<p><strong>Mis muutus:</strong> sama muudatus, aga otsus sõltub kriteeriumist, mis oli kirjas enne mõõtmist. Kolme mõõtmisega variant 1 ütles 28%, aga kriteerium ei lubanud otsustada. Viie mõõtmisega variant 2 otsustab.</p>
+
+<h3>Sinu katse</h3>
+<ol>
+  <li>
+    <p><strong>Mõõda päriselt.</strong> Võta üks korduv ülesanne oma repos. Mõõda baseline viis korda ja muudatusega viis korda, mõlemal sama mõõtmisviis (jaotis 4). Kirjuta mõõtmised minutites kahte listi.</p>
+    <p><em>Oodatud tulemus:</em> kaks listi viie arvuga. Kui sul on vähem, lisa mõõtmisi enne otsust.</p>
+    <p><em>Levinud viga:</em> katkestad ühe mõõtmise, sest see tundub pikk. Kirjuta katkestatud ka listi (näiteks 30).</p>
+  </li>
+  <li>
+    <p><strong>Arvuta mediaan ja kriteerium käsitsi.</strong> Järjesta listid, võta mediaan (viie arvu puhul keskmine järjestatud listis), arvuta aja lühenemine ja vaata, kas see on vähemalt 20%.</p>
+    <p><em>Oodatud tulemus:</em> kaks mediaani, aja lühenemine protsendina ja otsus. Kui mõõtmisi on alla viie, on otsus "EI OTSUSTA".</p>
+    <p><em>Levinud viga:</em> muudad kriteeriumi pärast mõõtmist, et otsus oleks meeldivam. Kriteerium peab olema kirjas enne mõõtmist.</p>
+  </li>
+  <li>
+    <p><strong>Vasta.</strong> Kui sinu mõõtmine ei anna kriteeriumi järgi otsust, mis on järgmine samm? Kirjuta üks lause.</p>
+    <p><em>Oodatud vastus:</em> teha rohkem mõõtmisi või jätta otsus tegemata ja kirjutada see HISTORY-sse. Järeldust ühe jooksu põhjal ei tee.</p>
+  </li>
+</ol>
+
+<p><strong>Kontroll:</strong> kaks listi viie mõõtmisega, käsitsi arvutus (mediaan, protsent, OTSUS), ja sinu vastus ei tugine ühele jooksule.</p>
+
+<h2 id="hoiatused">6. Hoiatused</h2>
+<ul>
+  <li>Väike valim ei tõesta midagi. Kõik kolm uuringut on väikesed.</li>
+  <li>Enesehinnang on ebausaldusväärne. METR 2025: "self-reports may be inaccurate and overoptimistic". METR 2026: "can be quite unreliable".</li>
+  <li>Õppimise kõver. METR 2025 kirjeldab tugevaid õppimisefekte, mis ilmuvad pärast mitmesadat tundi kasutust.</li>
+  <li>Valik. Kes osaleb ja mis ülesanded esitatakse, mõjutab tulemust.</li>
+</ul>
+
+<h2 id="kusimused">7. Kontroll arusaamisest</h2>
+
+<div class="quiz" data-correct="A" data-why="METR 2025: AI lubamisel võtsid ülesanded 19% kauem aega. Arendajad arvasid, et kiirendas.">
+  <p class="q">1. Mida METR 2025 uuring leidis ülesannete aja kohta?</p>
+  <ol>
+    <li><button data-answer="A">Ülesanded võtsid AI lubamisel 19% kauem</button></li>
+    <li><button data-answer="B">Ülesanded võtsid 19% vähem aega</button></li>
+    <li><button data-answer="C">Vahet ei olnud</button></li>
+    <li><button data-answer="D">Ainult ülevaatajad kiirenesid</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="quiz" data-correct="C" data-why="METR 2026: autorid ütlevad, et andmed on ebausaldusväärsed ja valik mõjutab tulemust. See ei ole 2025 tulemuse lihtne kinnitus.">
+  <p class="q">2. Miks ei ole METR 2026 uuendus lihtsalt 2025 tulemuse kinnitus?</p>
+  <ol>
+    <li><button data-answer="A">Sest uuring on väiksem</button></li>
+    <li><button data-answer="B">Sest see puudutab ainult Copilotit</button></li>
+    <li><button data-answer="C">Sest autorid ütlevad, et andmed on ebausaldusväärsed ja valik mõjutab tulemust</button></li>
+    <li><button data-answer="D">Sest uuendus ei sisalda arve</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="quiz" data-correct="A" data-why="Change lead time: aeg committimisest tootmiseni. Allikas: dora.dev.">
+  <p class="q">3. Millist DORA mõõdikut mõõdab aega committimisest tootmiseni?</p>
+  <ol>
+    <li><button data-answer="A">Change lead time</button></li>
+    <li><button data-answer="B">Deployment frequency</button></li>
+    <li><button data-answer="C">Change fail rate</button></li>
+    <li><button data-answer="D">Deployment rework rate</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<h2 id="allikas">8. Allikad</h2>
+<ul>
+  <li><a href="https://arxiv.org/abs/2302.06590">arXiv 2302.06590: The Impact of AI on Developer Productivity: Evidence from GitHub Copilot</a>. Lugesin HTML v1 versiooni, 2026-12-23. PDF ei olnud loetav.</li>
+  <li><a href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/">METR, 2025-07-10</a>. Kontrollitud 2026-12-23.</li>
+  <li><a href="https://metr.org/blog/2026-02-24-uplift-update/">METR, 2026-02-24: We are Changing our Developer Productivity Experiment Design</a>. Kontrollitud 2026-12-23.</li>
+  <li><a href="https://dora.dev/guides/dora-metrics-four-keys/">dora.dev: DORA's software delivery performance metrics</a>. Lehe uuendus 2026-01-05. Kontrollitud 2026-12-23.</li>
+</ul>
+
+<h2 id="viited">9. Edasi lugemiseks</h2>
+<ul>
+  <li><a href="../reference/metrics.html">Mõõdikute kaart</a></li>
+  <li><a href="../reference/glossary.html#dora">Sõnastik: DORA</a></li>
+</ul>
+
+<div class="next-step">
+  <p>Küsi mulle järgmisena, kui midagi on segane.</p>
+  <p>Järgmine õppetund: <a href="0013-juhend-on-hupotees.html">0013, juhend on hüpotees</a>.</p>
+</div>
+
+<script src="../assets/quiz.js"></script>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

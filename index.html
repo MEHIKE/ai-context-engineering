@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agentidega arendamine: kontekst, spec ja kontroll</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/kujundus.js"></script>
+</head>
+<body>
+
+<h1>Agentidega arendamine: kontekst, spec ja kontroll</h1>
+<p class="lede">Kursus AI-toega arendamisest: juhendid, agendid, skillid, lead ja spec. Alusta siit ja järgi teekonda allpool. Iga õppetund lõpeb kontrollküsimustega.</p>
+<p class="kujundus-valik"><button id="kujundus" type="button">Kitsam paigutus (3 kaarti reas)</button></p>
+
+<div class="callout">
+  <strong>Kuidas kasutada</strong>
+  <ol>
+    <li>Ava <code>index.html</code> brauseris (topeltklõps).</li>
+    <li>Loe õppetükke järjest, <a href="lessons/0001-luba-on-frontmatter.html">0001</a> kuni <a href="lessons/0028-voordlus-ja-otsus.html">0028</a>. Igas õppetükis on kolm kviisi: vali vastus, näed kohe, kas see oli õige, ja selgituse.</li>
+    <li>Harjutused tee oma projektis või tühjas scratch-kaustas, mitte kursuse kaustas.</li>
+    <li>Kui harjutus kasutab agenti, käivita Copilot CLI (<code>copilot</code>) või Claude Code (<code>claude</code>) oma projekti juurest. Verify-käsud käivita terminalis.</li>
+  </ol>
+</div>
+
+<h2>1. Kuidas võtta kasutusele (samm-sammult)</h2>
+<ol>
+  <li><strong>Vali viis.</strong> Enne õppetunde: <a href="reference/arendusviisid.html">arendusviisid</a> (prompt-põhine, kontekstipõhine, spec-driven): plussid, miinused ja millal mida.</li>
+  <li><strong>Alus.</strong> Õppetunnid <a href="lessons/0001-luba-on-frontmatter.html">0001</a> kuni <a href="lessons/0013-juhend-on-hupotees.html">0013</a> järjekorras. Need annavad juhendid, plaani, kontrolli, mudelid, sessioonid, load, turvalisuse, ühtluse ja mõõtmise.</li>
+  <li><strong>Voog.</strong> <a href="lessons/0014-pikad-ulesanded.html">0014</a> (pikad ülesanded) ja <a href="lessons/0015-arendusvoog-ja-sisseviimine.html">0015</a>: ülesande tsükkel ja sisseviimine. Lugemiseks: <a href="reference/arendusvoog.html">arendusvoog</a>, <a href="reference/sisseviimine.html">sisseviimine</a>.</li>
+  <li><strong>Juhtimine.</strong> <a href="lessons/0016-lead-ja-failid.html">0016</a>: lead ja failikonfliktid. Lugemiseks: <a href="reference/lead-ja-juhtimine.html">lead ja juhtimine</a>. Kontekstipõhised näited: <a href="lessons/0017-kontekst-tuhi-projekt.html">0017</a> tühi projekt ja <a href="lessons/0018-kontekst-suur-migratsioon.html">0018</a> suur migratsioon.</li>
+  <li><strong>Spec-driven.</strong> <a href="lessons/0019-spec-enne-koodi.html">0019</a> kuni <a href="lessons/0028-voordlus-ja-otsus.html">0028</a> järjekorras: mõisted, spec kirjutamine, spec-kit praktikas, tühi projekt spec-kit'iga, olemasolev kood, versioonid ja hooldus, workflow, suur migratsioon spec-kit'iga, pileti plaan (ticket-plan), lõpuks võrdlus ja otsus katsetuste põhjal. Juhend: <a href="reference/spec-driven.html">spec-driven arendus</a>.</li>
+  <li><strong>Kasutusele.</strong> Kopeeri vaikeseadistus <code>templates/</code> kaustast (vt <a href="vaade/templates/README.html"><code>templates/README.md</code></a>), täida <code>[TÄIDA]</code> kohad ja alusta pilootülesandega. Mõõda 2 kuni 4 nädalat.</li>
+</ol>
+
+<h2>2. Teekond õppetundidest</h2>
+<p class="edenemine-kokkuvote"><span id="edenemine-tekst"></span> <button id="lahtesta" type="button">Lähtesta edenemine</button></p>
+<div id="teekond">
+  <section class="grupp">
+    <h3>Juhendid ja plaan: <a href="lessons/0001-luba-on-frontmatter.html">0001</a> kuni <a href="lessons/0005-kontrolltsukkel.html">0005</a></h3>
+    <div class="kaart-grid">
+      <a class="kaart-kaart" href="lessons/0001-luba-on-frontmatter.html"><span class="nr">0001</span><span class="pealkiri">Luba elab frontmatter'is, mitte tekstis</span><span class="staatus"></span></a>
+      <a class="kaart-kaart" href="lessons/0002-juhendite-kihid.html"><span class="nr">0002</span><span class="pealkiri">Juhendite kihid: kes loeb mida</span><span class="staatus"></span></a>
+      <a class="kaart-kaart" href="lessons/0003-konteksti-eelarve.html"><span class="nr">0003</span><span class="pealkiri">Konteksti eelarve: mis kuulub juhendisse</span><span class="staatus"></span></a>
+      <a class="kaart-kaart" href="lessons/0004-plaan-enne-koodi.html"><span class="nr">0004</span><span class="pealkiri">Plaan enne koodi</span><span class="staatus"></span></a>
+      <a class="kaart-kaart" href="lessons/0005-kontrolltsukkel.html"><span class="nr">0005</span><span class="pealkiri">Kontrolltsükkel</span><span class="staatus"></span></a>
+    </div>
+  </section>
+  <section class="grupp">
+    <h3>Rollid, mudel, load ja mõõtmine: <a href="lessons/0006-rollid-ja-load.html">0006</a> kuni <a href="lessons/0013-juhend-on-hupotees.html">0013</a></h3>
+    <div class="kaart-grid">
+      <a class="kaart-kaart" href="lessons/0006-rollid-ja-load.html"><span class="nr">0006</span><span class="pealkiri">Rollid ja load</span><span class="staatus"></span></a>
+      <a class="kaart-kaart" href="lessons/0007-mudeli-valik.html"><span class="nr">0007</span><span class="pealkiri">Mudeli valik</span><span class="staatus"></span></a>
+      <a class="kaart-kaart" href="lessons/0008-sessiooni-hugieen.html"><span class="nr">0008</span><span class="pealkiri">Sessiooni hügieen</span><span class="staatus"></span></a>
+      <a class="kaart-kaart" href="lessons/0009-load-ja-saladused.html"><span class="nr">0009</span><span class="pealkiri">Load ja saladused</span><span class="staatus"></span></a>
+      <a class="kaart-kaart" href="lessons/0010-sisend-ja-oigused.html"><span class="nr">0010</span><span class="pealkiri">Ebausaldusväärne sisend ja minimaalsed õigused</span><span class="staatus"></span></a>
+      <a class="kaart-kaart" href="lessons/0011-uhtlus-projektides.html"><span class="nr">0011</span><span class="pealkiri">Ühtlus projektides</span><span class="staatus"></span></a>
+      <a class="kaart-kaart" href="lessons/0012-mootmine.html"><span class="nr">0012</span><span class="pealkiri">Mõõtmine: kas AI aitab</span><span class="staatus"></span></a>
+      <a class="kaart-kaart" href="lessons/0013-juhend-on-hupotees.html"><span class="nr">0013</span><span class="pealkiri">Juhend on hüpotees: mõõda ühe tööga</span><span class="staatus"></span></a>
+    </div>
+  </section>
+  <section class="grupp">
+    <h3>Pikad ülesanded, juhtimine ja kontekstipõhised näited: <a href="lessons/0014-pikad-ulesanded.html">0014</a> kuni <a href="lessons/0018-kontekst-suur-migratsioon.html">0018</a></h3>
+    <div class="kaart-grid">
+      <a class="kaart-kaart" href="lessons/0014-pikad-ulesanded.html"><span class="nr">0014</span><span class="pealkiri">Pikad ülesanded: harness, progressifail ja üks samm korraga</span><span class="staatus"></span></a>
+      <a class="kaart-kaart" href="lessons/0015-arendusvoog-ja-sisseviimine.html"><span class="nr">0015</span><span class="pealkiri">Arendusvoog ja sisseviimine</span><span class="staatus"></span></a>
+      <a class="kaart-kaart" href="lessons/0016-lead-ja-failid.html"><span class="nr">0016</span><span class="pealkiri">Lead ja failid</span><span class="staatus"></span></a>
+      <a class="kaart-kaart" href="lessons/0017-kontekst-tuhi-projekt.html"><span class="nr">0017</span><span class="pealkiri">Tühi projekt kontekstipõhiselt: stack ja alus</span><span class="staatus"></span></a>
+      <a class="kaart-kaart" href="lessons/0018-kontekst-suur-migratsioon.html"><span class="nr">0018</span><span class="pealkiri">Suur migratsioon kontekstipõhiselt: faasid ja agendid</span><span class="staatus"></span></a>
+    </div>
+  </section>
+  <section class="grupp">
+    <h3>Spec-driven arendus: <a href="lessons/0019-spec-enne-koodi.html">0019</a> kuni <a href="lessons/0028-voordlus-ja-otsus.html">0028</a></h3>
+    <div class="kaart-grid">
+      <a class="kaart-kaart" href="lessons/0019-spec-enne-koodi.html"><span class="nr">0019</span><span class="pealkiri">Spec enne koodi: mõisted ja tasemed</span><span class="staatus"></span></a>
+      <a class="kaart-kaart" href="lessons/0020-spec-kirjutamine.html"><span class="nr">0020</span><span class="pealkiri">Spec kirjutamine</span><span class="staatus"></span></a>
+      <a class="kaart-kaart" href="lessons/0021-spec-kit-labor.html"><span class="nr">0021</span><span class="pealkiri">Spec-kit praktikas</span><span class="staatus"></span></a>
+      <a class="kaart-kaart" href="lessons/0022-tuhi-projekt-stack-ja-alus.html"><span class="nr">0022</span><span class="pealkiri">Tühi projekt spec-kit'iga: stack ja alus</span><span class="staatus"></span></a>
+      <a class="kaart-kaart" href="lessons/0023-spec-kit-olemasoleval-koodil.html"><span class="nr">0023</span><span class="pealkiri">Spec-kit olemasoleval koodil</span><span class="staatus"></span></a>
+      <a class="kaart-kaart" href="lessons/0024-spec-kit-versioonid-ja-hooldus.html"><span class="nr">0024</span><span class="pealkiri">Spec-kit versioonid, muutmine ja hooldus</span><span class="staatus"></span></a>
+      <a class="kaart-kaart" href="lessons/0025-spec-kit-workflow.html"><span class="nr">0025</span><span class="pealkiri">Spec-kit workflow: automaatne voog ja inimkinnitus</span><span class="staatus"></span></a>
+      <a class="kaart-kaart" href="lessons/0026-suur-migratsioon.html"><span class="nr">0026</span><span class="pealkiri">Suur migratsioon spec-kit'iga: faasid, characterization testid, moodulid</span><span class="staatus"></span></a>
+      <a class="kaart-kaart" href="lessons/0027-pilet-plaaniks.html"><span class="nr">0027</span><span class="pealkiri">Pilet plaaniks: ticket-plan praktikas</span><span class="staatus"></span></a>
+      <a class="kaart-kaart" href="lessons/0028-voordlus-ja-otsus.html"><span class="nr">0028</span><span class="pealkiri">Võrdlus, eelised ja otsus</span><span class="staatus"></span></a>
+    </div>
+  </section>
+</div>
+
+<h2>3. Põhilised referentsid</h2>
+<ul>
+  <li><a href="reference/arendusvoog.html">Arendusvoog algusest jätkuni</a></li>
+  <li><a href="reference/sisseviimine.html">Sisseviimine olemasolevasse projekti</a></li>
+  <li><a href="reference/projekti-struktuur.html">Projekti struktuur</a></li>
+  <li><a href="reference/lead-ja-juhtimine.html">Lead ja juhtimine</a></li>
+  <li><a href="reference/agendi-ja-skilli-formaat.html">Agendid ja skillid: formaadid</a></li>
+  <li><a href="reference/spec-driven.html">Spec-driven arendus: juhend</a></li>
+  <li><a href="reference/katsetused.html">Katsete register: spec-kit</a></li>
+</ul>
+
+<h2>4. Muud referentsid</h2>
+<h3>Tööriistad ja juhendid</h3>
+<ul>
+  <li><a href="reference/cross-tool-config-map.html">Tööriistade kaart: Claude Code ja GitHub Copilot</a></li>
+  <li><a href="reference/instruction-layers.html">Juhendite kihid</a></li>
+  <li><a href="reference/instructions-checklist.html">Juhendi kontrollnimekiri</a></li>
+  <li><a href="reference/permissions.html">Load ja permissions</a></li>
+  <li><a href="reference/agent-roles.html">Agendirollid ja tööriistad</a></li>
+  <li><a href="reference/agentide-komplektid.html">Agentide komplektid ja näited</a></li>
+  <li><a href="reference/model-criteria.html">Mudeli valiku kriteeriumid</a></li> <li><a href="reference/viimased-muutused.html">Viimased muutused: Copilot ja Claude Code (2026)</a></li>
+</ul>
+<h3>Töö ja kontroll</h3>
+<ul>
+  <li><a href="reference/plan-template.html">Plaani mall</a></li> <li><a href="reference/ticket-plan.html">Pileti plaanimustand (Jira)</a></li>
+  <li><a href="reference/verification-checklist.html">Verifitseerimise kontrollnimekiri</a></li>
+  <li><a href="reference/session-hygiene.html">Sessiooni hügieen</a></li>
+  <li><a href="reference/long-task-harness.html">Pikad ülesanded: harness</a></li>
+  <li><a href="reference/sync-checklist.html">Sünkroonimise kontrollnimekiri</a></li>
+</ul>
+<h3>Mõõtmine, turvalisus ja sõnastik</h3>
+<ul>
+  <li><a href="reference/glossary.html">Sõnastik</a></li>
+  <li><a href="reference/metrics.html">Mõõdikud: kas AI aitab</a></li>
+  <li><a href="reference/ab-test-setup.html">Katse: kaks koopiat, viis jooksu</a></li>
+  <li><a href="reference/ai-security-checklist.html">AI turvakaart</a></li>
+</ul>
+
+<h2>5. Mallid</h2>
+<p>Vaikeseadistus uue projekti jaoks: <code>templates/</code>. Alusta failist <a href="vaade/templates/README.html">templates/README.md</a> (kujundatud vaade, tab toorsisuga). Vali kaks varianti: tööprojekt (ainult Copilot) või koduprojekt (Claude põhiselt). Kopeeri ainult see, mida vajad, ja täida <code>[TÄIDA]</code> kohad. Kõik markdown-failid: <a href="vaade/index.html">markdown-failide register</a>.</p>
+
+<h2>6. Kursuse dokumendid</h2>
+<p>Töö ja otsuste dokumendid: <a href="vaade/MISSION.html">MISSION</a> (eesmärk ja piirid), <a href="vaade/RESOURCES.html">RESOURCES</a> (allikad), <a href="vaade/CLAUDE.html">CLAUDE</a> (reeglid kursuse AI-assistendile), <a href="vaade/HISTORY.html">HISTORY</a> (tehtud töö logi).</p>
+
+<h2>7. Kontroll</h2>
+<p>Kursuse kontroll: <code>python3 tools/check_course.py</code>. Peab näitama <code>PROBLEMS: 0</code>.</p>
+
+
+<script src="assets/quiz.js"></script>
+<script>
+(function () {
+  var E = window.Edenemine;
+  var lista = document.getElementById('teekond');
+  var tekst = document.getElementById('edenemine-tekst');
+  var nupp = document.getElementById('lahtesta');
+
+  function render() {
+    var state = E.load();
+    var kaardid = lista.querySelectorAll('.kaart-kaart');
+    var lopetatud = 0;
+
+    kaardid.forEach(function (a) {
+      var key = a.getAttribute('href').split('/').pop().replace(/\.html$/, '');
+      var l = state[key] || {};
+      var vastatud = Object.keys(l.quizzes || {}).length;
+      var valmis = l.total > 0 && vastatud >= l.total;
+      var oiged = Object.keys(l.quizzes || {}).filter(function (k) { return l.quizzes[k].ok; }).length;
+      var silt = 'Pole alustatud';
+
+      if (valmis) { lopetatud++; silt = 'Kviisid tehtud: ' + oiged + ' / ' + l.total + ' õigesti'; }
+      else if (vastatud > 0) { silt = 'Alustatud: ' + vastatud + ' / ' + l.total + ' kviisi'; }
+
+      var s = a.querySelector('.staatus');
+      s.textContent = silt;
+      s.className = 'staatus' + (valmis ? ' valmis' : '');
+    });
+
+    tekst.textContent = 'Lõpetatud ' + lopetatud + ' / ' + kaardid.length + ' õppetükki. Edenemine salvestub ainult sellesse brauserisse.';
+  }
+
+  nupp.addEventListener('click', function () {
+    if (confirm('Kustutada edenemine sellest brauserist?')) {
+      E.reset();
+      render();
+    }
+  });
+
+  render();
+})();
+</script>
+<script src="assets/nav.js"></script>
+</body>
+</html>

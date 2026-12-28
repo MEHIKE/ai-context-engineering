@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agendid ja skillid: formaadid</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+
+<h1>Agendid ja skillid: formaadid</h1>
+<p class="lede">Millised väljad on agendi- ja skillifailis nõutud ja mis erineb Claude Code ja Copilot CLI vahel.</p>
+<p class="allikas">Viimati uuendatud: 2026-12-25, versioon 4.</p>
+<p class="allikas">Allikad: Claude Code sub-agents, skills ja memory (2026-12-23). Copilot custom agents configuration, create custom agents for CLI ja create skills for CLI (2026-12-23).</p>
+<p>Kui dokumentatsioon ja tööriist lähevad lahku, järgi tööriista praegust versiooni ja kontrolli käsuga.</p>
+
+<div class="callout">
+  <strong>Üks lause, mida pead meeles pidama</strong>
+  Agent on fail, mis ütleb, kes ta on, mida tohib teha ja millise mudeliga. Skill on fail, mis ütleb, kuidas korduv töö tehakse.
+</div>
+
+<h2>1. Kumb on mis ja kuhu see läheb</h2>
+<table>
+  <tr><th>Mis</th><th>Claude Code</th><th>Copilot CLI</th></tr>
+  <tr><td>Agent (eraldi roll ja kontekst)</td><td><code>.claude/agents/&lt;nimi&gt;.md</code></td><td><code>.github/agents/&lt;nimi&gt;.agent.md</code> (või <code>.md</code>)</td></tr>
+  <tr><td>Skill (korduv protseduur)</td><td><code>.claude/skills/&lt;nimi&gt;/SKILL.md</code></td><td><code>.github/skills/&lt;nimi&gt;/SKILL.md</code></td></tr>
+  <tr><td>Isiklik (kõigis projektides)</td><td><code>~/.claude/agents/</code>, <code>~/.claude/skills/</code></td><td><code>~/.copilot/agents/</code>, <code>~/.copilot/skills/</code></td></tr>
+  <tr><td>Juhend</td><td><a href="../vaade/templates/CLAUDE.html"><code>CLAUDE.md</code></a></td><td><a href="../vaade/templates/AGENTS.html"><code>AGENTS.md</code></a> või <code>.github/<a href="../vaade/templates/copilot-instructions.html">copilot-instructions.md</a></code></td></tr>
+</table>
+<p><strong>Oluline:</strong> Copilot CLI loeb projekti skille ka kaustadest <code>.claude/skills/</code> ja <code>.agents/skills/</code> (create skills leht, 2026-12-23). Koduprojektis, kus kasutad mõlemat, on Claude skill seega ka Copilot-ile nähtav. Claude Code dokumentatsioonis <code>.github/skills/</code> ei ole. Tööprojektis ära pane skille <code>.claude/</code> alla.</p>
+
+<h2>2. Agendi fail: Claude</h2>
+<p>Fail on Markdown. Ülal on YAML-päis (kaks kriipsu enne ja pärast), all on agendi juhend. Ainult <code>name</code> ja <code>description</code> on nõutud.</p>
+<table>
+  <tr><th>Väli</th><th>Mida teeb</th></tr>
+  <tr><td><code>name</code></td><td>Nimi, mille järgi agent kutsutakse. Nõutud.</td></tr>
+  <tr><td><code>description</code></td><td>Millal seda agenti kasutada. Nõutud. Claude valib agendi selle järgi.</td></tr>
+  <tr><td><code>tools</code></td><td>Lubatud tööriistad. Kui puudub, on kõik lubatud.</td></tr>
+  <tr><td><code>disallowedTools</code></td><td>Keelatud tööriistad.</td></tr>
+  <tr><td><code>model</code></td><td><code>sonnet</code>, <code>opus</code>, <code>haiku</code>, <code>fable</code>, täielik mudeli ID või <code>inherit</code>.</td></tr>
+  <tr><td><code>maxTurns</code></td><td>Käikude piir. Kui piir saab täis, tagastatakse osaline tulemus.</td></tr>
+  <tr><td><code>isolation</code></td><td><code>worktree</code> annab agendile oma git worktree'i.</td></tr>
+  <tr><td><code>background</code></td><td><code>true</code>: agent jääb taustale, isegi kui Claude ootab.</td></tr>
+  <tr><td><code>effort</code></td><td>Pingutuse tase: <code>low</code>, <code>medium</code>, <code>high</code>, <code>xhigh</code>, <code>max</code>.</td></tr>
+  <tr><td><code>skills</code></td><td>Skillid, mis laaditakse agendi algul.</td></tr>
+  <tr><td><code>memory</code></td><td>Püsiv mälu: <code>user</code>, <code>project</code> või <code>local</code>.</td></tr>
+</table>
+<p>Täielik loend on sub-agents lehel (2026-12-23). Väljad <code>permissionMode</code>, <code>hooks</code>, <code>mcpServers</code>, <code>color</code>, <code>initialPrompt</code> ja teised on seal samuti.</p>
+
+<h3>Mudeli järjekord (Claude)</h3>
+<p>Kui mudel on määratud mitmes kohas, võidab esimene allpool loetletust:</p>
+<ol>
+  <li>Kutse parameeter (Agent-tööriista juures ainult alias, näiteks <code>haiku</code>).</li>
+  <li>Agendi faili <code>model</code>-väli.</li>
+  <li>Keskkonnamuutuja <code>CLAUDE_CODE_SUBAGENT_MODEL</code>.</li>
+  <li>Peasessiooni mudel. Nii on, kui <code>model</code> puudub (see on dokumentatsiooni järgi <code>inherit</code>-käitumine).</li>
+</ol>
+<p><strong>Sügavus.</strong> Alamagent võib käivitada alamagendi. Vaikimisi kuni kolm kihti peasessioonist. Piira keskkonnamuutujaga <code>CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH</code>. Väärtus <code>1</code> keelab alamagentide käivitamise alamagendi sees.</p>
+
+<h2>3. Agendi fail: Copilot</h2>
+<p>Fail on Markdown YAML-päisega. Laiend on <code>.agent.md</code> või <code>.md</code>. Kui kaks faili on sama nimega ja ühel on kõrgem tase, võidab madalam tase (repo võidab organisatsiooni). Juhend (keha) võib olla kuni 30 000 tähemärki.</p>
+<table>
+  <tr><th>Väli</th><th>Kohustuslik</th><th>Mida teeb</th></tr>
+  <tr><td><code>description</code></td><td>jah</td><td>Mida agent teeb ja millal kasutada.</td></tr>
+  <tr><td><code>name</code></td><td>ei</td><td>Kuvanimi.</td></tr>
+  <tr><td><code>tools</code></td><td>ei</td><td>Tööriistade nimekiri. Kui puudub, on kõik lubatud. <code>[]</code> keelab kõik.</td></tr>
+  <tr><td><code>model</code></td><td>ei</td><td>Mudel sellele agendile. Kui puudub, pärib agent vaikemudeli.</td></tr>
+  <tr><td><code>target</code></td><td>ei</td><td><code>vscode</code> või <code>github-copilot</code>. Kui puudub, on mõlemad.</td></tr>
+  <tr><td><code>disable-model-invocation</code></td><td>ei</td><td><code>true</code>: agenti ei vali Copilot ise, vaid ainult käsitsi.</td></tr>
+  <tr><td><code>user-invocable</code></td><td>ei</td><td><code>false</code>: kasutaja ei vali, agent on ainult programmiliselt kutsutav.</td></tr>
+  <tr><td><code>infer</code></td><td>ei</td><td>Enam ei kasutata. Asenda <code>disable-model-invocation</code> ja <code>user-invocable</code>-ga.</td></tr>
+  <tr><td><code>mcp-servers</code>, <code>metadata</code></td><td>ei</td><td>Lisaserverid ja lisaandmed. GitHub.com-is.</td></tr>
+</table>
+<p>Näites esinevad ka <code>include-custom-instructions</code> ja <code>strict-tools-list</code>. Need ei ole tabelis. Kasuta neid ainult pärast kontrolli.</p>
+
+<h3>Tööriistade nimed (Copilot aliased)</h3>
+<table>
+  <tr><th>Copilot alias</th><th>Ühilduvad nimed</th><th>Mida teeb</th></tr>
+  <tr><td><code>read</code></td><td><code>Read</code>, <code>NotebookRead</code></td><td>loeb faili sisu</td></tr>
+  <tr><td><code>search</code></td><td><code>Grep</code>, <code>Glob</code></td><td>otsib faile ja teksti</td></tr>
+  <tr><td><code>edit</code></td><td><code>Edit</code>, <code>MultiEdit</code>, <code>Write</code>, <code>NotebookEdit</code></td><td>muudab faile</td></tr>
+  <tr><td><code>execute</code></td><td><code>shell</code>, <code>Bash</code>, <code>powershell</code></td><td>käivitab käsu</td></tr>
+  <tr><td><code>agent</code></td><td><code>Agent</code>, <code>custom-agent</code>, <code>Task</code></td><td>käivitab teise agendi</td></tr>
+  <tr><td><code>web</code></td><td><code>WebSearch</code>, <code>WebFetch</code></td><td>veebiotsing ja URL-i laadimine</td></tr>
+  <tr><td><code>todo</code></td><td><code>TodoWrite</code></td><td>ülesannete nimekiri (VS Code)</td></tr>
+</table>
+<p>Aliased ei ole tõstutundlikud. Tundmatu nimi jäetakse välja. Allikas: GitHub Copilot custom agents configuration, loetud 2026-12-24.</p>
+<p>Tööriistade loendi juures ei ole mudelite väärtusi. Vali mudel <code>/model</code> käsuga ja vaata elavat nimekirja. Dokumentatsioon ei loetle mudeli ID-sid.</p>
+
+<h2>4. Skilli fail</h2>
+<p>Näited mallidest: <a href="../vaade/templates/claude/skills/dependency-review/SKILL.html">dependency-review</a> (<a href="../vaade/templates/github/skills/dependency-review/SKILL.html">Copilot</a>) ja <a href="../vaade/templates/claude/skills/verify/SKILL.html">verify</a> (<a href="../vaade/templates/github/skills/verify/SKILL.html">Copilot</a>).</p>
+<h3>Claude: <a href="../vaade/templates/claude/skills/naide/SKILL.html"><code>SKILL.md</code></a></h3>
+<p>Kõik väljad on valikulised. Soovitatud on <code>description</code>, sest Claude kasutab seda, et otsustada, millal skill laadida. Väljad: <code>when_to_use</code>, <code>allowed-tools</code>, <code>disable-model-invocation</code>, <code>user-invocable</code>, <code>model</code>, <code>effort</code>, <code>context: fork</code>, <code>agent</code>, <code>paths</code>, <code>hooks</code>. Reegel: <a href="../vaade/templates/claude/skills/naide/SKILL.html"><code>SKILL.md</code></a> alla 500 rea. Pikad materjalid pane eraldi failidesse ja viita neile.</p>
+
+<h3>Copilot: <a href="../vaade/templates/github/skills/naide/SKILL.html"><code>SKILL.md</code></a></h3>
+<table>
+  <tr><th>Väli</th><th>Kohustuslik</th><th>Reegel</th></tr>
+  <tr><td><code>name</code></td><td>jah</td><td>Väikesed tähed, tühikute asemel sidekriips. Tavaliselt sama mis kaustanimi.</td></tr>
+  <tr><td><code>description</code></td><td>jah</td><td>Mida skill teeb ja millal Copilot peaks seda kasutama.</td></tr>
+  <tr><td><code>license</code></td><td>ei</td><td>Litsentsi kirjeldus.</td></tr>
+  <tr><td><code>allowed-tools</code></td><td>ei</td><td>Tööriistad, mida skill tohib ilma küsimata kasutada. Shell või bash eelkinnitamine ainult pärast skripti ülevaatust.</td></tr>
+</table>
+<p>Kaustas võib olla ka skripte ja lisadokumente. Copilot leiab need kõik ise. <a href="../vaade/templates/claude/skills/naide/SKILL.html"><code>SKILL.md</code></a> peab ütlema, millal ja kuidas skripti käivitada. Kasutus: Copilot valib skilli kirjelduse ja prompti järgi, või kasutaja lisab prompti skillinime ees oleva kaldkriipsuga (<code>/nimi</code>).</p>
+
+<h2>5. Mudel failis, mitte promptis</h2>
+<p>Mudel kuulub agendi faili. Sama reegel kehtib mõlemale tööriistale:</p>
+<ul>
+  <li><strong>Claude:</strong> <code>model</code> agendi failis. Järjekord on eespool.</li>
+  <li><strong>Copilot:</strong> <code>model</code> agendi failis. Kui puudub, kasutatakse vaikemudelit.</li>
+  <li><strong>Copilot /fleet:</strong> mudelit ei saa valida iga subtaski kohta prompti kaudu. Ainus tee on agent, millel on oma mudel (fleet blogi, 2026-12-23).</li>
+</ul>
+
+<h2>6. Kontroll enne kasutamist</h2>
+<ul>
+  <li>Copilot: käsk <code>/agent</code> näitab valitavaid agente. Käsurea: <code>copilot --agent &lt;nimi&gt;</code>.</li>
+  <li>Claude: käsk <code>claude --agent &lt;nimi&gt;</code> käivitab agendi peasessioonina. Kas alamagent laaditi, kontrolli oma versiooni käsuga.</li>
+  <li>Skill: Claude korral vaata, kas <code>description</code> kirjeldab õigesti, millal ta laadub. Copilot korral vaata, kas kirjeldus vastab prompti sisule.</li>
+</ul>
+
+<h2>7. Levinud vead</h2>
+<ul>
+  <li><strong>Kirjeldus on liiga üldine.</strong> Tööriist ei tea, millal agenti kasutada.</li>
+  <li><strong>Mudel puudub.</strong> Agent läheb vaikemudelile, mis võib olla kallis.</li>
+  <li><strong>Tööriistade nimekiri on liiga lai.</strong> Reviewer, kes saab muuta faile, ei ole reviewer.</li>
+  <li><strong>Claude fail tööprojektis.</strong> Tööprojektis ei ole Claude lubatud.</li>
+  <li><strong>Pikk skill.</strong> Üle 500 rea (Claude) on liiga pikk. Tõsta osa eraldi failidesse.</li>
+</ul>
+
+<div class="next-step">
+  <p>Mallid: <code>templates/claude/</code> ja <code>templates/github/</code>. Juhtimine: <a href="lead-ja-juhtimine.html">lead ja juhtimine</a>. Failid: <a href="projekti-struktuur.html">projekti struktuur</a>.</p>
+  <p>Seotud õppetunnid: <a href="../lessons/0006-rollid-ja-load.html">0006</a>, <a href="../lessons/0015-arendusvoog-ja-sisseviimine.html">0015</a>.</p>
+</div>
+
+<script src="../assets/nav.js"></script>
+</body>
+</html>

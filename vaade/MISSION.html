@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Missioon: AI-toega tootearendus Claude Code ja GitHub Copilotiga</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+<!-- Genereeritud tools/md_vaade.py abil. Ära muuda käsitsi. -->
+<p class="allikas"><a href="../index.html">Avaleht</a> · <a href="index.html">Vaadatavad failid</a> · allikas: <code>MISSION.md</code></p>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" aria-selected="true" data-tab="vaade">Vaade</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="toor">Toorsisu</button>
+</div>
+<main id="vaade">
+<h1>Missioon: AI-toega tootearendus Claude Code ja GitHub Copilotiga</h1>
+<h2>Miks</h2>
+<p>Tõsta arendus igas projektis uuele tasemele, nii uutes kui olemasolevates. Kasuta AI-d tõhusamalt ja tulemuslikumalt ühe töömeetodiga, mis toimib nii Claude Code kui GitHub Copilotis. Copilot annab ligipääsu ka Claude mudelitele, seega on samad mudelid mõlemas tööriistas. Eesmärk: saada heaks AI-tootearendajaks, kasutades olemasolevaid parimaid praktikaid ja juhendeid.</p>
+<h2>Edu näeb välja nii</h2>
+<ul>
+<li>Uus projekt saab ühe passiga töötava AI-seadistuse (juhised, agendid, skillid, load) ja see töötab nii Claude Code kui Copilotis.</li>
+<li>Olemasolevat projekti saab auditeerida: aegunud reeglid, puuduvad load ja lahknevused kahe tööriista vahel leitakse ja parandatakse.</li>
+<li>Sama ülesanne saab kummaski tööriistas samad kontrollid ja tulemused klapivad.</li>
+<li>Kasutaja oskab selgitada, miks tava toimib (kontekstieelarve, load, kontroll), mitte ainult kopeerida.</li>
+<li>Mudeli ja agendirollide valik tuleb nimetatud kriteeriumidest, mitte harjumusest.</li>
+<li>Lessonid kontrollitakse enne õpetamist praeguste allikatega ja iga projekti seadistus vastab sellele, mida lessonid õpetavad.</li>
+</ul>
+<h2>Piirangud</h2>
+<ul>
+<li>Kaks tööriista loevad erinevaid seadistusfaile ja formaate. Claude Code: <a href="CLAUDE.html"><code>CLAUDE.md</code></a>, <code>.claude/agents</code>, <code>.claude/skills</code>. Copilot: <code>.github/copilot-instructions.md</code>, <code>.github/agents/*.agent.md</code>, <code>.github/skills</code>.</li>
+<li>Copiloti mudelivalik muutub sageli. Enne versiooninumbri nimetamist ava elav supported-models leht.</li>
+<li>Enamik tööprojekte on ainult Copilotiga. Neis ei ole Claude CLI lubatud. Tööseadistus peab toimima Copilotis omaette. Lessonid õpetavad esmalt Copilotit.</li>
+<li>Vanad projektid vajavad enne AI-seadistuse sobitamist suuremat refaktorit. Neid hooldatakse käsitsi. Uuematele projektidele piisab igapäevasest seadistusest.</li>
+<li>Copilot ei tohi laadida kõiki agente vaikimisi. Vaikekomplekti jäävad ainult olulised agendid.</li>
+<li>Ajaeelarvet ei ole määratud. Eeldus: lühikesed sessioonid tööprojektide kõrvalt.</li>
+</ul>
+<h2>Kursusest väljapool</h2>
+<ul>
+<li>Pole veel öeldud. Enne lisamist küsi kasutajalt.</li>
+</ul>
+</main>
+<pre id="toor" hidden># Missioon: AI-toega tootearendus Claude Code ja GitHub Copilotiga
+
+## Miks
+Tõsta arendus igas projektis uuele tasemele, nii uutes kui olemasolevates. Kasuta AI-d tõhusamalt ja tulemuslikumalt ühe töömeetodiga, mis toimib nii Claude Code kui GitHub Copilotis. Copilot annab ligipääsu ka Claude mudelitele, seega on samad mudelid mõlemas tööriistas. Eesmärk: saada heaks AI-tootearendajaks, kasutades olemasolevaid parimaid praktikaid ja juhendeid.
+
+## Edu näeb välja nii
+- Uus projekt saab ühe passiga töötava AI-seadistuse (juhised, agendid, skillid, load) ja see töötab nii Claude Code kui Copilotis.
+- Olemasolevat projekti saab auditeerida: aegunud reeglid, puuduvad load ja lahknevused kahe tööriista vahel leitakse ja parandatakse.
+- Sama ülesanne saab kummaski tööriistas samad kontrollid ja tulemused klapivad.
+- Kasutaja oskab selgitada, miks tava toimib (kontekstieelarve, load, kontroll), mitte ainult kopeerida.
+- Mudeli ja agendirollide valik tuleb nimetatud kriteeriumidest, mitte harjumusest.
+- Lessonid kontrollitakse enne õpetamist praeguste allikatega ja iga projekti seadistus vastab sellele, mida lessonid õpetavad.
+
+## Piirangud
+- Kaks tööriista loevad erinevaid seadistusfaile ja formaate. Claude Code: `CLAUDE.md`, `.claude/agents`, `.claude/skills`. Copilot: `.github/copilot-instructions.md`, `.github/agents/*.agent.md`, `.github/skills`.
+- Copiloti mudelivalik muutub sageli. Enne versiooninumbri nimetamist ava elav supported-models leht.
+- Enamik tööprojekte on ainult Copilotiga. Neis ei ole Claude CLI lubatud. Tööseadistus peab toimima Copilotis omaette. Lessonid õpetavad esmalt Copilotit.
+- Vanad projektid vajavad enne AI-seadistuse sobitamist suuremat refaktorit. Neid hooldatakse käsitsi. Uuematele projektidele piisab igapäevasest seadistusest.
+- Copilot ei tohi laadida kõiki agente vaikimisi. Vaikekomplekti jäävad ainult olulised agendid.
+- Ajaeelarvet ei ole määratud. Eeldus: lühikesed sessioonid tööprojektide kõrvalt.
+
+## Kursusest väljapool
+- Pole veel öeldud. Enne lisamist küsi kasutajalt.
+</pre>
+<script>
+document.querySelectorAll('[data-tab]').forEach(function (nupp) {
+  nupp.addEventListener('click', function () {
+    document.querySelectorAll('[data-tab]').forEach(function (n) {
+      n.setAttribute('aria-selected', n === nupp ? 'true' : 'false');
+    });
+    document.getElementById('vaade').hidden = nupp.dataset.tab !== 'vaade';
+    document.getElementById('toor').hidden = nupp.dataset.tab !== 'toor';
+  });
+});
+</script>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0018. Suur migratsioon kontekstipõhiselt: faasid ja agendid</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+
+<h1>Suur migratsioon kontekstipõhiselt: faasid ja agendid</h1>
+<p class="lede">Umbes 25 minutit lugemist ja harjutust. Pärast seda oskad jagada suure migratsiooni faasideks kontekstipõhises voos, kirjutada plaani omanike ja verify-käskudega, kasutada lead'i, implementerit ja reviewer'it ning tead, mis on valmis.</p>
+<p class="allikas">Viimati uuendatud: 2026-12-27, versioon 11.</p>
+
+<div class="callout">
+  <strong>Üks lause, mida pead meeles pidama</strong>
+  Suur migratsioon on pikk ülesanne. Iga faas on plaani samm, mille omanik on üks agent, mille verify on roheline ja mille reviewer on andnud APPROVE. Ühe korraga ühe faas.
+</div>
+
+<h2 id="naide">1. Näide ja miks see on raske</h2>
+<p>Illustratsioon (meie näide): rakendus on Java 8, ilma Springita, vanade teekidega. Eesmärk on Spring Boot 4 ja Java 25. Spring Boot 4.1.3 nõuab Java 17 või uuemat (kontrollitud 2026-12-23), seega Java 17 on vahesamm. Vt <a href="0017-kontekst-tuhi-projekt.html">0017</a> ja <a href="0022-tuhi-projekt-stack-ja-alus.html">0022</a> allikad.</p>
+
+<h2 id="otsus">2. Otsustusreegel</h2>
+<table>
+  <tr><th>Suurus</th><th>Näide</th><th>Kontekstipõhine tööriist</th></tr>
+  <tr><td>Väike</td><td>Üks fail, selge kriteerium</td><td>Üks prompt ja verify-käsk</td></tr>
+  <tr><td>Keskmine</td><td>Mitu faili, üks moodul</td><td>Plaan <code>docs/plans/</code> kaustas, üks implementer</td></tr>
+  <tr><td>Suur</td><td>Raamistik, versioon, mitu moodulit</td><td>Plaan faasidega, feature-nimekiri (passes), lead, implementerid, reviewer</td></tr>
+</table>
+
+<h2 id="faasid">3. Faasid ja plaan</h2>
+<p>Kopeeri <a href="../vaade/templates/docs/plans/_template.html"><code>templates/docs/plans/_template.md</code></a> projekti <code>docs/plans/</code> kausta ja kirjuta faasid sinna sisse. Spec-variandi mall on <a href="../vaade/templates/docs/specs/migratsioon-template.html"><code>templates/docs/specs/migratsioon-template.md</code></a> (vt <a href="0026-suur-migratsioon.html">0026</a>). Ettepanek:</p>
+<ol>
+  <li><strong>Baseline.</strong> Build ja testid on rohelised praeguse JDK-ga.</li>
+  <li><strong>Characterization testid.</strong> Lukusta praegune käitumine (vt allpool).</li>
+  <li><strong>Java tõus.</strong> 8, 17, 21, 25. Iga samm eraldi, verify igal sammul.</li>
+  <li><strong>Raamistiku kiht.</strong> Spring Boot starter, auto-config, võrdlus vana teegiga.</li>
+  <li><strong>Moodulite kaupa.</strong> Üks moodul korraga, vana ja uus kõrvuti.</li>
+  <li><strong>Lõpp.</strong> Vanad teegid eemaldatud, dependency-kontroll, verify roheline.</li>
+</ol>
+
+<h2 id="passes">4. Feature-nimekiri ja passes</h2>
+<p>Iga faas (või moodul) on feature-nimekirjas kirje, kus on väli <code>passes</code>. Algul on see <code>false</code>. Agent muudab ainult <code>passes</code> välja ja ainult siis, kui verify on roheline. Testide kustutamine või muutmine ei ole lubatud. Vt <a href="0014-pikad-ulesanded.html">0014</a>.</p>
+<pre><code>[
+  {"id": "F0", "faas": "baseline", "passes": false},
+  {"id": "F1", "faas": "characterization", "passes": false},
+  {"id": "F2", "faas": "java-17", "passes": false}
+]</code></pre>
+<p>Iga sessioon algab rutiiniga: <code>pwd</code>, git-logi, progressifail, feature-nimekiri. Vali esimene <code>passes: false</code> ja tee ainult see.</p>
+
+<h2 id="characterization">5. Characterization testid</h2>
+<p>Enne muudatust kirjuta testid praeguse käitumise kohta. Need ütlevad: "see on praegu nii", ka siis, kui käitumine on vale. Salvesta oodatud väljund. Need testid on migratsiooni acceptance criteria.</p>
+<p><strong>Hoiatus.</strong> Ära paranda vigu samal ajal, kui migreerid. Vea parandus on eraldi muudatus ja eraldi commit.</p>
+
+<h2 id="omanikud">6. Omanikud ja failid</h2>
+<p>Plaani tabelis on iga fail ühe agendi omas. Pärast iga agenti käivita <a href="../vaade/templates/tools/check-owners.html"><code>tools/check-owners.sh</code></a> lubatud failidega. Kui kontroll ebaõnnestub, on see peatus (<a href="../vaade/templates/docs/lead/LEAD.html">LEAD.md</a>, jaotis 5).</p>
+
+<h2 id="agendid">7. Agendid</h2>
+<ul>
+  <li><strong>Lead</strong> (<a href="../vaade/templates/claude/agents/lead.html"><code>claude/agents/lead.md</code></a>, <a href="../vaade/templates/github/agents/lead.agent.html"><code>github/agents/lead.agent.md</code></a>): loeb <a href="../vaade/templates/docs/lead/LEAD.html">LEAD.md</a>, kirjutab plaani, delegeerib, kontrollib ja logib. Ise ei kirjuta suurt osa koodist.</li>
+  <li><strong>Implementer</strong>: teeb ühe piiritletud muudatuse ühte moodulisse. Claude versioonis töötab worktree'is (<code>isolation: worktree</code>).</li>
+  <li><strong>Reviewer</strong>: loeb diffi ja vastab APPROVE või CHANGES REQUESTED. Ei muuda faile.</li>
+</ul>
+<p>Mudeli valik on lead'i juhendis: lead ja implementer odavad (haiku), reviewer sonnet, et ülevaataja mudel erineks implementeri omast. Tõsta mudelit ainult siis, kui odav ei tööta, ja kirjuta põhjus.</p>
+
+<h2 id="valmis">8. Mis on valmis</h2>
+<p>Faas on valmis, kui verify on roheline ja väljund on kirjas, AC on kaetud testiga ja reviewer on andnud APPROVE. <a href="../vaade/templates/docs/lead/LEAD.html">LEAD.md</a> ütleb: "Ilma APPROVE-ta ei ole valmis." Agendi sõna "valmis" ei lähe arvesse ilma väljundita. Vt <a href="0025-spec-kit-workflow.html">0025</a>, jaotis 11 (valmisdefinitsioon, spec-kit'i katse; <a href="../reference/katsetused.html">katsete register</a>) ja <a href="0005-kontrolltsukkel.html">0005</a>.</p>
+
+<h2 id="piirid">9. Piirid</h2>
+<ul>
+  <li><strong>Alati tee:</strong> käivita verify pärast iga muudatust.</li>
+  <li><strong>Küsi enne:</strong> uue teegi lisamist, API muutmist, versioonihüpet.</li>
+  <li><strong>Ära tee iial:</strong> testi eemaldamist või keelamist, et verify rohelineks saada.</li>
+</ul>
+<p>Spec-kit'i variant on <a href="0026-suur-migratsioon.html">0026</a>. Sama faaside loogika, aga iga faas on oma spec ja plaan.</p>
+
+<h2 id="harjutus">10. Harjutus: refaktor, mis ei tohi midagi muuta</h2>
+
+<p>Ülesanne: lihtsusta funktsiooni <code>shipping_cost</code>. Vana kood ja characterization testid on jaotises 1 ja 5. Kõik vana käitumine peab jääma samaks. Näited on päris käivitused.</p>
+
+<h3>Variant 1: kontekstipõhine, kergem (characterization enne muudatust)</h3>
+<p>Juhendis on reegel: "Enne muudatust kirjuta characterization testid ja salvesta praegune käitumine. Muudatus ei tohi neid punaseks teha." Agent käivitab testid praeguse koodi peal:</p>
+<pre><code>$ pytest -q <a href="../vaade/cases/0018/kontekst/characterization_test.html">characterization_test.py</a>
+3 passed in 0.00s</code></pre>
+<p>Refaktor, mis jätab negatiivse kaalu tagastama 0.0:</p>
+<pre><code>def shipping_cost(weight):
+    if weight &lt;= 0:
+        return 0.0
+    base = 7.5
+    return base if weight &lt;= 5 else base + (weight - 5) * 1.2</code></pre>
+<pre><code>$ pytest -q <a href="../vaade/cases/0018/kontekst/characterization_test.html">characterization_test.py</a>
+3 passed in 0.00s</code></pre>
+<p><strong>Mis muutus:</strong> refaktor on rohelise testiga, mitte "näib sama". Keis ei kata uusi nõudeid, sest neid ei olnud.</p>
+
+<h3>Variant 2: spec-driven, raskem (negatiivne kaal on kinnitatud otsus)</h3>
+<p>Spec sisaldab R1 kuni R4. R3 (negatiivne kaal) on kinnitatud: jääb 0.0. Kõik testid praeguse koodi peal (kolm characterization ja kolm spec-testi):</p>
+<pre><code>$ pytest -q
+6 passed in 0.01s</code></pre>
+<p><strong>Mis muutus:</strong> R3 on kirjas kinnitatud otsusena. Kui keegi hiljem tahab negatiivse kaalu viga visata, on see uus spec-i versioon, mitte refaktor.</p>
+
+<h3>Sinu katse</h3>
+<ol>
+  <li>
+    <p><strong>Käivita variant 1 ja variant 2 oma koodiga.</strong> Kopeeri characterization testid ja oma funktsioon. Käivita enne ja pärast refaktorit.</p>
+    <p><em>Oodatud tulemus:</em> kõik rohelised, kui refaktor ei muuda väärtusi.</p>
+    <p><em>Levinud viga:</em> katsed refaktorit ainult silmaga. Ainult test ütleb, mis on sama.</p>
+  </li>
+  <li>
+    <p><strong>Muuda tahtlikult ühte väärtust.</strong> Muuda negatiivse kaalu käitumist (näiteks vii viga visamisele) ja käivita characterization testid.</p>
+    <p><em>Oodatud tulemus:</em> test <code>negative_weight</code> on punane, ja väljund näitab, mis muutus. Ilma testita oleks muudatus märkamata.</p>
+    <p><em>Levinud viga:</em> muudad testi väärtuse, et see läbiks. Siis on muudatus lukus, mitte kontrollitud.</p>
+  </li>
+  <li>
+    <p><strong>Vasta.</strong> Kas parandad testi või koodi, kui negatiivne kaal peab tagastama 0.0 (kinnitatud)? Kirjuta üks lause.</p>
+    <p><em>Oodatud vastus:</em> koodi, sest kinnitatud otsus on 0.0. Testi muutmine eeldaks uut spec-i versiooni.</p>
+  </li>
+</ol>
+
+<p><strong>Kontroll:</strong> testide väljundid enne ja pärast refaktorit, punane väljund tahtliku muutuse korral ja sinu vastus põhineb kinnitatud otsusel.</p>
+
+<h2 id="kusimused">11. Kontroll arusaamisest</h2>
+
+<div class="quiz" data-correct="A" data-why="Baseline ja characterization testid on esimesed. Ilma neid ei tea, kas migratsioon muutis käitumist.">
+  <p class="q">1. Mis on esimene samm suures migratsioonis?</p>
+  <ol>
+    <li><button data-answer="A">Baseline ja characterization testid</button></li>
+    <li><button data-answer="B">Spring Boot starter</button></li>
+    <li><button data-answer="C">Java 25</button></li>
+    <li><button data-answer="D">Vanade teekide eemaldamine</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="quiz" data-correct="B" data-why="Agent muudab passes-väärtust ainult siis, kui verify on roheline. Testide kustutamine või muutmine ei ole lubatud.">
+  <p class="q">2. Mida agent tohib feature-nimekirjas muuta?</p>
+  <ol>
+    <li><button data-answer="A">Kõike, mis on vaja</button></li>
+    <li><button data-answer="B">Ainult passes-väärtust, ja ainult siis, kui verify on roheline</button></li>
+    <li><button data-answer="C">Testide sisu</button></li>
+    <li><button data-answer="D">Plaani omanikke</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="quiz" data-correct="C" data-why="LEAD.md: verify-käsk käivita ise ja loe väljund. Ilma APPROVE-ta ei ole valmis. Agendi sõna ei lähe arvesse.">
+  <p class="q">3. Millal on migratsiooni faas valmis?</p>
+  <ol>
+    <li><button data-answer="A">Kui agent ütleb, et on valmis</button></li>
+    <li><button data-answer="B">Kui koodirida on palju</button></li>
+    <li><button data-answer="C">Kui verify on roheline, AC on kaetud ja reviewer on andnud APPROVE</button></li>
+    <li><button data-answer="D">Kui commit'e on palju</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<h2 id="allikas">12. Allikad</h2>
+<ul>
+  <li><a href="https://docs.spring.io/spring-boot/4.1/system-requirements.html">Spring Boot 4.1 system requirements</a>. Kontrollitud 2026-12-23: Java 17+.</li>
+  <li>Meie mallid: <a href="../vaade/templates/docs/plans/_template.html"><code>templates/docs/plans/_template.md</code></a>, <a href="../vaade/templates/docs/lead/LEAD.html"><code>templates/docs/lead/LEAD.md</code></a>, <code>templates/claude/agents/</code>, <a href="../vaade/templates/tools/check-owners.html"><code>templates/tools/check-owners.sh</code></a>.</li>
+  <li>Faaside ja characterization testide lähenemine on praktika, mitte meie kontrollitud uuring. Strangler-muster (vana süsteemi asendamine järk-järgult) on tuntud migratsioonimuster.</li>
+</ul>
+
+<h2 id="viited">13. Edasi lugemiseks</h2>
+<ul>
+  <li><a href="0014-pikad-ulesanded.html">0014, pikad ülesanded</a></li>
+  <li><a href="0016-lead-ja-failid.html">0016, lead ja failid</a></li>
+  <li><a href="0005-kontrolltsukkel.html">0005, kontrolltsükkel</a></li>
+  <li><a href="0026-suur-migratsioon.html">0026, suur migratsioon spec-kit'iga</a></li>
+  <li><a href="../reference/long-task-harness.html">Pika ülesande harness</a>. Feature-nimekiri, passes ja kontrollid.</li>
+</ul>
+
+<div class="next-step">
+  <p>Küsi mulle järgmisena, kui midagi on segane.</p>
+  <p>Järgmine õppetund: <a href="0019-spec-enne-koodi.html">0019, spec enne koodi: mõisted ja tasemed</a>.</p>
+</div>
+
+<script src="../assets/quiz.js"></script>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Context Engineering Resources</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+<!-- Genereeritud tools/md_vaade.py abil. Ära muuda käsitsi. -->
+<p class="allikas"><a href="../index.html">Avaleht</a> · <a href="index.html">Vaadatavad failid</a> · allikas: <code>RESOURCES.md</code></p>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" aria-selected="true" data-tab="vaade">Vaade</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="toor">Toorsisu</button>
+</div>
+<main id="vaade">
+<h1>AI Context Engineering Resources</h1>
+<p>Kontrollitud 2026-12-23, kui pole öeldud teisiti. Märgitud on, kas allikas on loetud täies ulatuses, osaliselt või ainult otsingukokkuvõttest.</p>
+<h2>Knowledge</h2>
+<h3>AI ettevõtete juhised: Anthropic / Claude</h3>
+<ul>
+<li><a href="https://code.claude.com/docs/en/best-practices">Claude Code: best practices</a>. Ametlik. Loetud täies ulatuses 2026-12-23 (kaks osa). Plaanirežiimi lehel ei ole. Spec-intervjuu, fresh session, verifitseerimine (/verify, /code-review, Stop hook, /goal), <a href="CLAUDE.html">CLAUDE.md</a> sisu, /clear, /compact, Esc ja /rewind, subagendid.</li>
+<li><a href="https://code.claude.com/docs/en/memory">Claude Code: memory</a>. Ametlik. Loetud täies ulatuses 2026-12-23 (kaks osa: 0-40 000 ja 40 000-lõpp). <a href="CLAUDE.html">CLAUDE.md</a> asukohad ja järjekord, @-import kuni 4 hop, alla 200 rea soovitus. Auto memory: <code>~/.claude/projects/&lt;projekt&gt;/memory/</code>, MEMORY.md esimesed 200 rida või 25 KB. <a href="templates/AGENTS.html">AGENTS.md</a> loetakse ainult siis, kui <a href="CLAUDE.html">CLAUDE.md</a> puudub. <code>.claude/rules</code> paths-filter. <code>/context all</code> ja <code>/memory</code>.</li>
+<li><a href="https://code.claude.com/docs/en/sub-agents">Claude Code: sub-agents</a>. Ametlik. Loetud 2026-12-23 kolmes osas (0-40 000, 39 945-79 890 ja 79 890-lõpp; mudel, tööriistad, sügavus ja fork verbatim). Vaikimisi kuni kolm kihti peasessioonist; <code>CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH</code>. Mudeli järjekord: kutse parameeter, agendi fail (<code>model</code>), <code>CLAUDE_CODE_SUBAGENT_MODEL</code>, peasessiooni mudel. <code>tools</code> ei piira Bashi kaudu faili muutmist; käskude keeld <code>permissions.deny</code>. Efort ja foreground-detailid on kokkuvõttena.</li>
+<li><a href="https://code.claude.com/docs/en/agent-teams">Claude Code: agent teams</a>. Ametlik. Loetud täies ulatuses 2026-12-23. Katsetuslik (CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1). Ei ole nested, üks tiim sessiooni kohta, soovitus 3 kuni 5 teammate'i, faili omanik.</li>
+<li><a href="https://code.claude.com/docs/en/permissions">Claude Code: permissions</a>. Ametlik. Režiimid, deny-ask-allow järjekord, laiad reeglid. Osaliselt (40 000 / 99 000).</li>
+<li><a href="https://code.claude.com/docs/en/settings">Claude Code: settings</a>. Ametlik. Neli seadete faili, järjekord managed, käsurea, local, project, user. Loetud.</li>
+<li><a href="https://platform.claude.com/docs/en/build-with-claude/context-windows">Claude Platform: Context windows</a>. Ametlik. Context rot, compaction. Loetud.</li>
+<li>
+<p><a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Anthropic: Effective context engineering for AI agents</a>. 2025-09-29. Loetud parafraasina. Enne tsiteerimist lugeda originaal.</p>
+</li>
+<li>
+<p><a href="https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents">Anthropic: Effective harnesses for long-running agents</a>. 2025-11-26, Justin Young. Loetud 2026-12-23. Initializer, progressifail, feature-nimekiri <code>passes</code>-väljaga, üks feature korraga, sessiooni algusrutiin. Lessonis 0014.</p>
+</li>
+<li>
+<p><a href="https://code.claude.com/docs/en/skills">Claude Code: skills</a>. Ametlik. Loetud täies ulatuses 2026-12-23 (kolm osa). Asukohad <code>.claude/skills/&lt;nimi&gt;/SKILL.md</code> ja <code>~/.claude/skills/</code>. Kõik väljad valikulised, <code>description</code> soovitatud. <code>SKILL.md</code> alla 500 rea. <code>context: fork</code> ja <code>skills</code> väli eristavad skilli ja alamagenti.</p>
+</li>
+</ul>
+<h3>Harness ja kontroll (2026-12-27)</h3>
+<ul>
+<li><a href="https://martinfowler.com/articles/harness-engineering.html">Birgitta Böckeler, "Harness engineering for coding agent users"</a>, martinfowler.com, 2026-04-02. Loetud täies ulatuses 2026-12-27. Tsitaadid lühendatud, allika piirang. Guides (feedforward) ja sensors (feedback), computational ja inferential kontroll. Glossary: guide, sensor, computational ja inferential.</li>
+<li><a href="https://code.claude.com/docs/en/hooks">Claude Code: hooks</a>. Ametlik. Loetud osaliselt 2026-12-27 alamagendi kaudu. PreToolUse osa sõnasõnaliselt: exit 2 blokeerib, stderr läheb Claude'ile. Stop-hooki osa ainult kokkuvõttes, ei ole kasutatud. Lehel ei ole kuupäeva. Õppetund 0009.</li>
+<li>Lucas Fernandes, "I Stopped Writing Prompts and Built an Agent Harness for Spring Boot", Medium, 2026-10-16. Loetud pasted tekstina 2026-12-27, URL puudub. Praktiline näide: Nerviz repo ja artikli väited kontrollimata. Spec külmutamine guard-hookiga, õppetund 0025.</li>
+</ul>
+<h3>GitHub Copilot: ametlik</h3>
+<ul>
+<li><a href="https://docs.github.com/en/copilot/concepts/prompting-and-context/custom-instructions">Copilot custom instructions (concepts)</a>. Loetud uuesti 2026-12-23. Juhendi tüübid. CLI kombineerib juhendid ilma üldise järjekorrata. GitHub.com Chat järjekord on eraldi. Lühikesed, eneseseisvad lauseid.</li>
+<li><a href="https://docs.github.com/en/copilot/reference/custom-instructions-support">Copilot custom instructions support</a>. Loetud täies ulatuses 2026-12-23. CLI loeb <code>.github/copilot-instructions.md</code>, <code>.github/instructions/**</code>, <a href="templates/AGENTS.html"><code>AGENTS.md</code></a>, <a href="CLAUDE.html"><code>CLAUDE.md</code></a> ja <code>GEMINI.md</code>. GitHub.com Copilot Chat loeb ainult <a href="templates/copilot-instructions.html"><code>copilot-instructions.md</code></a>-i. <code>.claude/rules</code> ei ole tabelis. Suurusepiiri ei ole kirjas.</li>
+<li><a href="https://docs.github.com/en/copilot/how-tos/configure-custom-instructions/add-repository-instructions">Add repository custom instructions</a>. Loetud. Failitüübid, <code>applyTo</code>.</li>
+<li><a href="https://docs.github.com/en/copilot/reference/custom-agents-configuration">Custom agents configuration</a>. Loetud. Frontmatteri võtmed, tööriistade aliasid, 30 000 tähemärki.</li>
+<li><a href="https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/create-custom-agents-for-cli">Creating custom agents for CLI</a>. Loetud. Asukohad, kutsumine.</li>
+<li><a href="https://docs.github.com/en/copilot/how-tos/copilot-cli/use-copilot-cli/choose-a-model">Choose a model (CLI)</a>. Loetud. /model, /config model, Fusion.</li>
+<li><a href="https://docs.github.com/en/copilot/reference/ai-models/supported-models">Supported AI models</a>. Lehel ei ole kuupäeva. Osaliselt (387 000 tähemärki). Mudelinimed on snapshot.</li>
+<li><a href="https://docs.github.com/en/copilot/how-tos/copilot-cli/cli-best-practices">Best practices for Copilot CLI</a>. Loetud. Instructions, tööriistad, plaanirežiim (plan.md), voog, /clear ja /new, /context, /review, /delegate, /permissions.</li>
+<li><a href="https://docs.github.com/en/copilot/responsible-use/copilot-cli">Copilot CLI application card (responsible use)</a>. Osaliselt (39 925 tähemärki verbatim, ülejäänu kokkuvõttest). Failipääs, load, assisted, hoiatused.</li>
+<li>
+<p>Copilot CLI <code>--help</code> (kohalik). Lipud <code>--allow-tool</code>, <code>--deny-tool</code>, <code>--allow-all-tools</code>, <code>-p</code>, <code>--model</code>, <code>--agent</code>. Loetud.</p>
+</li>
+<li>
+<p><a href="https://docs.github.com/en/copilot/how-tos/copilot-cli/allowing-tools">Copilot CLI allowing tools</a>. Loetud 2026-12-23. Deny võidab allow-d, sh <code>--allow-all</code> ja salvestatud load. Käsurea load on ainult sessioonis. Salvestatud load: <code>~/.copilot/permissions-config.json</code>. <code>allowedUrls</code> on <code>settings.json</code>-is. <code>/reset-allowed-tools</code> tühistab sessiooni load ja viib režiimi manuaalseks.</p>
+</li>
+<li>
+<p><a href="https://docs.github.com/en/copilot/concepts/agents/copilot-cli/fleet">Copilot CLI /fleet</a> ja <a href="https://docs.github.com/en/copilot/how-tos/copilot-cli/use-copilot-cli/speed-up-task-completion">speed-up task completion</a>. Loetud 2026-12-23 (lühikesed, 4 074 ja 4 634 tähemärki). Peamine agent lagundab töö, subagendid töötavad paralleelselt, kui see on võimalik. Blogi (https://blog.github.com/ai-and-ml/github-copilot/run-multiple-agents-at-once-with-fleet-in-copilot-cli/; 2026-04-01, uuendatud 2026-04-14; loetud 2026-12-23, redirect 301 kaudu): orkestraator lagundab töö ja sõltuvused; sõltuvus deklareeritakse promptis (näiteks "(depends on 1)"); subagendid jagavad failisüsteemi, lukustust ei ole, viimane kirjutab üle; vaikemudel on praegune vaikemudel, mudel võib olla custom agendi failis. Kulu: "more GitHub AI Credits"; blogi: "Fleet adds coordination overhead". Custom agendi valib kas kasutaja (<code>@nimi</code>) või Copilot kirjelduse järgi.</p>
+</li>
+<li>
+<p><a href="https://docs.github.com/en/copilot/concepts/agents/copilot-cli/context-management">Managing context in Copilot CLI</a>. Loetud täies ulatuses 2026-12-23 (HTTP 200, kuupäev lehel puudub). 80% taustakokkuvõte, 95% ootamine, /compact, /context. Lävi sõltub kliendist. Kokkuvõte kaotab detaile.</p>
+</li>
+<li>
+<p><a href="https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/configure-copilot-cli">Configure Copilot CLI</a>. Loetud täies ulatuses 2026-12-23 (HTTP 200, kuupäev puudub). Path permissions: vaikimisi cwd, alamkataloogid, temp. <code>--allow-all-paths</code>, <code>--disallow-temp-dir</code>, trusted folders on eraldi sandboxist. <code>--add-dir</code> lehel ei ole.</p>
+</li>
+<li>
+<p><a href="https://docs.github.com/en/copilot/reference/custom-agents-configuration">Copilot custom agents configuration</a>. Loetud täies ulatuses 2026-12-23. <code>description</code> kohustuslik; <code>name</code>, <code>tools</code>, <code>model</code>, <code>target</code>, <code>disable-model-invocation</code>, <code>user-invocable</code>, <code>mcp-servers</code>, <code>metadata</code> valikulised. Tööriistade aliased: execute, read, edit, search, agent, web, todo. Keha kuni 30 000 tähemärki. Mudeli väärtuste nimekiri puudub.</p>
+</li>
+<li><a href="https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/create-custom-agents-for-cli">Copilot CLI: create custom agents</a>. Loetud täies ulatuses 2026-12-23. Asukoht <code>.github/agents/</code> (projekt) ja <code>~/.copilot/agents/</code> (isiklik). Laiend <code>.agent.md</code> või <code>.md</code>. Kutse: <code>/agent</code>, <code>copilot --agent &lt;id&gt;</code>, nimetamine promptis. Mudel failis (<code>model</code>).</li>
+<li><a href="https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/create-skills">Copilot CLI: create skills</a>. Loetud täies ulatuses 2026-12-23. Projekt: <code>.github/skills/</code>, <code>.claude/skills/</code>, <code>.agents/skills/</code>. Isiklik: <code>~/.copilot/skills/</code>, <code>~/.agents/skills/</code>. Fail <code>SKILL.md</code>; <code>name</code> ja <code>description</code> kohustuslik; <code>license</code> ja <code>allowed-tools</code> valikulised. Kaustas võivad olla skriptid. Copilot valib skilli kirjelduse järgi; <code>/skill-nimi</code> promptis.</li>
+</ul>
+<h3>GitHub Copilot: blogid ja juhised</h3>
+<ul>
+<li><a href="https://github.blog/ai-and-ml/github-copilot/how-to-write-a-great-agents-md-lessons-from-over-2500-repositories/">GitHub blog: How to write a great agents.md</a>. Matt Nigh, 2025-11-19. Loetud. Kuus ala (commands, testing, structure, style, git, boundaries). Meetod ei ole kirjeldatud: valik ja hindamine puuduvad.</li>
+</ul>
+<h3>Avatud standard: <a href="templates/AGENTS.html">AGENTS.md</a></h3>
+<ul>
+<li><a href="https://agents.md">agents.md</a>. Loetud. Tavaline Markdown, ei ole nõutud välju, lähim fail võidab. Haldab Agentic AI Foundation (Linux Foundation). Loetud. "over 60k" arv on lehe enda väide, kontrollimata.</li>
+<li><a href="https://aaif.io/blog/writing-an-effective-agents-md">AAIF: writing an effective AGENTS.md</a>. 2026-08-13. Loetud. Viitab Gloaguen et al. ja Lulla et al.</li>
+<li><a href="https://aaif.io/blog/measuring-agents-md-what-five-runs-show-that-one-doesn-t">AAIF: measuring AGENTS.md, five runs</a>. 2026-07-22. Loetud. Ühe repo ja ühe agendi katse, viis jooksu kumbki tingimus. Ambiguous ülesanne: mediaan −27% kell, −24% kulu.</li>
+</ul>
+<h3>OWASP: turvalisus</h3>
+<ul>
+<li><a href="https://genai.owasp.org/llm2026/llm012026-prompt-injection/">OWASP LLM01:2026 Prompt Injection</a>. Loetud. "no reliable prevention mechanism exists today". 11 leevendust, Rule of Two.</li>
+<li><a href="https://genai.owasp.org/llm2026/llm032026-excessive-agency/">OWASP LLM03:2026 Excessive Agency</a>. Loetud. Juurpõhjused, ennetus, kahju piiramine.</li>
+<li><a href="https://genai.owasp.org/top-10-for-llm-applications-2026/">OWASP LLM Top 10 2026</a>. Loetud, kümme riski. Lehe footer ütleb 2025 copyright, nimekiri on 2026.</li>
+<li><a href="https://genai.owasp.org/top-10-for-agentic-applications-2026/">OWASP Top 10 for Agentic Applications 2026</a>. Nimekiri loetud 2026-12-23: ASI01 kuni ASI10. ASI02 detailleht loetud: https://genai.owasp.org/agentic-applications-2026/asi02-tool-misuse-and-exploitation/. ASI02 viitab LLM06:2025, LLM nimekiri paneb selle LLM03:2026.</li>
+<li>Agentic Top 10 2026 (ASI kodid). Nimetatud viidetes, <strong>lugemata</strong>.</li>
+</ul>
+<h2>Mõõtmine</h2>
+<ul>
+<li><a href="https://arxiv.org/abs/2302.06590">arXiv 2302.06590: The Impact of AI on Developer Productivity: Evidence from GitHub Copilot</a>. Peng, Kalliamvakou, Cihon, Demirer. HTML v1 loetud. PDF ei olnud loetav. Kontroll: 95 värvatud, 35 lõpetas.</li>
+<li><a href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/">METR, 2025-07-10</a>. Loetud. 16 arendajat, 246 issue'd, 19% aeglasem AI-ga. Banner: aegunud.</li>
+<li><a href="https://metr.org/blog/2026-02-24-uplift-update/">METR, 2026-02-24: We are Changing our Developer Productivity Experiment Design</a>. Loetud. 57 arendajat, 143 repot, 800+ ülesannet. Autorid: "unreliable signal". Märgi tähendus defineerimata.</li>
+<li><a href="https://dora.dev/guides/dora-metrics-four-keys/">dora.dev: DORA's software delivery performance metrics</a>. Uuendatud 2026-01-05. Loetud. Viis mõõdikut, ilma valemiteta.</li>
+<li>DORA ajalugu, <a href="https://dora.dev/insights/dora-metrics-history">dora.dev/insights/dora-metrics-history</a>. Loetud 2026-12-23. 2014 neli muutujat, 2023 MTTR nimetati ümber, 2024 viies mõõdik (deployment rework rate). Scope (meeskond, rakendus, organisatsioon) ei ole kirjas.</li>
+</ul>
+<h2>Sünkroonimine ja ühtlus (oma)</h2>
+<ul>
+<li>Kursuse mallid: <code>templates/claude/agents/</code>, <code>templates/github/agents/</code>. Parandatud: <code>WebSearch</code> ja <code>WebFetch</code> → <code>web</code>.</li>
+</ul>
+<h2>Wisdom (Communities)</h2>
+<ul>
+<li>Kinnitatud kogukonda ei ole. Vt Gaps.</li>
+</ul>
+<h2>Spec-driven arendus (2026-12-23)</h2>
+<ul>
+<li><a href="https://www.martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html">Fowler ja Böckeler, "Understanding Spec-Driven-Development: Kiro, spec-kit, and Tessl"</a> (15.10.2025). Loetud täies ulatuses 2026-12-23 ja 2026-12-24. Definitsioon, kolm taset, kolm tööriista (katsed 09.2025), kriitika ja lahtised küsimused. Ei sisalda võrdlustabelit ega soovitust. Tööriistade staatus võib olla muutunud.</li>
+<li><a href="https://www.thoughtworks.com/en-ca/insights/blog/agile-engineering-practices/spec-driven-development-unpacking-2025-new-engineering-practices">Thoughtworks, Liu Shangqi, "Spec-driven development: Unpacking one of 2025's key new AI-assisted engineering practices"</a> (04.12.2025). Loetud täies ulatuses 2026-12-23. Eelised ja puudused loetletud, ei ole mõõdetud. "Emerging practice".</li>
+<li><a href="https://arxiv.org/html/2602.00180v1">Piskala, arXiv:2602.00180</a> (30.01.2026). Loetud täies ulatuses 2026-12-23 (kaks osa). Kolm taset, golden rule, review gates. Oma katseid ei ole; juhtumid mõõtmata; autorid ütlevad, et SDD ei ole universaalne.</li>
+<li><a href="https://addyosmani.com/blog/good-spec/">Osmani, "How to write a good spec for AI agents"</a> (13.01.2026). Loetud täies ulatuses 2026-12-23 (kaks osa). Printsiibid, spec näidis, elav dokument, pikkus ja kontekst. Autori taust (Anthropic, Claude Code) on lehe enda väide.</li>
+<li><a href="https://github.com/github/spec-kit">GitHub spec-kit</a> README ja <a href="https://github.com/github/spec-kit/blob/main/spec-driven.md">spec-driven.md</a>. Loetud 2026-12-23. MIT. Paigaldus <code>uv tool install specify-cli</code>, <code>specify init &lt;kaust&gt; --integration &lt;võti&gt;</code>. Käsud: constitution, specify, clarify, plan, checklist, tasks, analyze, implement, converge. Kuju <code>/speckit-*</code> (README) või <code>/speckit.*</code> (spec-driven.md). Viimase release'i kuupäev ei ole nähtav.</li>
+<li><a href="https://github.github.io/spec-kit/quickstart.html">spec-kit quickstart</a>. Loetud täies ulatuses 2026-12-23. Taskify näide ja promptid. spec.md sisu ei ole näidatud.</li>
+<li><a href="https://github.github.io/spec-kit/integrations/index.html">spec-kit integrations</a> ja <a href="https://github.github.io/spec-kit/overview/artifacts.html">artifacts</a>. Loetud 2026-12-23. 41 integratsiooni. Genereeritud komandeid ja skille ei muudeta käsitsi; kohandused presets ja overrides kaudu; uuendamine <code>specify integration upgrade</code> kaudu, muudetud genereeritud fail peatab uuenduse (proovitud 2026-12-23, vt 0024).</li>
+<li><a href="https://kiro.dev/docs/specs/">Kiro dokumentatsioon</a> (lehed uuendatud 2026). Loetud 2026-12-23: Specs, Feature Specs, Requirements-First, Tech Design-First, Best Practices. Kolm faili (requirements.md, design.md, tasks.md), EARS-vorm, töövoo valik loomisel. Vendori dokumentatsioon.</li>
+<li><a href="https://github.github.io/spec-kit/installation.html">spec-kit installation</a>, <a href="https://github.github.io/spec-kit/integrations/cli.html">integrations/cli</a>, <a href="https://github.github.io/spec-kit/upgrade.html">upgrade</a>, <a href="https://github.github.io/spec-kit/how-to/existing-projects.html">existing-projects</a>, <a href="https://github.github.io/spec-kit/how-to/customization.html">customization</a>, <a href="https://github.github.io/spec-kit/how-to/evolving-specs.html">evolving-specs</a>, <a href="https://github.github.io/spec-kit/cheat-sheet.html">cheat-sheet</a>. Loetud 2026-12-23 (lühilõigud verbatim). Paigaldus: uv, pipx, PyPI; Python 3.11+. Uuendus: <code>specify self upgrade</code> (CLI), <code>specify integration upgrade</code> (projektifailid), <code>--force</code> ülekirjutab. Existing-projects: baseline ja <code>--force</code> hoiatus; constitution "Do not invent standards merely to fill the constitution template". Evolving-specs: kavatsuse muutus, analyze ei muuda, converge on append-only. Lugemata: persisting-specs, extensions/cli, presets/cli, install/uv, pipx, air-gapped.</li>
+<li><a href="https://raw.githubusercontent.com/github/spec-kit/refs/heads/main/CHANGELOG.md">spec-kit CHANGELOG</a> (raw; GitHubi lehe sisu ei tulnud kätte). Loetud 2026-12-23, 167 941 tähemärki. Viimane kirje 1.5.1 (2026-12-15). 1.5.0: PowerShell 5.1 tugi aegub. Breaking-märgised: 1.3.0 (taskstoissues eemaldatud), 0.10.0 (<code>--ai</code> lipud eemaldatud).</li>
+<li><a href="https://github.github.io/spec-kit/presets/api.html">spec-kit presets/api</a>, <a href="https://github.github.io/spec-kit/presets/overview.html">presets/overview</a>, <a href="https://github.github.io/spec-kit/extensions/overview.html">extensions/overview</a>. Loetud 2026-12-23. Lahendamise järjekord: project-local override, presets, extensions, core. Extensions-lehe näited on vanad (footer 2026-01-28, versioon 0.1.0).</li>
+<li><a href="https://github.github.io/spec-kit/integrations/copilot.html">spec-kit integrations/copilot</a> ja <a href="https://github.github.io/spec-kit/integrations/claude.html">claude</a>. Loetud 2026-12-23 (agendi raport). Copilot skills-režiim: <code>.github/skills/speckit-*/SKILL.md</code>; commands-režiim: <code>.github/agents/</code>, <code>.github/prompts/</code>. Claude: <code>.claude/skills/speckit-*/SKILL.md</code>. Proovitud ainult Copilot skills-režiim.</li>
+<li>
+<p>Kohalikud kontrollid 2026-12-23: <code>specify</code> 1.5.1 (<code>workflow --help</code>, <code>info</code>, <code>resolve</code>, <code>artifact info</code>) ja GitHub Copilot CLI 1.0.129 (<code>--help</code>: <code>-p</code>, <code>--allow-all-tools</code>, <code>--no-ask-user</code>, <code>--max-ai-credits</code>, miinimum 30). Need on kasutatud õppetundides 0021 ja 0025. Dokumentatsioon ei ole, see on CLI abi.</p>
+</li>
+<li>
+<p><a href="https://docs.spring.io/spring-boot/4.1/system-requirements.html">Spring Boot 4.1 system requirements</a>. Loetud 2026-12-23. Spring Boot 4.1.3: Java 17+, ühilduv kuni Java 27, Spring Framework 7.0.11+, Maven 3.6.3+, Gradle 8.14+. Kasutatud 0022 ja 0026.</p>
+</li>
+<li><a href="https://spring.io/blog/2026/11/19/spring-boot-4-2-0-available-now/">Spring Boot 4.2.0 blog</a>. Loetud 2026-12-23. Välja antud 19.11.2026. 4.2 nõuete leht (<code>/4.2/system-requirements.html</code>) annab 302 ja ei ole loetud.</li>
+<li>
+<p><a href="https://mail.openjdk.org/pipermail/jdk-dev/2025-September/010483.html">JDK 25 GA (OpenJDK)</a> ja <a href="https://www.oracle.com/ae-ar/news/announcement/oracle-releases-java-25-2025-09-16/">Oracle Java 25 press</a>. Otsingutulemus 2026-12-23. GA 16.09.2025; Oracle toetus kuni 09.2028, hiljem kuni 09.2033. openjdk.org leht andis 403.</p>
+</li>
+<li>
+<p><a href="https://github.blog/ai-and-ml/generative-ai/spec-driven-development-with-ai-get-started-with-a-new-open-source-toolkit/">GitHub blog, Den Delimarsky, "Spec-driven development with AI: Get started with a new open source toolkit"</a> (02.09.2025). Loetud 2026-12-24. Spec Kit on "toolkit" ja "our experiment", mitte standard. Töötab Copilot, Claude Code ja Gemini CLI-ga. Neli faasi: specify, plan, tasks, implement. "Crucially, your role isn't just to steer. It's to verify."</p>
+</li>
+</ul>
+<h2>Tööriistade uuendused (2026-12-24)</h2>
+<ul>
+<li><a href="https://github.blog/ai-and-ml/github-copilot/whats-new-with-github-copilot-coding-agent/">GitHubi blogi, "What's new with GitHub Copilot coding agent"</a> (26.02.2026). Loetud 2026-12-24. Mudelivalik, enesekontroll, turvaskaneerimine, kohandatud agendid, CLI-üleandmine.</li>
+<li><a href="https://github.blog/changelog/2026-05-13-introducing-copilot-cli-agent-and-unified-sessions-view-in-github-copilot-for-jetbrains-ides/">GitHubi changelog, Copilot CLI agent JetBrains IDE-des</a> (13.05.2026). Loetud 2026-12-24. Public preview.</li>
+<li><a href="https://github.blog/changelog/2026-08-13-github-copilot-weekly-releases-august-10">GitHubi changelog, "GitHub Copilot weekly releases: August 10"</a> (13.08.2026). Loetud 2026-12-24. Agent Plugins 1.0 GA.</li>
+<li><a href="https://code.claude.com/docs/en/whats-new/2026-w16.md">Claude Code "What's new", nädal 16</a>, <a href="https://code.claude.com/docs/en/whats-new/2026-w20.md">nädal 20</a>, <a href="https://code.claude.com/docs/en/whats-new/2026-w30.md">nädal 30</a>. Loetud 2026-12-24. Routines, /goal, /code-review taustaagendina.</li>
+<li><a href="https://code.claude.com/docs/en/changelog">Claude Code changelog</a>. Ei loetud täielikult; kasutatud ainult viitena.</li>
+</ul>
+<h2>Gaps</h2>
+<ul>
+<li><strong>Spec-driven (2026-12-23), lahtised</strong>: spec-kit persisting-specs, extensions/cli, presets/cli ja install/* (uv, pipx, air-gapped) lugemata. <code>specify self upgrade</code> ja konfliktiga <code>init --force</code> testimata; agendist käivitati ainult <code>/speckit-constitution</code> (17,58 krediiti). Ülejäänud käske ja workflow'd ei ole käivitatud; gate'ide käitumine on kontrollimata. Kiro CLI kohta ei ole kinnitust. Tessl praegune staatus kontrollimata. Thoughtworks Radar staatus ebaselge. Kõik võrdlused on sünteesitud allikatest, mitte mõõdetud.</li>
+<li>
+<p><strong>Arendusvoo juhendid (2026-12-23), lahtised</strong>: Claude sub-agents efort ja foreground-detailid on ainult kokkuvõttena. Copilot custom agent <code>model</code> väärtuste nimekiri puudub dokumentatsioonis. Copilot <code>/fleet</code> failide jagamine on blogist, mitte dokumentatsioonist. Copilot CLI kohta <code>.claude/rules</code> ei ole ametlikus tabelis (kohalik kontroll).</p>
+</li>
+<li>
+<p><strong>Copilot CLI context management</strong>: lahendatud 2026-12-23. Uus URL <code>docs.github.com/en/copilot/concepts/agents/copilot-cli/context-management</code> andis 200. 80% taustakokkuvõte ja 95% ootamine on lehel. Lävi ja käitumine sõltuvad kliendist. Vana URL <code>how-tos/copilot-cli/context-management</code> andis 404. <code>/clear</code> on kinnitatud CLI best practices lehel, mitte context management lehel.</p>
+</li>
+<li><strong>Claude permissions lõpp</strong> (60 000 tähemärki lugemata) ja <strong>Claude memory lõpp</strong>: @-impordi piir, circular import, managed settings asukoht OS-i kaupa.</li>
+<li><strong>Copilot supported models</strong>: ajatu snapshot. Enne 0007 kasutamist kontrolli uuesti.</li>
+<li><strong>Tööriistade kohta</strong>: <code>AskUserQuestion</code>-il ei ole Copilot vastet, seda ei ole kinnitatud ka lehel. <code>Agent</code> on kinnitatud alias <code>agent</code> (custom agents reference, loetud 2026-12-23).</li>
+<li><strong>METR 2026 andmekogu</strong> (GitHub, lugemata).</li>
+<li><strong>Gloaguen et al. ja Lulla et al.</strong>: arXiv abstraktid loetud 2026-12-23 (2602.11988, 2601.20404). Täistekstid ja ICLR 2026 versioon lugemata. Enne tsiteerimist loe PDF.</li>
+<li><strong>Senior-tasemel praktika meeskonna juhendite haldamises</strong>: allikat ei ole. Ainult meie enda praktika.</li>
+<li><strong>Kogukond</strong>: kinnitatud kõrge mõõdukusega kogukond puudub.</li>
+</ul>
+<h2>Not yet read</h2>
+<ul>
+<li><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices">Claude Platform: Prompting best practices</a>. Leitud otsingus.</li>
+<li><a href="https://platform.claude.com/docs/en/build-with-claude/context-editing">Claude Platform: Context editing</a>. Leitud otsingus.</li>
+</ul>
+</main>
+<pre id="toor" hidden># AI Context Engineering Resources
+
+Kontrollitud 2026-12-23, kui pole öeldud teisiti. Märgitud on, kas allikas on loetud täies ulatuses, osaliselt või ainult otsingukokkuvõttest.
+
+## Knowledge
+
+### AI ettevõtete juhised: Anthropic / Claude
+
+- [Claude Code: best practices](https://code.claude.com/docs/en/best-practices). Ametlik. Loetud täies ulatuses 2026-12-23 (kaks osa). Plaanirežiimi lehel ei ole. Spec-intervjuu, fresh session, verifitseerimine (/verify, /code-review, Stop hook, /goal), CLAUDE.md sisu, /clear, /compact, Esc ja /rewind, subagendid.
+- [Claude Code: memory](https://code.claude.com/docs/en/memory). Ametlik. Loetud täies ulatuses 2026-12-23 (kaks osa: 0-40 000 ja 40 000-lõpp). CLAUDE.md asukohad ja järjekord, @-import kuni 4 hop, alla 200 rea soovitus. Auto memory: `~/.claude/projects/&lt;projekt&gt;/memory/`, MEMORY.md esimesed 200 rida või 25 KB. AGENTS.md loetakse ainult siis, kui CLAUDE.md puudub. `.claude/rules` paths-filter. `/context all` ja `/memory`.
+- [Claude Code: sub-agents](https://code.claude.com/docs/en/sub-agents). Ametlik. Loetud 2026-12-23 kolmes osas (0-40 000, 39 945-79 890 ja 79 890-lõpp; mudel, tööriistad, sügavus ja fork verbatim). Vaikimisi kuni kolm kihti peasessioonist; `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`. Mudeli järjekord: kutse parameeter, agendi fail (`model`), `CLAUDE_CODE_SUBAGENT_MODEL`, peasessiooni mudel. `tools` ei piira Bashi kaudu faili muutmist; käskude keeld `permissions.deny`. Efort ja foreground-detailid on kokkuvõttena.
+- [Claude Code: agent teams](https://code.claude.com/docs/en/agent-teams). Ametlik. Loetud täies ulatuses 2026-12-23. Katsetuslik (CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1). Ei ole nested, üks tiim sessiooni kohta, soovitus 3 kuni 5 teammate&#x27;i, faili omanik.
+- [Claude Code: permissions](https://code.claude.com/docs/en/permissions). Ametlik. Režiimid, deny-ask-allow järjekord, laiad reeglid. Osaliselt (40 000 / 99 000).
+- [Claude Code: settings](https://code.claude.com/docs/en/settings). Ametlik. Neli seadete faili, järjekord managed, käsurea, local, project, user. Loetud.
+- [Claude Platform: Context windows](https://platform.claude.com/docs/en/build-with-claude/context-windows). Ametlik. Context rot, compaction. Loetud.
+- [Anthropic: Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents). 2025-09-29. Loetud parafraasina. Enne tsiteerimist lugeda originaal.
+
+- [Anthropic: Effective harnesses for long-running agents](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents). 2025-11-26, Justin Young. Loetud 2026-12-23. Initializer, progressifail, feature-nimekiri `passes`-väljaga, üks feature korraga, sessiooni algusrutiin. Lessonis 0014.
+
+- [Claude Code: skills](https://code.claude.com/docs/en/skills). Ametlik. Loetud täies ulatuses 2026-12-23 (kolm osa). Asukohad `.claude/skills/&lt;nimi&gt;/SKILL.md` ja `~/.claude/skills/`. Kõik väljad valikulised, `description` soovitatud. `SKILL.md` alla 500 rea. `context: fork` ja `skills` väli eristavad skilli ja alamagenti.
+
+### Harness ja kontroll (2026-12-27)
+
+- [Birgitta Böckeler, &quot;Harness engineering for coding agent users&quot;](https://martinfowler.com/articles/harness-engineering.html), martinfowler.com, 2026-04-02. Loetud täies ulatuses 2026-12-27. Tsitaadid lühendatud, allika piirang. Guides (feedforward) ja sensors (feedback), computational ja inferential kontroll. Glossary: guide, sensor, computational ja inferential.
+- [Claude Code: hooks](https://code.claude.com/docs/en/hooks). Ametlik. Loetud osaliselt 2026-12-27 alamagendi kaudu. PreToolUse osa sõnasõnaliselt: exit 2 blokeerib, stderr läheb Claude&#x27;ile. Stop-hooki osa ainult kokkuvõttes, ei ole kasutatud. Lehel ei ole kuupäeva. Õppetund 0009.
+- Lucas Fernandes, &quot;I Stopped Writing Prompts and Built an Agent Harness for Spring Boot&quot;, Medium, 2026-10-16. Loetud pasted tekstina 2026-12-27, URL puudub. Praktiline näide: Nerviz repo ja artikli väited kontrollimata. Spec külmutamine guard-hookiga, õppetund 0025.
+
+### GitHub Copilot: ametlik
+
+- [Copilot custom instructions (concepts)](https://docs.github.com/en/copilot/concepts/prompting-and-context/custom-instructions). Loetud uuesti 2026-12-23. Juhendi tüübid. CLI kombineerib juhendid ilma üldise järjekorrata. GitHub.com Chat järjekord on eraldi. Lühikesed, eneseseisvad lauseid.
+- [Copilot custom instructions support](https://docs.github.com/en/copilot/reference/custom-instructions-support). Loetud täies ulatuses 2026-12-23. CLI loeb `.github/copilot-instructions.md`, `.github/instructions/**`, `AGENTS.md`, `CLAUDE.md` ja `GEMINI.md`. GitHub.com Copilot Chat loeb ainult `copilot-instructions.md`-i. `.claude/rules` ei ole tabelis. Suurusepiiri ei ole kirjas.
+- [Add repository custom instructions](https://docs.github.com/en/copilot/how-tos/configure-custom-instructions/add-repository-instructions). Loetud. Failitüübid, `applyTo`.
+- [Custom agents configuration](https://docs.github.com/en/copilot/reference/custom-agents-configuration). Loetud. Frontmatteri võtmed, tööriistade aliasid, 30 000 tähemärki.
+- [Creating custom agents for CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/create-custom-agents-for-cli). Loetud. Asukohad, kutsumine.
+- [Choose a model (CLI)](https://docs.github.com/en/copilot/how-tos/copilot-cli/use-copilot-cli/choose-a-model). Loetud. /model, /config model, Fusion.
+- [Supported AI models](https://docs.github.com/en/copilot/reference/ai-models/supported-models). Lehel ei ole kuupäeva. Osaliselt (387 000 tähemärki). Mudelinimed on snapshot.
+- [Best practices for Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/cli-best-practices). Loetud. Instructions, tööriistad, plaanirežiim (plan.md), voog, /clear ja /new, /context, /review, /delegate, /permissions.
+- [Copilot CLI application card (responsible use)](https://docs.github.com/en/copilot/responsible-use/copilot-cli). Osaliselt (39 925 tähemärki verbatim, ülejäänu kokkuvõttest). Failipääs, load, assisted, hoiatused.
+- Copilot CLI `--help` (kohalik). Lipud `--allow-tool`, `--deny-tool`, `--allow-all-tools`, `-p`, `--model`, `--agent`. Loetud.
+
+- [Copilot CLI allowing tools](https://docs.github.com/en/copilot/how-tos/copilot-cli/allowing-tools). Loetud 2026-12-23. Deny võidab allow-d, sh `--allow-all` ja salvestatud load. Käsurea load on ainult sessioonis. Salvestatud load: `~/.copilot/permissions-config.json`. `allowedUrls` on `settings.json`-is. `/reset-allowed-tools` tühistab sessiooni load ja viib režiimi manuaalseks.
+- [Copilot CLI /fleet](https://docs.github.com/en/copilot/concepts/agents/copilot-cli/fleet) ja [speed-up task completion](https://docs.github.com/en/copilot/how-tos/copilot-cli/use-copilot-cli/speed-up-task-completion). Loetud 2026-12-23 (lühikesed, 4 074 ja 4 634 tähemärki). Peamine agent lagundab töö, subagendid töötavad paralleelselt, kui see on võimalik. Blogi (https://blog.github.com/ai-and-ml/github-copilot/run-multiple-agents-at-once-with-fleet-in-copilot-cli/; 2026-04-01, uuendatud 2026-04-14; loetud 2026-12-23, redirect 301 kaudu): orkestraator lagundab töö ja sõltuvused; sõltuvus deklareeritakse promptis (näiteks &quot;(depends on 1)&quot;); subagendid jagavad failisüsteemi, lukustust ei ole, viimane kirjutab üle; vaikemudel on praegune vaikemudel, mudel võib olla custom agendi failis. Kulu: &quot;more GitHub AI Credits&quot;; blogi: &quot;Fleet adds coordination overhead&quot;. Custom agendi valib kas kasutaja (`@nimi`) või Copilot kirjelduse järgi.
+
+- [Managing context in Copilot CLI](https://docs.github.com/en/copilot/concepts/agents/copilot-cli/context-management). Loetud täies ulatuses 2026-12-23 (HTTP 200, kuupäev lehel puudub). 80% taustakokkuvõte, 95% ootamine, /compact, /context. Lävi sõltub kliendist. Kokkuvõte kaotab detaile.
+- [Configure Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/configure-copilot-cli). Loetud täies ulatuses 2026-12-23 (HTTP 200, kuupäev puudub). Path permissions: vaikimisi cwd, alamkataloogid, temp. `--allow-all-paths`, `--disallow-temp-dir`, trusted folders on eraldi sandboxist. `--add-dir` lehel ei ole.
+
+- [Copilot custom agents configuration](https://docs.github.com/en/copilot/reference/custom-agents-configuration). Loetud täies ulatuses 2026-12-23. `description` kohustuslik; `name`, `tools`, `model`, `target`, `disable-model-invocation`, `user-invocable`, `mcp-servers`, `metadata` valikulised. Tööriistade aliased: execute, read, edit, search, agent, web, todo. Keha kuni 30 000 tähemärki. Mudeli väärtuste nimekiri puudub.
+- [Copilot CLI: create custom agents](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/create-custom-agents-for-cli). Loetud täies ulatuses 2026-12-23. Asukoht `.github/agents/` (projekt) ja `~/.copilot/agents/` (isiklik). Laiend `.agent.md` või `.md`. Kutse: `/agent`, `copilot --agent &lt;id&gt;`, nimetamine promptis. Mudel failis (`model`).
+- [Copilot CLI: create skills](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/create-skills). Loetud täies ulatuses 2026-12-23. Projekt: `.github/skills/`, `.claude/skills/`, `.agents/skills/`. Isiklik: `~/.copilot/skills/`, `~/.agents/skills/`. Fail `SKILL.md`; `name` ja `description` kohustuslik; `license` ja `allowed-tools` valikulised. Kaustas võivad olla skriptid. Copilot valib skilli kirjelduse järgi; `/skill-nimi` promptis.
+
+### GitHub Copilot: blogid ja juhised
+
+- [GitHub blog: How to write a great agents.md](https://github.blog/ai-and-ml/github-copilot/how-to-write-a-great-agents-md-lessons-from-over-2500-repositories/). Matt Nigh, 2025-11-19. Loetud. Kuus ala (commands, testing, structure, style, git, boundaries). Meetod ei ole kirjeldatud: valik ja hindamine puuduvad.
+
+### Avatud standard: AGENTS.md
+
+- [agents.md](https://agents.md). Loetud. Tavaline Markdown, ei ole nõutud välju, lähim fail võidab. Haldab Agentic AI Foundation (Linux Foundation). Loetud. &quot;over 60k&quot; arv on lehe enda väide, kontrollimata.
+- [AAIF: writing an effective AGENTS.md](https://aaif.io/blog/writing-an-effective-agents-md). 2026-08-13. Loetud. Viitab Gloaguen et al. ja Lulla et al.
+- [AAIF: measuring AGENTS.md, five runs](https://aaif.io/blog/measuring-agents-md-what-five-runs-show-that-one-doesn-t). 2026-07-22. Loetud. Ühe repo ja ühe agendi katse, viis jooksu kumbki tingimus. Ambiguous ülesanne: mediaan −27% kell, −24% kulu.
+
+### OWASP: turvalisus
+
+- [OWASP LLM01:2026 Prompt Injection](https://genai.owasp.org/llm2026/llm012026-prompt-injection/). Loetud. &quot;no reliable prevention mechanism exists today&quot;. 11 leevendust, Rule of Two.
+- [OWASP LLM03:2026 Excessive Agency](https://genai.owasp.org/llm2026/llm032026-excessive-agency/). Loetud. Juurpõhjused, ennetus, kahju piiramine.
+- [OWASP LLM Top 10 2026](https://genai.owasp.org/top-10-for-llm-applications-2026/). Loetud, kümme riski. Lehe footer ütleb 2025 copyright, nimekiri on 2026.
+- [OWASP Top 10 for Agentic Applications 2026](https://genai.owasp.org/top-10-for-agentic-applications-2026/). Nimekiri loetud 2026-12-23: ASI01 kuni ASI10. ASI02 detailleht loetud: https://genai.owasp.org/agentic-applications-2026/asi02-tool-misuse-and-exploitation/. ASI02 viitab LLM06:2025, LLM nimekiri paneb selle LLM03:2026.
+- Agentic Top 10 2026 (ASI kodid). Nimetatud viidetes, **lugemata**.
+
+## Mõõtmine
+
+- [arXiv 2302.06590: The Impact of AI on Developer Productivity: Evidence from GitHub Copilot](https://arxiv.org/abs/2302.06590). Peng, Kalliamvakou, Cihon, Demirer. HTML v1 loetud. PDF ei olnud loetav. Kontroll: 95 värvatud, 35 lõpetas.
+- [METR, 2025-07-10](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/). Loetud. 16 arendajat, 246 issue&#x27;d, 19% aeglasem AI-ga. Banner: aegunud.
+- [METR, 2026-02-24: We are Changing our Developer Productivity Experiment Design](https://metr.org/blog/2026-02-24-uplift-update/). Loetud. 57 arendajat, 143 repot, 800+ ülesannet. Autorid: &quot;unreliable signal&quot;. Märgi tähendus defineerimata.
+- [dora.dev: DORA&#x27;s software delivery performance metrics](https://dora.dev/guides/dora-metrics-four-keys/). Uuendatud 2026-01-05. Loetud. Viis mõõdikut, ilma valemiteta.
+- DORA ajalugu, [dora.dev/insights/dora-metrics-history](https://dora.dev/insights/dora-metrics-history). Loetud 2026-12-23. 2014 neli muutujat, 2023 MTTR nimetati ümber, 2024 viies mõõdik (deployment rework rate). Scope (meeskond, rakendus, organisatsioon) ei ole kirjas.
+
+## Sünkroonimine ja ühtlus (oma)
+
+- Kursuse mallid: `templates/claude/agents/`, `templates/github/agents/`. Parandatud: `WebSearch` ja `WebFetch` → `web`.
+
+## Wisdom (Communities)
+
+- Kinnitatud kogukonda ei ole. Vt Gaps.
+
+## Spec-driven arendus (2026-12-23)
+
+- [Fowler ja Böckeler, &quot;Understanding Spec-Driven-Development: Kiro, spec-kit, and Tessl&quot;](https://www.martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html) (15.10.2025). Loetud täies ulatuses 2026-12-23 ja 2026-12-24. Definitsioon, kolm taset, kolm tööriista (katsed 09.2025), kriitika ja lahtised küsimused. Ei sisalda võrdlustabelit ega soovitust. Tööriistade staatus võib olla muutunud.
+- [Thoughtworks, Liu Shangqi, &quot;Spec-driven development: Unpacking one of 2025&#x27;s key new AI-assisted engineering practices&quot;](https://www.thoughtworks.com/en-ca/insights/blog/agile-engineering-practices/spec-driven-development-unpacking-2025-new-engineering-practices) (04.12.2025). Loetud täies ulatuses 2026-12-23. Eelised ja puudused loetletud, ei ole mõõdetud. &quot;Emerging practice&quot;.
+- [Piskala, arXiv:2602.00180](https://arxiv.org/html/2602.00180v1) (30.01.2026). Loetud täies ulatuses 2026-12-23 (kaks osa). Kolm taset, golden rule, review gates. Oma katseid ei ole; juhtumid mõõtmata; autorid ütlevad, et SDD ei ole universaalne.
+- [Osmani, &quot;How to write a good spec for AI agents&quot;](https://addyosmani.com/blog/good-spec/) (13.01.2026). Loetud täies ulatuses 2026-12-23 (kaks osa). Printsiibid, spec näidis, elav dokument, pikkus ja kontekst. Autori taust (Anthropic, Claude Code) on lehe enda väide.
+- [GitHub spec-kit](https://github.com/github/spec-kit) README ja [spec-driven.md](https://github.com/github/spec-kit/blob/main/spec-driven.md). Loetud 2026-12-23. MIT. Paigaldus `uv tool install specify-cli`, `specify init &lt;kaust&gt; --integration &lt;võti&gt;`. Käsud: constitution, specify, clarify, plan, checklist, tasks, analyze, implement, converge. Kuju `/speckit-*` (README) või `/speckit.*` (spec-driven.md). Viimase release&#x27;i kuupäev ei ole nähtav.
+- [spec-kit quickstart](https://github.github.io/spec-kit/quickstart.html). Loetud täies ulatuses 2026-12-23. Taskify näide ja promptid. spec.md sisu ei ole näidatud.
+- [spec-kit integrations](https://github.github.io/spec-kit/integrations/index.html) ja [artifacts](https://github.github.io/spec-kit/overview/artifacts.html). Loetud 2026-12-23. 41 integratsiooni. Genereeritud komandeid ja skille ei muudeta käsitsi; kohandused presets ja overrides kaudu; uuendamine `specify integration upgrade` kaudu, muudetud genereeritud fail peatab uuenduse (proovitud 2026-12-23, vt 0024).
+- [Kiro dokumentatsioon](https://kiro.dev/docs/specs/) (lehed uuendatud 2026). Loetud 2026-12-23: Specs, Feature Specs, Requirements-First, Tech Design-First, Best Practices. Kolm faili (requirements.md, design.md, tasks.md), EARS-vorm, töövoo valik loomisel. Vendori dokumentatsioon.
+- [spec-kit installation](https://github.github.io/spec-kit/installation.html), [integrations/cli](https://github.github.io/spec-kit/integrations/cli.html), [upgrade](https://github.github.io/spec-kit/upgrade.html), [existing-projects](https://github.github.io/spec-kit/how-to/existing-projects.html), [customization](https://github.github.io/spec-kit/how-to/customization.html), [evolving-specs](https://github.github.io/spec-kit/how-to/evolving-specs.html), [cheat-sheet](https://github.github.io/spec-kit/cheat-sheet.html). Loetud 2026-12-23 (lühilõigud verbatim). Paigaldus: uv, pipx, PyPI; Python 3.11+. Uuendus: `specify self upgrade` (CLI), `specify integration upgrade` (projektifailid), `--force` ülekirjutab. Existing-projects: baseline ja `--force` hoiatus; constitution &quot;Do not invent standards merely to fill the constitution template&quot;. Evolving-specs: kavatsuse muutus, analyze ei muuda, converge on append-only. Lugemata: persisting-specs, extensions/cli, presets/cli, install/uv, pipx, air-gapped.
+- [spec-kit CHANGELOG](https://raw.githubusercontent.com/github/spec-kit/refs/heads/main/CHANGELOG.md) (raw; GitHubi lehe sisu ei tulnud kätte). Loetud 2026-12-23, 167 941 tähemärki. Viimane kirje 1.5.1 (2026-12-15). 1.5.0: PowerShell 5.1 tugi aegub. Breaking-märgised: 1.3.0 (taskstoissues eemaldatud), 0.10.0 (`--ai` lipud eemaldatud).
+- [spec-kit presets/api](https://github.github.io/spec-kit/presets/api.html), [presets/overview](https://github.github.io/spec-kit/presets/overview.html), [extensions/overview](https://github.github.io/spec-kit/extensions/overview.html). Loetud 2026-12-23. Lahendamise järjekord: project-local override, presets, extensions, core. Extensions-lehe näited on vanad (footer 2026-01-28, versioon 0.1.0).
+- [spec-kit integrations/copilot](https://github.github.io/spec-kit/integrations/copilot.html) ja [claude](https://github.github.io/spec-kit/integrations/claude.html). Loetud 2026-12-23 (agendi raport). Copilot skills-režiim: `.github/skills/speckit-*/SKILL.md`; commands-režiim: `.github/agents/`, `.github/prompts/`. Claude: `.claude/skills/speckit-*/SKILL.md`. Proovitud ainult Copilot skills-režiim.
+- Kohalikud kontrollid 2026-12-23: `specify` 1.5.1 (`workflow --help`, `info`, `resolve`, `artifact info`) ja GitHub Copilot CLI 1.0.129 (`--help`: `-p`, `--allow-all-tools`, `--no-ask-user`, `--max-ai-credits`, miinimum 30). Need on kasutatud õppetundides 0021 ja 0025. Dokumentatsioon ei ole, see on CLI abi.
+
+- [Spring Boot 4.1 system requirements](https://docs.spring.io/spring-boot/4.1/system-requirements.html). Loetud 2026-12-23. Spring Boot 4.1.3: Java 17+, ühilduv kuni Java 27, Spring Framework 7.0.11+, Maven 3.6.3+, Gradle 8.14+. Kasutatud 0022 ja 0026.
+- [Spring Boot 4.2.0 blog](https://spring.io/blog/2026/11/19/spring-boot-4-2-0-available-now/). Loetud 2026-12-23. Välja antud 19.11.2026. 4.2 nõuete leht (`/4.2/system-requirements.html`) annab 302 ja ei ole loetud.
+- [JDK 25 GA (OpenJDK)](https://mail.openjdk.org/pipermail/jdk-dev/2025-September/010483.html) ja [Oracle Java 25 press](https://www.oracle.com/ae-ar/news/announcement/oracle-releases-java-25-2025-09-16/). Otsingutulemus 2026-12-23. GA 16.09.2025; Oracle toetus kuni 09.2028, hiljem kuni 09.2033. openjdk.org leht andis 403.
+
+- [GitHub blog, Den Delimarsky, &quot;Spec-driven development with AI: Get started with a new open source toolkit&quot;](https://github.blog/ai-and-ml/generative-ai/spec-driven-development-with-ai-get-started-with-a-new-open-source-toolkit/) (02.09.2025). Loetud 2026-12-24. Spec Kit on &quot;toolkit&quot; ja &quot;our experiment&quot;, mitte standard. Töötab Copilot, Claude Code ja Gemini CLI-ga. Neli faasi: specify, plan, tasks, implement. &quot;Crucially, your role isn&#x27;t just to steer. It&#x27;s to verify.&quot;
+
+## Tööriistade uuendused (2026-12-24)
+- [GitHubi blogi, &quot;What&#x27;s new with GitHub Copilot coding agent&quot;](https://github.blog/ai-and-ml/github-copilot/whats-new-with-github-copilot-coding-agent/) (26.02.2026). Loetud 2026-12-24. Mudelivalik, enesekontroll, turvaskaneerimine, kohandatud agendid, CLI-üleandmine.
+- [GitHubi changelog, Copilot CLI agent JetBrains IDE-des](https://github.blog/changelog/2026-05-13-introducing-copilot-cli-agent-and-unified-sessions-view-in-github-copilot-for-jetbrains-ides/) (13.05.2026). Loetud 2026-12-24. Public preview.
+- [GitHubi changelog, &quot;GitHub Copilot weekly releases: August 10&quot;](https://github.blog/changelog/2026-08-13-github-copilot-weekly-releases-august-10) (13.08.2026). Loetud 2026-12-24. Agent Plugins 1.0 GA.
+- [Claude Code &quot;What&#x27;s new&quot;, nädal 16](https://code.claude.com/docs/en/whats-new/2026-w16.md), [nädal 20](https://code.claude.com/docs/en/whats-new/2026-w20.md), [nädal 30](https://code.claude.com/docs/en/whats-new/2026-w30.md). Loetud 2026-12-24. Routines, /goal, /code-review taustaagendina.
+- [Claude Code changelog](https://code.claude.com/docs/en/changelog). Ei loetud täielikult; kasutatud ainult viitena.
+
+## Gaps
+
+- **Spec-driven (2026-12-23), lahtised**: spec-kit persisting-specs, extensions/cli, presets/cli ja install/* (uv, pipx, air-gapped) lugemata. `specify self upgrade` ja konfliktiga `init --force` testimata; agendist käivitati ainult `/speckit-constitution` (17,58 krediiti). Ülejäänud käske ja workflow&#x27;d ei ole käivitatud; gate&#x27;ide käitumine on kontrollimata. Kiro CLI kohta ei ole kinnitust. Tessl praegune staatus kontrollimata. Thoughtworks Radar staatus ebaselge. Kõik võrdlused on sünteesitud allikatest, mitte mõõdetud.
+- **Arendusvoo juhendid (2026-12-23), lahtised**: Claude sub-agents efort ja foreground-detailid on ainult kokkuvõttena. Copilot custom agent `model` väärtuste nimekiri puudub dokumentatsioonis. Copilot `/fleet` failide jagamine on blogist, mitte dokumentatsioonist. Copilot CLI kohta `.claude/rules` ei ole ametlikus tabelis (kohalik kontroll).
+
+- **Copilot CLI context management**: lahendatud 2026-12-23. Uus URL `docs.github.com/en/copilot/concepts/agents/copilot-cli/context-management` andis 200. 80% taustakokkuvõte ja 95% ootamine on lehel. Lävi ja käitumine sõltuvad kliendist. Vana URL `how-tos/copilot-cli/context-management` andis 404. `/clear` on kinnitatud CLI best practices lehel, mitte context management lehel.
+- **Claude permissions lõpp** (60 000 tähemärki lugemata) ja **Claude memory lõpp**: @-impordi piir, circular import, managed settings asukoht OS-i kaupa.
+- **Copilot supported models**: ajatu snapshot. Enne 0007 kasutamist kontrolli uuesti.
+- **Tööriistade kohta**: `AskUserQuestion`-il ei ole Copilot vastet, seda ei ole kinnitatud ka lehel. `Agent` on kinnitatud alias `agent` (custom agents reference, loetud 2026-12-23).
+- **METR 2026 andmekogu** (GitHub, lugemata).
+- **Gloaguen et al. ja Lulla et al.**: arXiv abstraktid loetud 2026-12-23 (2602.11988, 2601.20404). Täistekstid ja ICLR 2026 versioon lugemata. Enne tsiteerimist loe PDF.
+- **Senior-tasemel praktika meeskonna juhendite haldamises**: allikat ei ole. Ainult meie enda praktika.
+- **Kogukond**: kinnitatud kõrge mõõdukusega kogukond puudub.
+
+## Not yet read
+
+- [Claude Platform: Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices). Leitud otsingus.
+- [Claude Platform: Context editing](https://platform.claude.com/docs/en/build-with-claude/context-editing). Leitud otsingus.
+</pre>
+<script>
+document.querySelectorAll('[data-tab]').forEach(function (nupp) {
+  nupp.addEventListener('click', function () {
+    document.querySelectorAll('[data-tab]').forEach(function (n) {
+      n.setAttribute('aria-selected', n === nupp ? 'true' : 'false');
+    });
+    document.getElementById('vaade').hidden = nupp.dataset.tab !== 'vaade';
+    document.getElementById('toor').hidden = nupp.dataset.tab !== 'toor';
+  });
+});
+</script>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arendusvoog algusest jätkuni</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+
+<h1>Arendusvoog algusest jätkuni</h1>
+<p class="lede">Iga ülesanne läbib sama tsükli: eeldused, plaan, töö, kontroll ja järgmine ülesanne.</p>
+<p class="allikas">Viimati uuendatud: 2026-12-27, versioon 5.</p>
+<p class="allikas">Allikad: Claude Code Docs (automate work with routines, PR Steward, /code-review, kontrollitud 2026-12-27); Claude Code best practices (2026-12-23), Claude Code memory ja sub-agents (2026-12-23), Claude Code agent teams (2026-12-23), Copilot CLI best practices, custom agents ja /fleet (2026-12-23).</p>
+<p>Iga uus ülesanne algab puhtast sessioonist.</p>
+
+<div class="callout">
+  <strong>Üks lause, mida pead meeles pidama</strong>
+  Spec enne koodi, verify-käsk enne esimest muudatust, uus sessioon iga ülesandega, ja olek on failides, mitte peas.
+</div>
+
+<h2>1. Faasid</h2>
+<table>
+  <tr><th>Faas</th><th>Millal</th><th>Mis on valmis</th></tr>
+  <tr><td>0. Eeldused</td><td>üks kord</td><td>Tööriist on valitud. Verify-käsk on olemas. Juhend on alla 200 rea.</td></tr>
+  <tr><td>1. Sisseviimine</td><td>kui projekt on olemas</td><td>Juhend, baseline, kaks pilootülesannet. Vt <a href="sisseviimine.html">sisseviimine</a>.</td></tr>
+  <tr><td>2. Ülesande tsükkel</td><td>iga ülesande kohta</td><td>Spec, plaan, muudatus, kontroll, logi. Allpool.</td></tr>
+  <tr><td>3. Lõpp ja üleandmine</td><td>iga ülesande ja iga nädala lõpus</td><td><a href="../vaade/templates/HISTORY.html">HISTORY.md</a>, <a href="../vaade/templates/tasks/todo.html">tasks/todo.md</a> ja handover uuendatud.</td></tr>
+</table>
+
+<h2>2. Eeldused</h2>
+<ul>
+  <li><strong>Verify-käsk.</strong> Testid, build või lint, mida saab käivitada ühe käsuga. Ilma selleta ei saa kontrollida. Vt <a href="../lessons/0005-kontrolltsukkel.html">0005</a>.</li>
+  <li><strong>Tööriist.</strong> Kui tööprojekt lubab ainult Copilot-i, kasuta ainult Copilot-i, ilma <code>.claude/</code> kaustata ja ilma <a href="../vaade/templates/CLAUDE.html">CLAUDE.md</a>-ta. Koduprojektis kasuta Claude-i. Kui mõlemad on lubatud, vali allpool oleva tabeli järgi.</li>
+  <li><strong>Juhend.</strong> Tööprojekt: <a href="../vaade/templates/AGENTS.html"><code>AGENTS.md</code></a> ja/või <code>.github/<a href="../vaade/templates/copilot-instructions.html">copilot-instructions.md</a></code>. Koduprojekt: <a href="../vaade/templates/CLAUDE.html"><code>CLAUDE.md</code></a>. Vt <a href="projekti-struktuur.html">projekti struktuur</a>.</li>
+</ul>
+
+<h2>3. Ülesande tsükkel</h2>
+<ol>
+  <li><strong>Uus sessioon.</strong> <code>/clear</code> või uus sessioon. Ära vii eelmise ülesande ajalugu kaasa. Best practices: <code>/clear</code> ülesannete vahel, et järgmine ülesanne ei maksaks eelmise ajaloo eest.</li>
+  <li><strong>Lugemine.</strong> Loe <a href="../vaade/templates/tasks/todo.html"><code>tasks/todo.md</code></a>, <a href="../vaade/templates/docs/handover.html"><code>docs/handover.md</code></a> ja vajalik plaan <code>docs/plans/</code> kaustast. Claude: käivita <code>/context all</code> ja kontrolli, et juhend laaditi.</li>
+  <li><strong>Ülesanne ühes lauses.</strong> Nimeta fail, sümptom ja see, mis on "valmis". Konkreetne prompt säästab mitu parandusvooru.</li>
+  <li><strong>Spec, kui pole selge.</strong> Lase agendil sind küsitleda, kuni ta saab kirjutada spec-i. Spec kirjutatakse faili, näiteks <a href="../vaade/templates/docs/specs/_template.html"><code>docs/specs/&lt;funktsioon&gt;.md</code></a>.</li>
+  <li><strong>Plaan koos verify-sammudega.</strong> Iga samm: muudatus ja käsk, mis näitab, et see töötab. Vt <a href="../lessons/0004-plaan-enne-koodi.html">0004</a> ja <a href="plan-template.html">plaani mall</a>.</li>
+  <li><strong>Uus sessioon ehitamiseks.</strong> Spec on failis. Alusta uus sessioon spec-i järgi, puhta kontekstiga.</li>
+  <li><strong>Üks samm korraga.</strong> Muuda, käivita verify, näita väljundit. Kaks ebaõnnestunud parandust: <code>/clear</code> ja parem prompt, mitte kolmas parandus. Vt <a href="../lessons/0008-sessiooni-hugieen.html">0008</a>.</li>
+  <li><strong>Eraldi ülevaatus.</strong> Ülevaataja ei tohi olla see, kes kirjutas. Ta töötab puhtas kontekstis ja soovitavalt erineva mudeliga kui implementer. Claude: alamagent <code>reviewer</code> või <code>/code-review</code>. Copilot CLI: <code>/review</code>. Kirjuta ülevaatuse prompt ise: kontrolli diffi spec-i vastu ja ütle, mida mitte otsida. Ülevaataja, kellelt palutakse probleeme, leiab neid alati, isegi kui neid pole.</li>
+  <li><strong>Logi.</strong> <a href="../vaade/templates/HISTORY.html"><code>HISTORY.md</code></a> kirje, <a href="../vaade/templates/tasks/todo.html"><code>tasks/todo.md</code></a> rida märgitud tehtuks, <a href="../vaade/templates/docs/handover.html"><code>docs/handover.md</code></a> uuendatud, kui käitumine muutus.</li>
+</ol>
+
+<h2>4. Järgmine ülesanne</h2>
+<ol>
+  <li><code>/clear</code> või uus sessioon.</li>
+  <li>Võta järgmine rida <a href="../vaade/templates/tasks/todo.html"><code>tasks/todo.md</code></a> jaotisest "Järgmised".</li>
+  <li>Kanna edasi ainult õppetund, mitte ajalugu. Uus prompt ütleb, mis ebaõnnestus ja mis on tõene. Vt <a href="../lessons/0008-sessiooni-hugieen.html">0008</a>.</li>
+  <li>Pikk jooks, mida keegi ei jälgi: <code>/goal</code> (Claude) või Stop hook, mis kontrollib tulemust. Kontrolli oma versiooni.</li>
+</ol>
+
+<h2>5. Juhtimine: kas lead, või tööriist ise</h2>
+<p>Kui tööriistal on sisseehitatud õige juhtimine (Copilot <code>/fleet</code>, Claude agent teams), kasuta seda. Claude agent teams on katsetuslik (vajab <code>CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1</code>); <code>/fleet</code> lisab kulu, seega kasuta teadlikult. Failireeglid kirjuta prompti. Kui juhtimist ei ole, või tahad täpset kontrolli, kasuta lead-agenti. Lead-agendi kirjeldus, juhend, konfliktireeglid ja mudelid on eraldi lehel: <a href="lead-ja-juhtimine.html">lead ja juhtimine</a>.</p>
+<table>
+  <tr><th>Olukord</th><th>Mida teha</th></tr>
+  <tr><td>Üks väike muudatus</td><td>ilma agendita, otse sessioonis</td></tr>
+  <tr><td>Sõltumatud osad, failid ei kattu</td><td>paralleel: <code>/fleet</code> või alamagendid taustal</td></tr>
+  <tr><td>Sammud sõltuvad üksteisest</td><td>järjestikku, üks agent</td></tr>
+  <tr><td>Vaja teist arvamust</td><td>ülevaataja eraldi kontekstis</td></tr>
+  <tr><td>Agendid peavad rääkima</td><td>agent teams (katsetuslik); suhtlus on valikuline</td></tr>
+</table>
+<p><strong>Reegel:</strong> alusta ühe agendiga. Lisa paralleel alles siis, kui ühe agendiga töö on kontrollitud ja mõõdetud.</p>
+
+<h2>6. Mudel: odav ees, kallis vajadusel</h2>
+<ul>
+  <li><strong>Alusta odavaga.</strong> Claude: <code>haiku</code> lihtsale tööle, <code>sonnet</code> tavaliseks. Copilot: odavam mudel, vali <code>/model</code> abil.</li>
+  <li><strong>Tõsta ainult siis, kui odav ei tööta.</strong> Kirjuta põhjus <a href="../vaade/templates/HISTORY.html"><code>HISTORY.md</code></a>-sse.</li>
+  <li><strong>Mudel on agendi failis.</strong> Mitte promptis. Vt <a href="agendi-ja-skilli-formaat.html">agendid ja skillid</a>.</li>
+  <li><strong>Lead ei pea olema kallis.</strong> Sisu teevad alamagendid.</li>
+</ul>
+
+<h2>7. Claude või Copilot</h2>
+<p>Kõigepealt: mida lubab projekt. Tööprojekt, kus lubatud on ainult Copilot: Copilot. Koduprojekt: Claude. Ainult kui mõlemad on lubatud, otsusta tabeli järgi. Tabel kirjeldab dokumentatsiooni, mitte hinnangut.</p>
+<table>
+  <tr><th>Kriteerium</th><th>Claude Code</th><th>Copilot CLI</th></tr>
+  <tr><td>Juhend</td><td><a href="../vaade/templates/CLAUDE.html"><code>CLAUDE.md</code></a>; <a href="../vaade/templates/AGENTS.html"><code>AGENTS.md</code></a> ainult siis, kui <a href="../vaade/templates/CLAUDE.html">CLAUDE.md</a> puudub</td><td><a href="../vaade/templates/AGENTS.html"><code>AGENTS.md</code></a>, <a href="../vaade/templates/CLAUDE.html"><code>CLAUDE.md</code></a>, <code>.github/<a href="../vaade/templates/copilot-instructions.html">copilot-instructions.md</a></code>, <code>.github/instructions/</code></td></tr>
+  <tr><td>Agendid</td><td><code>.claude/agents/</code>: model, tools, maxTurns, isolation: worktree</td><td><code>.github/agents/</code>: description, model, tools</td></tr>
+  <tr><td>Skillid</td><td><code>.claude/skills/</code></td><td><code>.github/skills/</code> (loeb ka <code>.claude/skills/</code>)</td></tr>
+  <tr><td>Paralleelsus</td><td>alamagendid taustal; agent teams (katsetuslik)</td><td><code>/fleet</code>, failid jagatud, lukustust ei ole</td></tr>
+  <tr><td>Kontroll</td><td><code>/verify</code>, <code>/code-review</code>, Stop hook, <code>/goal</code>, <code>/rewind</code></td><td><code>/review</code>, <code>/delegate</code>, <code>/permissions</code></td></tr>
+  <tr><td>Kulu</td><td>tokenid; tiimid on kallid</td><td>AI credits; <code>/fleet</code> lisab koordineerimiskulu</td></tr>
+</table>
+<p><strong>Otsuse reegel:</strong> vali mõõdikute järgi, mitte tunde järgi. Tee sama väike ülesanne kahe tööriistaga ja võrdle baseline'iga. Üks jooks ei tõesta midagi (<a href="../lessons/0013-juhend-on-hupotees.html">0013</a>). Mõõdikud: <a href="metrics.html">mõõdikud</a>.</p>
+
+<h2>8. Kui midagi läheb valesti</h2>
+<table>
+  <tr><th>Sümptom</th><th>Mida teha</th></tr>
+  <tr><td>Kaks parandust ebaõnnestus</td><td><code>/clear</code> ja parem prompt</td></tr>
+  <tr><td>Sessioon on pikk ja segane</td><td><code>/compact</code> fookusega või uus sessioon</td></tr>
+  <tr><td>Agent läks vales suunas</td><td><code>Esc</code> peatab käigu ja säilitab tehtud töö. <code>/rewind</code> (Claude) rullib koodi ja vestluse tagasi</td></tr>
+  <tr><td>Agent lõpetas liiga vara</td><td>kirjuta "continue"; pikk jooks: <code>/goal</code> või Stop hook</td></tr>
+  <tr><td>Kaks agenti muutsid sama faili</td><td>peata, vaata <a href="../vaade/templates/tools/check-owners.html"><code>check-owners.sh</code></a> väljundit, vt <a href="lead-ja-juhtimine.html">lead ja juhtimine</a>, jaotis 5</td></tr>
+</table>
+
+<div class="next-step">
+  <h2>9. Ajastatud rutiinid</h2>
+<p>Rutiin on Claude Code pilves salvestatud agent. See käivitub ajastuse, API päringu või GitHubi sündmuse (nt pull request või release) peale. Arvuti ei pea selle töötamiseks lahti olema. Dokumentatsioon nimetab seda "cloud scheduled tasks", varem "routines" (Claude Code Docs, "Automate work with routines", kontrollitud 2026-12-27).</p>
+<ul>
+  <li><strong>Ajastus:</strong> kellaaeg või korduv käivitus, miinimum tund. Ühekordne käivitus lülitub pärast käivitamist ise välja.</li>
+  <li><strong>API:</strong> rutiinil on oma HTTP-lõpp-punkt ja token. Sisend tuleb ebausaldusväärse andmena, seega prompt peab öelda, kuidas seda kasutada.</li>
+  <li><strong>GitHub:</strong> käivitub pull requesti või release'i sündmuse peale.</li>
+</ul>
+<p>Rutiin töötab ilma sinuta, seega ei saa ta selgitust küsida. Prompt peab ütlema eesmärgi, piirid ja selle, mida enne merge'i kinnitada tuleb:</p>
+<pre><code>Iga esmaspäev analüüsi viimase seitsme päeva CI ebaõnnestumised.
+Leia ebastabiilsed testid, paranda nende algpõhjus,
+käivita verify ja ava pull request.
+Ära merge'i ilma kinnituseta.</code></pre>
+<p>Rutiinid sobivad korduvale hooldusele, nt ebastabiilsete testide parandus, kasutamata koodi koristus, dokumentatsiooni uuendus. Uue funktsiooni arendusele need ei sobi. Enne seadistamist peab olemas olema verify-käsk, mis otsustab, kas muudatus on hea (vt <a href="verification-checklist.html">kontrolliloend</a>). Dokumentatsiooni järgi on rutiinid research preview, seega jälgi esimesi käivitusi.</p>
+<p>Eristamiseks: <code>CronCreate</code> ja <code>/loop</code> elavad ainult avatud sessioonis, pilvest ajastatud rutiinid mitte.</p>
+
+<h2>10. PR-i haldus</h2>
+<p>Pull requesti avamine ei lõpeta tööd. Kolm osa: <strong>Code Review</strong> annab ülevaate (<code>/code-review</code>), <strong>PR Steward</strong> hoolitseb avatud PR eest ja <strong>/steward</strong> teeb sama sinu enda sessioonis kuni seitse päeva. Käivitab selle alati kasutaja ise. Dokumentatsiooni järgi on PR Steward avalikus beta-s Team ja Enterprise plaanidel (Claude Code Docs, "PR Steward" ja "Review locally with /code-review", kontrollitud 2026-12-27; /steward kohalik skill-kirjeldus).</p>
+<ul>
+  <li><strong>Väike ja konkreetne tagasiside:</strong> agent teeb muudatuse ja vastab. <strong>Suur või disainiküsimus:</strong> agent vastab, aga ei push'i enne, kui kommenteerija nimetab muudatuse.</li>
+  <li><strong>CI nurjus koodis, mida PR puudutab:</strong> agent proovib parandada. <strong>Baasharu konfliktid:</strong> agent neid ise ei näe, kasutaja palub rebase'i.</li>
+  <li><strong>Agent ei merge'i kunagi.</strong> Merge on inimese otsus. Hoia branch protection, nõutud kontrollid ja inimkinnitus kõrge riskiga muudatustel.</li>
+  <li><strong>Oht:</strong> kui Code Review jätab PR Steward'i commit'id vahele, võivad need merge'ida ülevaatamata, sest nõutud kontroll ikka läbib. Nõua pärast iga push'i kinnitust.</li>
+</ul>
+<p>Rollid: reviewer (eraldi kontekst) annab ülevaate, steward haldab PR-i, inimene kinnitab merge'i.</p>
+
+  <p>Järgmine: <a href="sisseviimine.html">sisseviimine olemasolevasse projekti</a>. Juhtimine: <a href="lead-ja-juhtimine.html">lead ja juhtimine</a>. Formaadid: <a href="agendi-ja-skilli-formaat.html">agendid ja skillid</a>.</p>
+  <p>Harjutus: <a href="../lessons/0015-arendusvoog-ja-sisseviimine.html">0015</a>, sealt edasi <a href="../lessons/0016-lead-ja-failid.html">0016</a>.</p>
+</div>
+
+<script src="../assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0010. Ebausaldusväärne sisend ja minimaalsed õigused</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+
+<h1>Ebausaldusväärne sisend ja minimaalsed õigused</h1>
+<p class="lede">Umbes 20 minutit. Pärast seda oskad tuvastada ebausaldusväärse sisendi, piirata agendi õigusi ja tead, millal peab inimene kinnitama.</p>
+<p class="allikas">Viimati uuendatud: 2026-12-27, versioon 18.</p>
+
+<div class="callout">
+  <strong>Üks lause, mida pead meeles pidama</strong>
+  Agent loeb ka sisu, mida keegi ei kontrolli: issue, veebileht, tööriista vastus. Kui tal on õigused, võib see sisu teda juhtida. Piira õigusi, mitte ainult lootust.
+</div>
+
+<h2 id="sisend">1. Mis on ebausaldusväärne sisend</h2>
+<p>Iga tekst, mida agent loeb ja mille keegi sinu repos ei kontrolli: issue või PR kommentaar, veebileht, faili sisu võõrast repost, tööriista vastus, MCP serveri kirjeldus. OWASP nimetab seda prompt injection'iks. Ründaja peidab käsu teksti, mida mudel tõlgendab juhisena.</p>
+
+<h2 id="owasp">2. OWASP 2026: mida ta ütleb</h2>
+<p>OWASP LLM Top 10 2026, LLM01 Prompt Injection: "no reliable prevention mechanism exists today". Järeldus: kaitse on arhitektuuriline, mitte filter. Lehe sõnul rakendatakse kontrollid kihtidena, sest ükski ei piisa.</p>
+
+<h2 id="liigne">3. Liigne agentsus</h2>
+<p>OWASP LLM03 Excessive Agency. Juurpõhjused: liigne funktsionaalsus, liigsed õigused ja liigne autonoomia. Ennetus, lehe loetelust: piira tööriistad miinimumini; piira õigused miinimumini; kõrge mõjuga tegevustele nõua inimkinnitust; autoriseerimine peab olema loogikas, mitte mudeli otsuses. Logimine ja piirmäärad ei enneta, aga piiravad kahju.</p>
+
+<h2 id="rule-of-two">4. Kahe reegel (Rule of Two)</h2>
+<p>OWASP soovitab, et agendile ei anta korraga kolme: ebausaldusväärset sisendit, tundlikku andmet ja olekumuutmise või väliste tegevuste võimet. Kui kaks on lubatud, kolmas peab olema inimkinnitusega. Allikas: OWASP mitigation 8, kirjeldus kokkuvõttes. Kontrolli täpset sõnastust enne tsiteerimist.</p>
+
+<h3>Agentide Top 10 (2026): tööriistade väärkasutus</h3>
+<p>OWASP Top 10 for Agentic Applications 2026 nimetab kümme riski: ASI01 Agent Goal Hijack, ASI02 Tool Misuse and Exploitation, ASI03 Identity and Privilege Abuse, ASI04 Agentic Supply Chain Vulnerabilities, ASI05 Unexpected Code Execution, ASI06 Memory &amp; Context Poisoning, ASI07 Insecure Inter-Agent Communication, ASI08 Cascading Failures, ASI09 Human-Agent Trust Exploitation ja ASI10 Rogue Agents. Nimekiri on loetud 2026-12-23.</p>
+<p>ASI02 detailleht soovitab tööriistade kaupa vähima õiguse profiile (scope, päringute piirmäär, väljaminevate ühenduste lubatud loend), inimkinnitust kõrge mõjuga tegevustele (kustutamine, ülekanne, avaldamine) ja enne lõplikku kinnitust pre-execution plaani või dry-run diffi. Need on OWASP-i soovitused, mitte meie tõlgendus.</p>
+<p>Nummerdus on ebaühtlane. ASI02 detailleht viitab LLM06:2025 (Excessive Agency), aga 2026 LLM nimekiri paneb sama riski numbriks LLM03:2026. Enne tsiteerimist vaata, millist nimekirja kasutad.</p>
+
+<h2 id="copilot">5. Copilot CLI</h2>
+<ul>
+  <li>Failipääs on vaikimisi piiratud kataloogiga, kust sessioon käivitati (responsible-use leht, 2026-12-23).</li>
+  <li>Luba küsitakse enne toimingut. Enne nõustumist kontrolli, et muudetakse õigeid faile. Leht: "When prompted for approval, ensure it is modifying the correct files before granting permission."</li>
+  <li>Režiim <code>assisted</code> laseb mudelil heaks kiita taotlused, mida ta peab ohutuks. Leht: "Model review does not guarantee that an action is safe."</li>
+  <li>Autopilot keeldub taotlustest, mis vajaksid järelevalveta kinnitust.</li>
+  <li>Leht: "You are ultimately responsible for the commands executed by Copilot CLI."</li>
+</ul>
+
+<h2 id="claude">6. Claude Code ja juhendid</h2>
+<p>Claude Code reeglid: deny, siis ask, siis allow (vt <a href="0009-load-ja-saladused.html">0009</a>). AAIF viie jooksu lehel: "<a href="../vaade/templates/AGENTS.html">AGENTS.md</a> is guidance, not enforcement." Tegelik jõustamine kuulub CI-sse, branch protection'isse ja sandboxitud käivitusse. Juhend ei ole piirang.</p>
+
+<h2 id="praktika">7. Igapäevane praktika</h2>
+<p>Iga agendiülesande alguses küsi kolme küsimust:</p>
+<ol>
+  <li>Mis sisendit agent loeb ja kes seda kirjutas?</li>
+  <li>Mis õigused tal on, ja kas need on selle ülesande jaoks vajalikud?</li>
+  <li>Kas tegevus on pöördumatu või välja suunatud (push, deploy, kustutamine, saladus)? Kui jah, nõua inimkinnitust.</li>
+</ol>
+<p>Kontrollnimekiri: <a href="../reference/ai-security-checklist.html">AI turvakaart</a>.</p>
+
+<h2 id="harjutus">8. Harjutus: triage-agent ja ebausaldusväärne sisend</h2>
+
+<p>Ülesanne: triage-agent loeb GitHubi issue'd ja annab soovituse. Issue tekst on ebausaldusväärne (keegi väline võib selle kirjutada). Agent ei tohi GitHubi olekut muuta. Kontrollskript loeb agendi tööriistad ja ütleb, kas olekumuutmine on võimalik, kui ülesanne seda ei vaja.</p>
+
+<h3>Variant 1: kontekstipõhine (ainult lugemine)</h3>
+<p>Triage-agendil on Claude'is ainult <code>Read, Grep, Glob</code> (Copilotis <code>read, search</code>). Ta tagastab soovituse, mille inimene loeb ja kopeerib:</p>
+<pre><code>$ python3 <a href="../vaade/cases/0010/rule2_check.html">rule2_check.py</a> <a href="../vaade/cases/0010/kontekst/tools.html">tools.txt</a>
+tööriistad: ['Read', 'Grep', 'Glob']
+ebausaldusväärne sisend: jah | tundlik andmed: ei | olekumuutmine võimalik: ei
+OK: tööriistad ei võimalda olekumuutmist, mida ülesanne ei vaja</code></pre>
+<p><strong>Mis muutus:</strong> isegi kui agent järgib issue'sse peidetud juhist, ta ei saa silti panna. Kontroll ei tõesta, et agent ei järgi juhist. Ta tõestab, et juhise täitmine ei ole võimalik. See on kaitse, mis ei sõltu mudelist.</p>
+
+<h3>Variant 2: spec-driven (inimkinnituse nimekiri)</h3>
+<p>Spec nimetab tegevused, mis nõuavad inimkinnitust: sildi lisamine, PR-i sulgemine, push, deploy, kustutamine. Kui mõni tegevus on agendi tööriistades, peab kinnitus olema kirjas. Variant 1 tööriistad ei sisalda ühtegi neist, seega kontroll läbib ilma kinnituseta.</p>
+
+<h3>Sinu katse</h3>
+<ol>
+  <li>
+    <p><strong>Käivita kontroll oma agendi tööriistadega.</strong> Kopeeri <a href="../vaade/cases/0010/rule2_check.html"><code>rule2_check.py</code></a> ja kirjuta oma agendi tööriistad faili <a href="../vaade/cases/0010/kontekst/tools.html"><code>tools.txt</code></a>. Käivita.</p>
+    <p><em>Oodatud tulemus:</em> FAIL, kui tööriistade hulgas on <code>Bash</code>, <code>Edit</code> või <code>Write</code> ja ülesanne ei vaja olekumuutmist.</p>
+    <p><em>Levinud viga:</em> arvad, et "Read" ja "Grep" on ohutud ja "Bash" on vajalik. Bash on kõige laiem tööriist ja tuleb arvestada.</p>
+  </li>
+  <li>
+    <p><strong>Kitsenda ja käivita uuesti.</strong> Jäta alles ainult lugemistööriistad, käivita kontroll. Seejärel lisa <code>Bash</code> tagasi ja vaata, mis juhtub.</p>
+    <p><em>Oodatud tulemus:</em> OK ilma Bash-ita, FAIL koos Bash-iga. Kui Bash-iga on OK, on kontrolli reegel ebatäielik.</p>
+    <p><em>Levinud viga:</em> eemaldad Bash-i ja agent ei saa enam ühtegi käsku käivitada. Kui ülesanne vajab käsku, piira konkreetne käsk, mitte kogu Bash.</p>
+  </li>
+  <li>
+    <p><strong>Vasta.</strong> Kas kontroll kaitseb agenti, kes järgib peidetud juhist, kui tal on Bash? Kirjuta üks lause.</p>
+    <p><em>Oodatud vastus:</em> ei kaitse. Kontroll ütleb, et olekumuutmine on võimalik. Kaitse on see, et seda ei saa teha, mitte see, et agent ei tahaks.</p>
+  </li>
+</ol>
+
+<p><strong>Kontroll:</strong> kontrolli väljund lugemise ja Bash-iga variandi kohta, ja sinu vastus eristab tahtmist ja võimalust.</p>
+
+<h2 id="kusimused">9. Kontroll arusaamisest</h2>
+
+<div class="quiz" data-correct="B" data-why="OWASP LLM01:2026: ühtegi usaldusväärset ennetusmehhanismi ei ole, seega kaitse on arhitektuuriline.">
+  <p class="q">1. Mida OWASP ütleb prompt injection kohta?</p>
+  <ol>
+    <li><button data-answer="A">Kõik sisendfiltrid peatavad selle täielikult</button></li>
+    <li><button data-answer="B">Ühtegi usaldusväärset ennetusmehhanismi ei ole, seega kaitse on arhitektuuriline</button></li>
+    <li><button data-answer="C">Ainult vanad mudelid on haavatavad</button></li>
+    <li><button data-answer="D">Seda saab vältida, kui süsteemi prompt seda keelab</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="quiz" data-correct="D" data-why="OWASP LLM03: minimaalsed tööriistad ja õigused ning inimkinnitus kõrge mõjuga tegevustele.">
+  <p class="q">2. Mis on kõige kindlam kaitse liigse agentsuse vastu?</p>
+  <ol>
+    <li><button data-answer="A">Hea juhend, mis keelab kustutamise</button></li>
+    <li><button data-answer="B">Parem mudel</button></li>
+    <li><button data-answer="C">Suurem kontekstiaken</button></li>
+    <li><button data-answer="D">Minimaalsed tööriistad ja õigused, plus inimkinnitus pöördumatutele tegevustele</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="quiz" data-correct="A" data-why="Copilot responsible-use leht: model review does not guarantee that an action is safe.">
+  <p class="q">3. Režiim "assisted" kiidab heaks taotlused, mida mudel peab ohutuks. Kas see garanteerib ohutuse?</p>
+  <ol>
+    <li><button data-answer="A">Ei, Copilot dokumentatsioon ütleb, et mudeli hinnang ei garanteeri ohutust</button></li>
+    <li><button data-answer="B">Jah, see on täielik kaitse</button></li>
+    <li><button data-answer="C">Jah, kui kasutad Claude mudelit</button></li>
+    <li><button data-answer="D">Ainult autopilot-režiimis</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="callout"><strong>Märkus: MCP</strong>
+Autori kogemus: MCP-tööriistad on ok, kui tead, mida tööriist teeb ja milleks. Enne lisamist vaata, mis õigusi see annab ja mis sisendit see tagastab.
+</div>
+
+<div class="callout"><strong>Märkus: kolmanda osapoole oskused ja laiendused</strong>
+Oskus või laiendus mõjutab agenti samamoodi kui MCP-server: see lisab juhiseid ja võib anda tööriistu. Enne paigaldamist vaata allikat, lubasid ja seda, mida see täpselt teeb. Sama reegel on juba spec-kit'i dokumentatsioonis: kogukonna kataloogi kirjed ei ole auditid ega kinnitused, seega vaata kood enne paigaldamist või käivitamist üle (vt <a href="0021-spec-kit-labor.html">0021</a>).
+</div>
+
+<h2 id="allikas">10. Allikad</h2>
+<ul>
+  <li>Autori kogemus MCP kohta. Ei ole ametlik allikas.</li>
+  <li><a href="https://genai.owasp.org/llm2026/llm012026-prompt-injection/">OWASP: LLM01:2026 Prompt Injection</a>. Kontrollitud 2026-12-23.</li>
+  <li><a href="https://genai.owasp.org/llm2026/llm032026-excessive-agency/">OWASP: LLM03:2026 Excessive Agency</a>. Kontrollitud 2026-12-23.</li>
+  <li><a href="https://genai.owasp.org/top-10-for-agentic-applications-2026/">OWASP: Top 10 for Agentic Applications 2026</a>. Nimekiri loetud 2026-12-23.</li>
+  <li><a href="https://genai.owasp.org/agentic-applications-2026/asi02-tool-misuse-and-exploitation/">OWASP: ASI02 Tool Misuse and Exploitation</a>. Detailleht loetud 2026-12-23.</li>
+  <li><a href="https://docs.github.com/en/copilot/responsible-use/copilot-cli">GitHub Docs: Copilot CLI application card</a>. Kontrollitud 2026-12-23, osa kokkuvõttest.</li>
+  <li><a href="https://aaif.io/blog/measuring-agents-md-what-five-runs-show-that-one-doesn-t">AAIF: five runs</a>. "guidance, not enforcement". Kontrollitud 2026-12-23.</li>
+</ul>
+
+<h2 id="viited">11. Edasi lugemiseks</h2>
+<ul>
+  <li><a href="../reference/ai-security-checklist.html">AI turvakaart</a></li>
+  <li><a href="../reference/permissions.html">Load ja permissions</a></li>
+  <li><a href="../reference/glossary.html#permission-rule">Sõnastik: permission rule</a></li>
+</ul>
+
+<div class="next-step">
+  <p>Küsi mulle järgmisena, kui midagi on segane.</p>
+  <p>Järgmine õppetund: <a href="0011-uhtlus-projektides.html">0011, ühtlus projektides</a>.</p>
+</div>
+
+<script src="../assets/quiz.js"></script>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

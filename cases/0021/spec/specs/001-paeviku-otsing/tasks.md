@@ -1,0 +1,2 @@
+- [ ] T1 kirjuta test tühjale päringule → verify: pytest -q -k empty
+- [ ] T2 implementeeri otsing → verify: pytest -q

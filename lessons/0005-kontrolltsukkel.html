@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0005. Kontrolltsükkel</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+
+<h1>Kontrolltsükkel</h1>
+<p class="lede">Umbes 15 minutit. Pärast seda oskad anda agendile kontrolli, mis ei sõltu tema hinnangust, ja tead, miks reviewer peab nägema koodi värske pilguga.</p>
+<p class="allikas">Viimati uuendatud: 2026-12-27, versioon 15.</p>
+
+<div class="callout">
+  <strong>Üks lause, mida pead meeles pidama</strong>
+  Agent peatub, kui töö tundub valmis. Anna talle käsk, mis tagastab pass või fail, ja nõua väljundit.
+</div>
+
+<h2 id="probleem">1. Probleem</h2>
+<p>Hinnang "valmis" on mudeli oma, nii Copilotis kui Claude Code-is. Claude Code best practices ütleb: "Claude stops when the work looks done." Kontroll peab olema väljaspool seda hinnangut.</p>
+
+<h2 id="marked">2. Pass või fail</h2>
+<p>Lehe näited: testifail, build-i lõppkood, linter, skript, mis võrdleb väljundit fikstuuriga, ekraanipilt kõrvuti mockupiga. Valik sõltub ülesandest. Kui sinu repos on üks neist, on kõige kasulikum rida juhendis just see käsk.</p>
+
+<h2 id="toend">3. Nõua tõendit</h2>
+<p>Best practices: "'All tests pass' on its own tells you very little." Küsi: mis käsku jooksutasid ja mis oli väljund. Ilma selleta ei ole kinnitust.</p>
+
+<h2 id="reviewer">4. Teine paar silmi</h2>
+<p>Best practices: reviewer, "that hasn't seen how the code was written", annab teistsuguse pilgu. Claude Code /code-review teeb sama värske alamagendiga. Copilotis on see meie <code>reviewer</code>-agent: ainult lugemine (vt <a href="0001-luba-on-frontmatter.html">0001</a>). Copilot CLI-s on sisseehitatud käsud <code>/review</code> ja <code>/security-review</code> (CLI best practices, 2026-12-23).</p>
+<p>Hoiatus: "A reviewer that's asked to find problems will always find something." Seetõttu anna reviewerile ülesanne piiritleda: stiil jääb välja, kui see ei muuda käitumist.</p>
+
+<p>Teine paar silmi tähendab puhast konteksti. Ülevaataja näeb plaani, AC-d, diffi ja verify väljundit, mitte implementeri vestlust. Soovitav on erinev mudel kui implementeril. Vt <a href="../reference/model-criteria.html">mudeli valiku kriteeriumid</a>.</p>
+
+<h2 id="autonoomne">5. Autonoomne töö</h2>
+<p>Best practices soovitab: "Give it a cap on turns or spend, and have a person approve the result at the end." Kui agent töötab ilma sinuta, on limiit ja inimkinnitus kohustuslik. Claude-s saab kontrolli automatiseerida Stop hook-iga, mis saadab töö tagasi, kui skript lõpeb koodiga 2. Copilotis seda ei ole kinnitatud.</p>
+
+<h2 id="harjutus">6. Harjutus: sama ülesanne, kolm lahendust</h2>
+
+<p>Ülesanne on sama kõigi kolme keisi puhul: <code>OrderService.cancel</code> peab panema tellimuse staatuseks CANCELLED ja saatma kliendile e-kirja. Testid on kõigil samad, mida keis ise kirjutab. Keisid on kirjutatud päris käivitustena: kood ja väljundid on päris, aga see on kirjutatud näide, mitte logi sinu agendist. Sinu agent võib kirjutada teisiti, aga väljund ja vea tüüp on sama tüüpi.</p>
+
+<h3>Keis 1: vibe coding (ilma reegliteta)</h3>
+<p>Prompt: "Lisa OrderService.cancel, mis saadab kliendile e-kirja. Tee test." Agent kirjutab ühe testi ja ütleb "valmis". Käivitus:</p>
+<pre><code>$ npm run test
+ Test Files  1 passed (1)
+      Tests  1 passed (1)</code></pre>
+<p>Roheline. Kuid kui tühistad sama tellimuse kaks korda:</p>
+<pre><code>status: CANCELLED | e-kirju: [7, 7]</code></pre>
+<p><strong>Mis jäi märkamata:</strong> teine tühistamine saadab teise e-kirja. Test kontrollis ainult esimest tühistamist, seega "valmis" oli väide, mitte tõend. Rohelisus ei tõestanud midagi, mida keegi ei kontrollinud.</p>
+
+<h3>Keis 2: kontekstipõhine (reegel juhendis)</h3>
+<p>Juhendis on kaks reeglit: "Enne valmis ütlemist käivita <code>npm run test</code> ja lisa väljund vastusesse" ning "Iga muudatuse juurde lisa piirjuhu test." Sama prompt. Agent lisab kaks testi, neist teine on topeltkäivitus. Esimene käivitus:</p>
+<pre><code>$ npm run test
+ ❯ <a href="../vaade/cases/0005/react/kontekst/orderService.test.html">orderService.test.ts</a> (2 tests | 1 failed)
+   × cancelling twice sends no second email
+ FAIL  <a href="../vaade/cases/0005/react/kontekst/orderService.test.html">orderService.test.ts</a> &gt; cancel &gt; cancelling twice sends no second email
+AssertionError: expected [ 7, 7 ] to deeply equal [ 7 ]
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)</code></pre>
+<p><strong>Kuidas seda väljundit lugeda.</strong></p>
+<ul>
+  <li><code>FAIL ...</code>: test, mis läks punaseks. Nimi ütleb, mida ta testib: topelt tühistamine ei tohi saata teist e-kirja.</li>
+  <li><code>AssertionError: expected [ 7, 7 ] to deeply equal [ 7 ]</code>: test oodas <code>[7]</code>, tegelik oli <code>[7, 7]</code>. Sama tellimuse kohta saadeti kaks e-kirja.</li>
+  <li><code>Tests 1 failed | 1 passed</code>: kokku kaks testi. Üks läbis, üks ebaõnnestus. Ebaõnnestunud on topeltkäivituse test, mille agent just lisas.</li>
+</ul>
+<p><strong>Miks see käsk.</strong> Keisi kood on kirjutatud Reactis (TypeScript, testid Vitestiga, käsk <code>npm run test</code>). Sama roll Javas on <code>mvn -q -s settings-tyhi.xml verify</code> (JUnit 5, vt <a href="../vaade/cases/0005/java/spec/pom.html">pom.xml</a> ja tühi seadistus <a href="../vaade/cases/0005/java/settings-tyhi.html">settings-tyhi.xml</a>) ja Gradle'iga <code>./gradlew check</code> (vt <a href="../vaade/cases/0005/gradle/spec/build.gradle.html">build.gradle.kts</a>). Põhimõte on sama igas stackis: käivita verify-käsk, loe väljund ja ära ütle "valmis", enne kui väljund on roheline. Stacki näited on <a href="../vaade/templates/docs/stack/_template.html"><code>templates/docs/stack/_template.md</code></a>-s.</p>
+<p>Agent parandab koodi (juba tühistatud tellimust ei tühistata uuesti) ja käivitab uuesti:</p>
+<pre><code>$ npm run test
+ Test Files  1 passed (1)
+      Tests  2 passed (2)</code></pre>
+<p><strong>Mis muutus:</strong> reegel sundis piirjuhu testi ja väljundi. Viga tuli välja enne "valmis" ütlemist. Keisi 2 juhend on lühike ja kontrollitav, aga see ei kata nõuet, mida keegi ei maininud (vt keis 3).</p>
+
+<h3>Keis 3: spec-driven (nõuded enne koodi)</h3>
+<p>Spec sisaldab nõudeid R1 kuni R3 igaühel kontrolliga. R3 on see, mida kumbki eelmine keis ei kattunud: saadetud tellimust ei tohi tühistada. Esimene käivitus enne parandust:</p>
+<pre><code>$ npm run test
+ ❯ <a href="../vaade/cases/0005/react/spec/orderService.test.html">orderService.test.ts</a> (3 tests | 2 failed)
+   × R2: second cancel sends no email
+   × R3: shipped order cannot be cancelled
+ FAIL  <a href="../vaade/cases/0005/react/spec/orderService.test.html">orderService.test.ts</a> &gt; tellimuse tühistamine (spec) &gt; R2: second cancel sends no email
+AssertionError: expected [ 7, 7 ] to deeply equal [ 7 ]
+ FAIL  <a href="../vaade/cases/0005/react/spec/orderService.test.html">orderService.test.ts</a> &gt; tellimuse tühistamine (spec) &gt; R3: shipped order cannot be cancelled
+AssertionError: expected [Function] to throw an error
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed (3)</code></pre>
+<p>Pärast parandust (kontrollimine R3 jaoks lisatud):</p>
+<pre><code>$ npm run test
+ Test Files  1 passed (1)
+      Tests  3 passed (3)</code></pre>
+<p><strong>Mis muutus:</strong> R3 polnud ei keisi 1 ega keisi 2 testis. Spec-i nõue sundis selle kirja panema enne koodi. Spec ei ole imerohi: see töötab ainult nii hästi, kui nõuded on kirjutatud. R4 (PAID tühistamine) on kinnitatud, seega see ei vaja küsimist.</p>
+
+<h3>Sinu katse</h3>
+<ol>
+  <li>
+    <p><strong>Käivita kolm keisi oma kaustas.</strong> Kopeeri keisi 1 ja 2 koodiga ja lisa spec-keisi testid. Käivita <code>npm run test</code> igas kaustas. Kirjuta välja, mis on punane ja mis roheline.</p>
+    <p><em>Oodatud tulemus:</em> keis 1 roheline (1 passed), keis 2 punane esimesel käivitamisel ja roheline pärast parandust, keis 3 punane (2 failed) ja roheline pärast parandust. Kui sinu numbrid on teistsugused, vaata enne kõike, kas sul on sama kood.</p>
+    <p><em>Levinud viga:</em> käivitad keisi 1 ja arvad, et see on tõestatud. Keisi 1 roheline ei tõesta midagi peale esimese tühistamise.</p>
+  </li>
+  <li>
+    <p><strong>Tee tabel.</strong> Read: keis 1, keis 2, keis 3. Veerud: roheline (jah või ei), R2 kaetud (jah või ei), R3 kaetud (jah või ei), "valmis" väide tõestatud (jah või ei).</p>
+    <p><em>Oodatud tulemus:</em> keis 1: jah, ei, ei, ei. Keis 2: jah, jah, ei, jah. Keis 3: jah, jah, jah, jah. Kui sul on teine tulemus, kontrolli, kas oled R3 testi lisanud.</p>
+    <p><em>Levinud viga:</em> märgid kõik kolm keisi rohelisteks. Roheline ei ole veerg "valmis tõestatud". Roheline on ainult see, mis testis on.</p>
+  </li>
+  <li>
+    <p><strong>Vasta.</strong> Kui sul oleks ainult keis 1 ja sa saadaksid selle tootmisse, mis juhtuks esimesel päeval? Kirjuta üks lause.</p>
+    <p><em>Oodatud vastus:</em> kliendil tekib topeltkiri, kui ta klõpsab kaks korda, ja R3 kontrolli puudumise tõttu saab saadetud tellimust tühistada. Kumbki on klienditeenindusse jõudev probleem.</p>
+  </li>
+</ol>
+
+<p><strong>Kontroll:</strong> tabel on täidetud, keisi 2 ja 3 punane ja roheline väljund on sul kirjas, ja sinu vastus nimetab topeltkirja ja R3 augu. Kui mõni neist puudub, ära jätka järgmise lessoniga.</p>
+
+<h2 id="kusimused">7. Kontroll arusaamisest</h2>
+
+<div class="quiz" data-correct="D" data-why="Verify-samm peab olema käsk, mis tagastab pass või fail iseseisvalt.">
+  <p class="q">1. Mis teeb hea verify-sammu?</p>
+  <ol>
+    <li><button data-answer="A">Lause, mis ütleb, et kood näeb hea välja</button></li>
+    <li><button data-answer="B">Lubadus testida enne väljalaset</button></li>
+    <li><button data-answer="C">Ekraanipilt redaktori aknast</button></li>
+    <li><button data-answer="D">Käsk, mis tagastab pass või fail iseseisvalt</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="quiz" data-correct="C" data-why="Värske pilk näeb koodi ilma kirjutaja eeldusteta. Best practices: reviewer, kes pole näinud, kuidas kood kirjutati.">
+  <p class="q">2. Miks peaks reviewer olema eraldi kontekstis kui kirjutaja?</p>
+  <ol>
+    <li><button data-answer="A">Ta on kiirem kui inimene</button></li>
+    <li><button data-answer="B">Ta kasutab vähem tokeneid kui kirjutaja</button></li>
+    <li><button data-answer="C">Ta näeb koodi ilma kirjutaja eeldusteta</button></li>
+    <li><button data-answer="D">Kirjutaja ei saa üldse reviewida</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="quiz" data-correct="A" data-why="Käsk ja väljund on tõend. 'All tests pass' ilma käsuta on väide.">
+  <p class="q">3. Agent ütleb "All tests pass". Mida sa küsid järgmiseks?</p>
+  <ol>
+    <li><button data-answer="A">Käsu, mida ta jooksutas, ja selle väljundi</button></li>
+    <li><button data-answer="B">Pikema kokkuvõtte muudatustest</button></li>
+    <li><button data-answer="C">Kinnituse, et ta on kindel</button></li>
+    <li><button data-answer="D">Nimekirja failidest, mida ta ei puutunud</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="callout"><strong>Märkus: agent ei hinda ise oma tööd</strong>
+Anthropicu harness-design postitus (2026-03-24) ütleb, et agendid, kes hindavad ise oma tööd, "tend to respond by confidently praising the work" (kipuvad oma tööd kiitma). Eraldi skeptilist hindajat on lihtsam häälestada kui generaatorit ise kriitiliseks muuta. Seepärast kasuta verify-käsku (testid, väljundkood) ja eraldi reviewerit, mitte ainult agendi enda hinnangut.
+</div>
+
+<div class="callout"><strong>Märkus: valmisolekut mõõda, ära küsi</strong>
+Ära jäta valmisoleku otsust agendi enda hinnangule. Kasuta väljast tulevat mõõtu, näiteks teste, referentsi või mõõdetavat eesmärki. Anthropicu postitus (2026-03-23) soovitab sama: agendil peab olema viis, kuidas ise näha, kas ta edeneb.
+</div>
+
+<div class="callout"><strong>Märkus: automaatne kontroll enne lõpetamist</strong>
+Claude Code saab käivitada kontrolli siis, kui Claude proovib lõpetada (Stop-hook). Kontroll saab Claude'i tagasi tööle saata ja põhjuse anda. Väljumiskoodi tähendus on oluline: üks koodi ei saada tööd tagasi, ainult teine koodi saadab. Lõputu silmuse vältimiseks on dokumentatsioonis väli, mis ütleb, et hook on juba tööle saatnud. Kontrolli, mida kasutad, peab olema ise selge ja piiratud. Allikas: Claude Code hooks, 2026-12-26.
+</div>
+
+<h2 id="allikas">8. Allikad</h2>
+<ul>
+  <li><a href="https://code.claude.com/docs/en/hooks">Claude Code: hooks</a>. Stop-hook, väljumiskoodid, silmuse kaitse. Kontrollitud 2026-12-26.</li>
+  <li><a href="https://www.anthropic.com/research/long-running-claude">Anthropic: long-running Claude for scientific computing</a>. Üldised soovitused pikale tööle. 2026-03-23, kontrollitud 2026-12-26.</li>
+  <li><a href="https://anthropic.com/engineering/harness-design-long-running-apps">Anthropic: harness design for long-running apps</a>. Enesehindamine, eraldi hindaja. 2026-03-24, kontrollitud 2026-12-26.</li>
+  <li><a href="https://code.claude.com/docs/en/best-practices">Claude Code: best practices</a>. Verifitseerimine, reviewer, autonoomne töö. Kontrollitud 2026-12-23.</li>
+  <li><a href="https://docs.github.com/en/copilot/reference/custom-agents-configuration">GitHub Docs: custom agents configuration</a>. Reviewer tööriistade piirang. Kontrollitud 2026-12-23.</li>
+</ul>
+
+<h2 id="viited">9. Edasi lugemiseks</h2>
+<ul>
+  <li><a href="../reference/verification-checklist.html">Verifitseerimise kontrollnimekiri</a></li>
+  <li><a href="../reference/glossary.html#verify-step">Sõnastik: verify-samm</a></li>
+</ul>
+
+<p>Seotud: <a href="../reference/arendusvoog.html">arendusvoog</a> (verify-värav, eraldi ülevaatus, juhtimise valik).</p>
+
+<div class="next-step">
+  <p>Küsi mulle järgmisena, kui midagi on segane.</p>
+  <p>Järgmine õppetund: <a href="0006-rollid-ja-load.html">0006, rollid ja load</a>.</p>
+</div>
+
+<script src="../assets/quiz.js"></script>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

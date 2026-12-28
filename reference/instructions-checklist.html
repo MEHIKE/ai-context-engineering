@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Juhendi kontrollnimekiri</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+
+<h1>Juhendi kontrollnimekiri</h1>
+<p class="lede">Käi läbi iga juhendifail enne, kui sa seda lisad või muudad. Allikad: Claude Code best practices ja memory, Copilot custom instructions, 2026-12-23.</p>
+<p class="allikas">Viimati uuendatud: 2026-12-24, versioon 1.</p>
+
+<h2>Iga rea kohta</h2>
+<ul class="checklist">
+  <li>☐ Kas agent leiab selle koodist lugedes? Kui jah, jäta välja.</li>
+  <li>☐ Kas agent tegelikult selle järele vaataks? Kui ei, jäta välja.</li>
+  <li>☐ Kas see on käsk, mida saab kohe käivitada (build, test, ühe mooduli test)? Kui jah, hoia.</li>
+  <li>☐ Kas see kehtib kogu repo kohta? Kui ei, pane path-specific faili.</li>
+  <li>☐ Kas see on protseduur (üle 10 sammu)? Pane skill-i.</li>
+  <li>☐ Kas see on kriitiline? Tekst ei ole jõustatud konfiguratsioon. Blokeerimiseks kasuta <code>permissions.deny</code> reegleid või Claude hooki. Tööriistade nimekiri ei keela Bash-käske.</li>
+</ul>
+
+<h2>Faili kohta</h2>
+<ul class="checklist">
+  <li>☐ Claude: alla 200 rea (memory dokumentatsioon ütleb "target under 200 lines").</li>
+  <li>☐ Copilot: lühikesed, eraldiseisvad laused (concepts-leht soovitab).</li>
+  <li>☐ Pole vastuolusid. Claude: <code>/doctor prompt-audit</code> otsib vastuolulisi faile ja viiteid olematutele failidele või käskudele (memory dokumentatsioon).</li>
+  <li>☐ Viited on olemas: failid ja käsud, millele juhend viitab, tegelikult eksisteerivad.</li>
+  <li>☐ Imporditud failid: sügavus kuni neli sammu.</li>
+  <li>☐ Pole saladusi. Võtmed ja paroolid ei kuulu juhendisse (vt <a href="../lessons/0009-load-ja-saladused.html">0009</a>).</li>
+</ul>
+
+<div class="next-step">
+  <p>Tagasi <a href="instruction-layers.html">juhendite kihtidele</a>.</p>
+</div>
+
+<script src="../assets/nav.js"></script>
+</body>
+</html>

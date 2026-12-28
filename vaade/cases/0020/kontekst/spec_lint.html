@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cases/0020/kontekst/spec_lint.py</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+<script src="../../../../assets/kujundus.js"></script>
+</head>
+<body>
+<!-- Genereeritud tools/md_vaade.py abil. Ära muuda käsitsi. -->
+<p class="allikas"><a href="../../../../index.html">Avaleht</a> · <a href="../../../index.html">Vaadatavad failid</a> · allikas: <code>cases/0020/kontekst/spec_lint.py</code></p>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" aria-selected="true" data-tab="vaade">Vaade</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="toor">Toorsisu</button>
+</div>
+<main id="vaade">
+<h1>cases/0020/kontekst/spec_lint.py</h1>
+<pre><code class="language-python">import sys
+text = open(sys.argv[1], encoding=&quot;utf-8&quot;).read()
+open_q = [l for l in text.splitlines() if &quot;[küsi]&quot; in l]
+if open_q:
+    print(f&quot;LAHENDAMATA: {len(open_q)} küsimus(t) ilma vastuseta&quot;)
+    for l in open_q: print(&quot;  &quot;, l.strip())
+    sys.exit(1)
+print(&quot;OK, kõik küsimused on vastatud&quot;)
+
+</code></pre>
+</main>
+<pre id="toor" hidden>import sys
+text = open(sys.argv[1], encoding=&quot;utf-8&quot;).read()
+open_q = [l for l in text.splitlines() if &quot;[küsi]&quot; in l]
+if open_q:
+    print(f&quot;LAHENDAMATA: {len(open_q)} küsimus(t) ilma vastuseta&quot;)
+    for l in open_q: print(&quot;  &quot;, l.strip())
+    sys.exit(1)
+print(&quot;OK, kõik küsimused on vastatud&quot;)
+</pre>
+<script>
+document.querySelectorAll('[data-tab]').forEach(function (nupp) {
+  nupp.addEventListener('click', function () {
+    document.querySelectorAll('[data-tab]').forEach(function (n) {
+      n.setAttribute('aria-selected', n === nupp ? 'true' : 'false');
+    });
+    document.getElementById('vaade').hidden = nupp.dataset.tab !== 'vaade';
+    document.getElementById('toor').hidden = nupp.dataset.tab !== 'toor';
+  });
+});
+</script>
+<script src="../../../../assets/nav.js"></script>
+</body>
+</html>

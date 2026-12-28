@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CLAUDE.md</title>
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/kujundus.js"></script>
+</head>
+<body>
+<!-- Genereeritud tools/md_vaade.py abil. Ära muuda käsitsi. -->
+<p class="allikas"><a href="../../index.html">Avaleht</a> · <a href="../index.html">Vaadatavad failid</a> · allikas: <code>templates/CLAUDE.md</code></p>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" aria-selected="true" data-tab="vaade">Vaade</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="toor">Toorsisu</button>
+</div>
+<main id="vaade">
+<h1><a href="CLAUDE.html">CLAUDE.md</a></h1>
+<!-- Versioon: 1.0, 2026-12-24 -->
+
+<p>Koduprojekti Claude põhifail. Tööprojektis seda ei kasutata. Hoia alla 200 rea.</p>
+<h2>Projekt</h2>
+<ul>
+<li>[TÄIDA] Mis see on, üks lause.</li>
+<li>[TÄIDA] Tehnoloogiad ja versioonid, ainult need, mis on vaieldavad.</li>
+</ul>
+<h2>Käsud</h2>
+<ul>
+<li>Paigaldus: <code>[TÄIDA]</code></li>
+<li>Käivitus: <code>[TÄIDA]</code></li>
+<li>Kõik testid: <code>[TÄIDA]</code></li>
+<li>Ühe testi käivitus: <code>[TÄIDA]</code></li>
+<li>Lint ja vormindus: <code>[TÄIDA]</code></li>
+<li>Ehitus: <code>[TÄIDA]</code></li>
+</ul>
+<h2>Töö piir</h2>
+<ul>
+<li>Tee ainult see, mida palutakse. Muu märgatud töö lisa vastuse lõppu loendina ja ära tee seda.</li>
+<li>Muudetud osa testid käivita iga muudatuse järel. Kogu komplekt käivita üks kord lõpus. Ära käivita uuesti läbinud teste, kui ei palu.</li>
+<li>Raskesti taasesitatav viga või riskantne muudatus (migratsioon, andmed): kontrolli nii palju, kui vaja.</li>
+<li>Näita väljundit. Kui miski ebaõnnestus, ütle, mis ebaõnnestus.</li>
+</ul>
+<h2>Reeglid</h2>
+<ul>
+<li>[TÄIDA] Reegel ja põhjus, üks rida.</li>
+<li>Ära lisa ega uuenda sõltuvusi ilma küsimata. Enne versioonimuutust käivita ehitus ja testid ning kontrolli ühilduvust failis <a href="docs/stack/_template.html"><code>docs/stack.md</code></a>.</li>
+<li>Turvaalert (Dependabot, Trivy) on eraldi muudatus, ära paranda seda koos muu tööga. Alertide läbivaatuseks kasuta skilli <code>dependency-review</code>.</li>
+<li>Ülevaataja (<code>reviewer</code>) käivitatakse alati puhtas kontekstis, uue alamagendina või eraldi sessioonina, ja soovitavalt erineva mudeliga kui implementer.</li>
+</ul>
+<h2>Kohad, mis koodis eksitavad</h2>
+<ul>
+<li>[TÄIDA] Vana muster, mida uus kood ei tohi kopeerida, ja miks.</li>
+</ul>
+<h2>Ainult Claude</h2>
+<ul>
+<li>[TÄIDA] Viited <code>.claude/rules/</code>, <code>.claude/agents/</code> või skillidele.</li>
+<li>[TÄIDA] Millal kasutada alamagenti ja millal mitte.</li>
+</ul>
+</main>
+<pre id="toor" hidden># CLAUDE.md
+&lt;!-- Versioon: 1.0, 2026-12-24 --&gt;
+
+Koduprojekti Claude põhifail. Tööprojektis seda ei kasutata. Hoia alla 200 rea.
+
+## Projekt
+- [TÄIDA] Mis see on, üks lause.
+- [TÄIDA] Tehnoloogiad ja versioonid, ainult need, mis on vaieldavad.
+
+## Käsud
+- Paigaldus: `[TÄIDA]`
+- Käivitus: `[TÄIDA]`
+- Kõik testid: `[TÄIDA]`
+- Ühe testi käivitus: `[TÄIDA]`
+- Lint ja vormindus: `[TÄIDA]`
+- Ehitus: `[TÄIDA]`
+
+## Töö piir
+- Tee ainult see, mida palutakse. Muu märgatud töö lisa vastuse lõppu loendina ja ära tee seda.
+- Muudetud osa testid käivita iga muudatuse järel. Kogu komplekt käivita üks kord lõpus. Ära käivita uuesti läbinud teste, kui ei palu.
+- Raskesti taasesitatav viga või riskantne muudatus (migratsioon, andmed): kontrolli nii palju, kui vaja.
+- Näita väljundit. Kui miski ebaõnnestus, ütle, mis ebaõnnestus.
+
+## Reeglid
+- [TÄIDA] Reegel ja põhjus, üks rida.
+- Ära lisa ega uuenda sõltuvusi ilma küsimata. Enne versioonimuutust käivita ehitus ja testid ning kontrolli ühilduvust failis `docs/stack.md`.
+- Turvaalert (Dependabot, Trivy) on eraldi muudatus, ära paranda seda koos muu tööga. Alertide läbivaatuseks kasuta skilli `dependency-review`.
+- Ülevaataja (`reviewer`) käivitatakse alati puhtas kontekstis, uue alamagendina või eraldi sessioonina, ja soovitavalt erineva mudeliga kui implementer.
+
+## Kohad, mis koodis eksitavad
+- [TÄIDA] Vana muster, mida uus kood ei tohi kopeerida, ja miks.
+
+## Ainult Claude
+- [TÄIDA] Viited `.claude/rules/`, `.claude/agents/` või skillidele.
+- [TÄIDA] Millal kasutada alamagenti ja millal mitte.
+</pre>
+<script>
+document.querySelectorAll('[data-tab]').forEach(function (nupp) {
+  nupp.addEventListener('click', function () {
+    document.querySelectorAll('[data-tab]').forEach(function (n) {
+      n.setAttribute('aria-selected', n === nupp ? 'true' : 'false');
+    });
+    document.getElementById('vaade').hidden = nupp.dataset.tab !== 'vaade';
+    document.getElementById('toor').hidden = nupp.dataset.tab !== 'toor';
+  });
+});
+</script>
+<script src="../../assets/nav.js"></script>
+</body>
+</html>

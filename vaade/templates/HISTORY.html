@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[KUUPÄEV] - [ÜLESANDE PEALKIRI]</title>
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/kujundus.js"></script>
+</head>
+<body>
+<!-- Genereeritud tools/md_vaade.py abil. Ära muuda käsitsi. -->
+<p class="allikas"><a href="../../index.html">Avaleht</a> · <a href="../index.html">Vaadatavad failid</a> · allikas: <code>templates/HISTORY.md</code></p>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" aria-selected="true" data-tab="vaade">Vaade</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="toor">Toorsisu</button>
+</div>
+<main id="vaade">
+<h1>[KUUPÄEV] - [ÜLESANDE PEALKIRI]</h1>
+<p><strong>Kuupäev:</strong> [KUUPÄEV]</p>
+<h2>Issues Fixed</h2>
+<ol>
+<li><strong>[Probleem]</strong></li>
+<li>Põhjus: [mis põhjustas]</li>
+<li>Lahendus: [mis parandati]</li>
+</ol>
+<h2>Files Changed</h2>
+<ul>
+<li><code>[tee]</code>: [mis muutus]</li>
+</ul>
+<h2>Result</h2>
+<ul>
+<li>[Tulemus. Lisa verify-käsu väljundi kokkuvõte.]</li>
+</ul>
+<h2>Technical Details</h2>
+<ul>
+<li>[Kontekst, mis on meeskonnale oluline]</li>
+</ul>
+<!-- Versioon: 1.0, 2026-12-24 -->
+</main>
+<pre id="toor" hidden># [KUUPÄEV] - [ÜLESANDE PEALKIRI]
+
+**Kuupäev:** [KUUPÄEV]
+
+## Issues Fixed
+
+1. **[Probleem]**
+   - Põhjus: [mis põhjustas]
+   - Lahendus: [mis parandati]
+
+## Files Changed
+
+- `[tee]`: [mis muutus]
+
+## Result
+
+- [Tulemus. Lisa verify-käsu väljundi kokkuvõte.]
+
+## Technical Details
+
+- [Kontekst, mis on meeskonnale oluline]
+
+&lt;!-- Versioon: 1.0, 2026-12-24 --&gt;
+</pre>
+<script>
+document.querySelectorAll('[data-tab]').forEach(function (nupp) {
+  nupp.addEventListener('click', function () {
+    document.querySelectorAll('[data-tab]').forEach(function (n) {
+      n.setAttribute('aria-selected', n === nupp ? 'true' : 'false');
+    });
+    document.getElementById('vaade').hidden = nupp.dataset.tab !== 'vaade';
+    document.getElementById('toor').hidden = nupp.dataset.tab !== 'toor';
+  });
+});
+</script>
+<script src="../../assets/nav.js"></script>
+</body>
+</html>

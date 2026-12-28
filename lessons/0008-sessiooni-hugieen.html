@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0008. Sessiooni hügieen</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+
+<h1>Sessiooni hügieen</h1>
+<p class="lede">Umbes 15 minutit. Pärast seda oskad otsustada, millal alustada puhtalt, ja tead, mida kokkuvõttes hoida.</p>
+<p class="allikas">Viimati uuendatud: 2026-12-27, versioon 12.</p>
+
+<div class="callout">
+  <strong>Üks lause, mida pead meeles pidama</strong>
+  Pikk ja segane kontekst kahjustab kvaliteeti. Pärast kahte ebaõnnestunud parandust ja ülesannete vahel alusta puhtalt.
+</div>
+
+<h2 id="rot">1. Konteksti lagunemine (context rot)</h2>
+<p>Copilot CLI-s näed kasutust käsuga <code>/context</code> ja automaatne kokkuvõte käivitub ise (vt jaotis 5). Claude Platform dokumentatsioon: "As token count grows, accuracy and recall degrade, a phenomenon known as context rot." Vana ülesande ajalugu maksab iga uue ülesande pealt, ja kui see on segane, siis ka täpsus langeb.</p>
+
+<h2 id="reegel">2. Kaks reeglit</h2>
+<p>Best practices: "after two failed corrections run /clear and write a better prompt instead of a third." Põhjus on samas lehes: kolmas parandus lisab vestlusele, mis juba sisaldab kahte ebaõnnestunud katset.</p>
+<p>Ülesannete vahel: "/clear between tasks, so the next task doesn't keep paying for the previous one's history." (Järgmine ülesanne ei peaks maksma eelmise ülesande ajaloo eest.)</p>
+
+<h2 id="kasud">3. Käsud</h2>
+<table>
+  <tr><th>Mida</th><th>Claude Code</th><th>Copilot CLI</th></tr>
+  <tr><td>Uus vestlus</td><td><code>/clear</code></td><td><code>/clear</code> või <code>/new</code> (CLI best practices, 2026-12-23). <code>/reset</code> ei ole kinnitatud, kontrolli <code>/help</code>-iga.</td></tr>
+  <tr><td>Kokkuvõte</td><td>automaatne ja <code>/compact</code></td><td><code>/compact</code>, käsitsi. Fookuse argument: kontrolli <code>/help</code>-iga</td></tr>
+  <tr><td>Kui täis</td><td><code>/context</code></td><td><code>/context</code></td></tr>
+  <tr><td>Tagasi</td><td><code>/rewind</code>, Esc kaks korda</td><td>kontrolli <code>/help</code></td></tr>
+</table>
+<p>Copilot CLI best practices (kontrollitud 2026-12-23) kinnitab: <code>/clear</code> või <code>/new</code> ülesannete vahel, <code>/context</code> kontekstikasutuse vaatamiseks ja <code>/compact</code> kokkuvõtte käsitsi käivitamiseks. Protsendilävi (80%, 95%) ja see, kas kokkuvõte kaotab infot, ei ole sellel lehel. Kontrolli oma versiooni <code>/help</code>-iga.</p>
+
+<h2 id="kokkuvote">4. Kanna edasi õppetund, mitte ajalugu</h2>
+<p>Uus prompt peab sisaldama, mida sa õppisid: mis ebaõnnestus, mis on tõene, mis on keelatud. Kui sa seda ei kirjuta, ei tea uus sessioon sellest midagi.</p>
+
+<h2 id="auto">5. Automaatne kompaktsioon Copilot CLI-s</h2>
+<p>Copilot context management leht (kontrollitud 2026-12-23) ütleb: kui vestlus jõuab umbes 80% kontekstiakna mahust, alustab CLI kokkuvõtmist taustal. Umbes 20% jääb puhvriks, et tööriistakutsed jätkuksid. Kui kontekst täitub enne kokkuvõtte valmimist umbes 95%-ni, peatub CLI lühidalt ja ootab. Läved ja käitumine sõltuvad kliendist ja seadistusest. Kontrolli oma versiooni käsuga <code>/context</code>. Kokkuvõte on summeerimine: detailid võivad kaduda, ja valmis kokkuvõtet ei saa tagasi pöörata.</p>
+
+<h2 id="harjutus">6. Harjutus: uus sessioon kolme osaga</h2>
+
+<p>Ülesanne: <code>OrderService.cancel</code> peab olema idempotentne. Kaks katset on juba ebaõnnestunud. Kontrollskript loeb prompti. Sessiooni mõju (kontekst täitub) ei saa siin mõõta, seega mõõdetakse prompti kuju ja viidet testile.</p>
+
+<h3>Variant 1: kontekstipõhine (kolm osa, uus sessioon)</h3>
+<p>Vana prompt ("proovi uuesti, see ei tööta") ei sisalda, mis ebaõnnestus. Uues sessioonis, ilma vana vestluseta, prompt kolme osaga:</p>
+<pre><code>Ebaõnnestus: test cancel_twiceSendsOneEmail näitab kahte kirja. Katsed 1 ja 2 ei aidanud.
+Tõene: OrderService.cancel muudab staatust korrektselt.
+Keelatud: ära muuda staatuse loogikat, muuda ainult listener.</code></pre>
+<pre><code>$ python3 <a href="../vaade/cases/0008/prompt_check.html">prompt_check.py</a> <a href="../vaade/cases/0008/kontekst/prompt.html">prompt.txt</a>
+OK: kõik kolm osa on olemas</code></pre>
+<p><strong>Mis muutus:</strong> prompt on lühike, kannab üle ainult selle, mida uus sessioon vajab, ja piirab, kuhu agent võib minna. Kontroll teab ainult, et osad on olemas. Kas sessioon lahendas ülesande, selgub testist.</p>
+
+<h3>Variant 2: spec-driven (prompt viitab testile nimepidi)</h3>
+<p>Prompt viitab olemasolevale testile täpse nimega ja nõudele. Kontroll otsib prompti testifailist:</p>
+<pre><code>$ python3 <a href="../vaade/cases/0008/spec/viide_check.html">viide_check.py</a> <a href="../vaade/cases/0008/spec/prompt.html">prompt.txt</a>
+OK: viitab testile: test_cancel_twice_sends_no_second_email</code></pre>
+<p><strong>Mis muutus:</strong> prompt ütleb, mis test ebaõnnestub, ja uus sessioon saab selle testi käivitada ilma vana vestluseta. Kontroll ei tea, kas prompt on hea, ta teab, et viide on olemas.</p>
+
+<h3>Sinu katse</h3>
+<ol>
+  <li>
+    <p><strong>Käivita kontroll oma viimasel prompti.</strong> Kopeeri <a href="../vaade/cases/0008/prompt_check.html"><code>prompt_check.py</code></a> ja käivita oma prompti peal, mille kirjutasid kahe ebaõnnestunud katse järel.</p>
+    <p><em>Oodatud tulemus:</em> FAIL, kui prompt ei ole kolme osaga. Kui OK, vaata, kas osad on sisult täidetud, mitte ainult pealkirjadena.</p>
+    <p><em>Levinud viga:</em> kirjutad pealkirjad ja jätad sisu tühjaks. Kontroll läheb läbi, aga prompt ei ole midagi väärt.</p>
+  </li>
+  <li>
+    <p><strong>Alusta uus sessioon.</strong> Käsk <code>/clear</code> või <code>/new</code> (kontrolli <code>/help</code>-iga). Anna kolme osaga prompt. Pärast esimest vastust kirjuta, kas ülesanne lahenes ja mis oli esimene samm.</p>
+    <p><em>Oodatud tulemus:</em> testi roheline väljund või punane, kui ülesanne on keerulisem. Kui ei lahenenud, ära lisa neljandat parandust, vaid vaata, mis prompti osa puudub.</p>
+    <p><em>Levinud viga:</em> kopeerid vana vestluse uude sessiooni. Siis on kontekst jälle täis.</p>
+  </li>
+  <li>
+    <p><strong>Vasta.</strong> Millal on õige jätkata vana sessiooniga, mitte alustada uut? Kirjuta üks lause.</p>
+    <p><em>Oodatud vastus:</em> kui ülesanne on lihtne ja kontekst ei ole täis, on jätkamine mõttekas. Uus sessioon on mõttekas, kui kaks parandust on juba ebaõnnestunud.</p>
+  </li>
+</ol>
+
+<p><strong>Kontroll:</strong> kontrolli väljund prompti kohta, uue sessiooni tulemus ja sinu vastus eristab jätkamise ja uue sessiooni.</p>
+
+<h2 id="kusimused">7. Kontroll arusaamisest</h2>
+
+<div class="quiz" data-correct="C" data-why="Best practices: pärast kahte ebaõnnestunud parandust tee /clear ja kirjuta parem prompt.">
+  <p class="q">1. Kaks parandust ebaõnnestusid. Mis järgmiseks?</p>
+  <ol>
+    <li><button data-answer="A">Saada kohe kolmas parandus</button></li>
+    <li><button data-answer="B">Ütle agendile, et ta on laisk</button></li>
+    <li><button data-answer="C">Tee /clear ja kirjuta parem prompt</button></li>
+    <li><button data-answer="D">Lülita sisse rohkem tööriistu</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="quiz" data-correct="A" data-why="Otsingukokkuvõte: /context näitab, kui täis on kontekstiaken.">
+  <p class="q">2. Mida /context Copilot CLI-s näitab?</p>
+  <ol>
+    <li><button data-answer="A">Kui täis on kontekstiaken</button></li>
+    <li><button data-answer="B">Sinu repode nimekirja</button></li>
+    <li><button data-answer="C">Copilot arve</button></li>
+    <li><button data-answer="D">Git-logi</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="quiz" data-correct="D" data-why="Copilot context management: kokkuvõte asendab vana ajaloo struktureeritud kokkuvõttega ja säilitab algsed kasutajajuhised ning praeguse plaani või to-do oleku.">
+  <p class="q">3. Mida teeb /compact?</p>
+  <ol>
+    <li><button data-answer="A">Kustutab vestluse kokkuvõtteta</button></li>
+    <li><button data-answer="B">Lülitab suurema mudeli sisse</button></li>
+    <li><button data-answer="C">Katkestab töö</button></li>
+    <li><button data-answer="D">Kokkuvõtab vestluse ja jätab alles esialgsed juhised ja praeguse plaani</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<h2 id="allikas">8. Allikad</h2>
+<ul>
+  <li><a href="https://platform.claude.com/docs/en/build-with-claude/context-windows">Claude Platform: context windows</a>. Context rot. Kontrollitud 2026-12-23.</li>
+  <li><a href="https://code.claude.com/docs/en/best-practices">Claude Code: best practices</a>. Kaks parandust, /clear. Kontrollitud 2026-12-23.</li>
+  <li><a href="https://docs.github.com/en/copilot/how-tos/copilot-cli/cli-best-practices">GitHub Docs: best practices for Copilot CLI</a>. /clear, /new, /context, automaatne kompaktsioon. Kontrollitud 2026-12-23.</li>
+  <li><a href="https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference">GitHub Docs: CLI command reference</a>. Osaliselt loetud (esimesed ~40 000 tähemärki). /compact ja fookuse argument: loetud osas fookuse argumenti ei leitud. 80% väidet seal ei ole.</li>
+  <li><a href="https://docs.github.com/en/copilot/concepts/agents/copilot-cli/context-management">GitHub Docs: Managing context in Copilot CLI</a>. 80%, 95%, /compact, /context. Kontrollitud 2026-12-23 (HTTP 200). Vana aadress <code>how-tos/copilot-cli/context-management</code> andis 404.</li>
+</ul>
+
+<h2 id="viited">9. Edasi lugemiseks</h2>
+<ul>
+  <li><a href="../reference/session-hygiene.html">Sessiooni hügieen, kaart</a></li>
+  <li><a href="../reference/glossary.html#context-rot">Sõnastik: konteksti lagunemine (context rot)</a></li>
+  <li><a href="../reference/glossary.html#compaction">Sõnastik: compaction</a></li>
+</ul>
+
+<div class="next-step">
+  <p>Küsi mulle järgmisena, kui midagi on segane.</p>
+  <p>Järgmine õppetund: <a href="0009-load-ja-saladused.html">0009, load ja saladused</a>.</p>
+</div>
+
+<script src="../assets/quiz.js"></script>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

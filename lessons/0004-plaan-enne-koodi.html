@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0004. Plaan enne koodi</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+
+<h1>Plaan enne koodi</h1>
+<p class="lede">Umbes 20 minutit. Pärast seda oskad kirjutada plaani, mida agent saab kontrollida, ja tead, miks spec peab olema fail, mitte vestlus.</p>
+<p class="allikas">Viimati uuendatud: 2026-12-27, versioon 16.</p>
+
+<div class="callout">
+  <strong>Üks lause, mida pead meeles pidama</strong>
+  Kirjuta plaan kontrollitavate sammudena, igal sammul verify-samm, enne esimest muudatust. Spec on fail, mitte vestlus.
+</div>
+
+<h2 id="probleem">1. Probleem</h2>
+<p>Agent alustab muutmist, enne kui eesmärk on selge. Tulemus on töö tegemine uuesti. Selle vastu aitab kirjalik spec ja selge valmisolek.</p>
+
+<h2 id="best-practices">2. Mida ütleb Claude Code best practices</h2>
+<p>Lehe jaotis "Brainstorm with Claude first" kirjeldab jada: "Ask Claude to interview you instead", siis spec-fail, siis "start a fresh session to build from it". Ehitamine algab puhta kontekstiga ja valmisolek on kirjas ("definition of done").</p>
+<p>Claude lehel ei ole plaanimise reegleid: millal planeerida, millal jätta vahele. Copilot CLI lehel on tabel: plaanirežiim sobib mitmefailisele muudatusele, refaktoorimisele ja uuele funktsioonile, mitte kiirele parandusele (CLI best practices, kontrollitud 2026-12-23).</p>
+
+<h2 id="plaanirezhiim">3. Plaanirežiim</h2>
+<p><strong>Copilot CLI:</strong> plaanirežiim lülitub klahviga Shift+Tab või käsuga <code>/plan</code>. Plaan salvestub sessiooni kausta faili <a href="../vaade/cases/0004/kontekst/plan.html"><code>plan.md</code></a> ja Copilot ootab kinnitust enne rakendamist. Leht soovitab voo: explore, plan, review the plan, implement, verify, commit.</p>
+<p><strong>Claude Code:</strong> permission mode <code>plan</code> lubab Claude'il lugeda faile ja uurida, enne kui ta midagi muudab (permissions, 2026-12-23). Sama praktika töötab mõlemas: kirjuta plaan failina ja anna see agendile.</p>
+
+<h2 id="mall">4. Plaani mall</h2>
+<p>Vaata <a href="../reference/plan-template.html">plaani malli</a>. Põhiosad: eesmärk üheks lauseks, mis on sees ja mis väljas, sammud koos kontrolliga, valmisolek ja lahtised otsused.</p>
+<p>Kursuse repos on sama praktika <a href="../vaade/templates/tasks/todo.html"><code>tasks/todo.md</code></a> failis, kus iga samm on checkbox.</p>
+
+<h2 id="harjutus">5. Harjutus: plaan, mida saab kontrollida</h2>
+
+<p>Ülesanne: tühistamisel tuleb saata kliendile e-kiri. Kontrollskript loeb plaani ja ütleb, kas igal sammul on verify. Plaan on näide.</p>
+
+<h3>Variant 1: kontekstipõhine (verify igal sammul)</h3>
+<pre><code>## Sammud
+- [ ] S1 OrderService.cancel(id) muudab staatuse CANCELLED-iks → verify: ./gradlew test --tests "*OrderServiceTest.cancel*"
+- [ ] S2 Tühistamine saadab OrderCancelledEvent'i → verify: ./gradlew test --tests "*OrderEventTest*"
+- [ ] S3 Listener saadab ühe kirja → verify: ./gradlew test --tests "*EmailListenerTest*"
+- [ ] S4 Integratsioonitest: kaks tühistust, üks kiri → verify: ./gradlew test --tests "*CancelEmailIT*"
+- [ ] S5 Täis suite roheline → verify: ./gradlew check</code></pre>
+<pre><code>$ python3 <a href="../vaade/cases/0004/plan_check.html">plan_check.py</a> <a href="../vaade/cases/0004/kontekst/plan.html">plan.md</a>
+OK: 5 sammu, igal verify</code></pre>
+<p><strong>Mis muutus:</strong> iga samm on ühe asja muutus ja iga sammu lõpus on käsk, mille väljund näitab, kas samm töötas. Kontroll ei tea, kas plaan on hea, ta teab ainult, et verify on olemas.</p>
+
+<h3>Variant 2: spec-driven (verify, piir ja kinnitus)</h3>
+<p>Variant 1 plaan, millele on lisatud jaotis "Mis ei sisaldu" ja kinnitus:</p>
+<pre><code>## Mis ei sisaldu (Not included)
+- tühistamise tagasivõtmine
+- kaupade tagastuse loogika
+
+## Kinnitus (Confirmation)
+- kinnitatud: jah, kasutaja, 2026-12-25</code></pre>
+<pre><code>$ python3 <a href="../vaade/cases/0004/plan_check.html">plan_check.py</a> <a href="../vaade/cases/0004/kontekst/plan.html">plan.md</a>
+OK: 5 sammu, igal verify</code></pre>
+<p><strong>Mis muutus:</strong> kontroll näeb ainult sammude verify-d. "Mis ei sisaldu" ja kinnitus on inimese kontroll. Kui "Mis ei sisaldu" on tühi, teeb agent selle, mis tundub loogiline.</p>
+
+<h3>Sinu katse</h3>
+<ol>
+  <li>
+    <p><strong>Käivita kontroll oma plaanil.</strong> Kopeeri <a href="../vaade/cases/0004/plan_check.html"><code>plan_check.py</code></a> ja käivita oma viimase muudatuse plaani peal. Kirjuta välja FAIL-id.</p>
+    <p><em>Oodatud tulemus:</em> tüüpiline plaan annab mitu FAIL-i. Kui OK, vaata, kas verify-käsud on päris käsud (kontroll neid ei käivita).</p>
+    <p><em>Levinud viga:</em> kirjutad verify-ks "vaatan üle". Kontroll läheb läbi, sest sõna on olemas. Käsk peab olema, mida saab uuesti käivitada.</p>
+  </li>
+  <li>
+    <p><strong>Paranda FAIL-id.</strong> Iga FAIL-i kohta kirjuta verify-käsk, mis on testikäsk või mõõdetav tulemus. Kui sammu ei saa verify'ga kontrollida, jaga samm väiksemaks.</p>
+    <p><em>Oodatud tulemus:</em> OK, viis või rohkem sammu, igaühel verify.</p>
+    <p><em>Levinud viga:</em> verify ei kontrolli seda, mida samm väidab. Näiteks "S2 saadab e-kirja" ja verify "ls" (faili olemasolu).</p>
+  </li>
+  <li>
+    <p><strong>Vasta.</strong> Kui "Mis ei sisaldu" on tühi, mis võib juhtuda? Kirjuta üks lause.</p>
+    <p><em>Oodatud vastus:</em> agent teeb lisaks muudatusi, mida keegi ei tellinud (näiteks tagastuse loogika), ja plaan ei takista seda.</p>
+  </li>
+</ol>
+
+<p><strong>Kontroll:</strong> FAIL-ide loend enne ja OK pärast parandust, ja sinu vastus nimetab, mida "Mis ei sisaldu" hoiab.</p>
+
+<h2 id="kusimused">6. Kontroll arusaamisest</h2>
+
+<div class="quiz" data-correct="D" data-why="Verify-samm on kontroll, mis tõestab, et samm töötas. Kommentaar või lubadus seda ei tee.">
+  <p class="q">1. Mis on verify-samm plaanis?</p>
+  <ol>
+    <li><button data-answer="A">Kommentaar, mis ütleb, et kood on puhas</button></li>
+    <li><button data-answer="B">Ekraanipilt redaktorist</button></li>
+    <li><button data-answer="C">Lubadus testida hiljem</button></li>
+    <li><button data-answer="D">Kontroll, mis tõestab, et samm töötas</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="quiz" data-correct="C" data-why="Värske sessioon saab ehitada spec-faili järgi. Best practices: spec-fail, siis fresh session.">
+  <p class="q">2. Miks hoida spec failis, mitte vestluses?</p>
+  <ol>
+    <li><button data-answer="A">Failid on kiiremini kirjutatavad</button></li>
+    <li><button data-answer="B">Vestluse ajalugu kustutatakse iga tund</button></li>
+    <li><button data-answer="C">Värske sessioon saab ehitada faili järgi</button></li>
+    <li><button data-answer="D">Mudel loeb ainult faile, mitte vestlust</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="quiz" data-correct="A" data-why="Väljas hoiab agendi töö kitsana ja takistab töö paisumist.">
+  <p class="q">3. Mis kuulub plaani "väljas" alla?</p>
+  <ol>
+    <li><button data-answer="A">Asjad, mida muudatus ei tohi puutuda, et töö ei paisuks</button></li>
+    <li><button data-answer="B">Vanad vead, mille meeskond juba parandas</button></li>
+    <li><button data-answer="C">Funktsioonid järgmise aasta tegevuskavast</button></li>
+    <li><button data-answer="D">Koodi, mida agent võib vabalt kustutada</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="callout"><strong>Märkus: kui täpne peab juhis olema</strong>
+Ametlik juhend (Claude Code best practices, kontrollitud 2026-12-26) soovitab öelda, mida Claude repost ei näe: failid, sümptom ja see, mis on "valmis". Eelistuste puhul soovitatakse lasta Claude'l otsustada. Autori kogemus: heas ja täpses arenduses on oluline täpne juhis, et mudel ei mõtleks liiga palju juurde. Vahel on see ok.
+</div>
+
+<h2 id="allikas">7. Allikad</h2>
+<ul>
+  <li><a href="https://code.claude.com/docs/en/best-practices">Claude Code: best practices</a>. Täpsed juhised, edukriteerium, eelistused. Kontrollitud 2026-12-26.</li>
+  <li><a href="https://code.claude.com/docs/en/best-practices">Claude Code: best practices</a>. Brainstorm, spec, definition of done, spec review. Kontrollitud 2026-12-23.</li>
+  <li><a href="https://code.claude.com/docs/en/permissions">Claude Code: permissions</a>. Režiim plan. Kontrollitud 2026-12-23.</li>
+  <li><a href="https://docs.github.com/en/copilot/how-tos/copilot-cli/cli-best-practices">GitHub Docs: best practices for Copilot CLI</a>. Plaanirežiim, plan.md, voog, millal planeerida. Kontrollitud 2026-12-23.</li>
+  <li>Kursuse repo <a href="../vaade/templates/tasks/todo.html"><code>tasks/todo.md</code></a>, kohalik praktika.</li>
+</ul>
+
+<h2 id="viited">8. Edasi lugemiseks</h2>
+<ul>
+  <li><a href="../reference/plan-template.html">Plaani mall</a></li>
+  <li><a href="../reference/verification-checklist.html">Verifitseerimise kontrollnimekiri</a></li>
+  <li><a href="../reference/glossary.html#fresh-session">Sõnastik: fresh session</a></li>
+  <li><a href="../reference/glossary.html#verify-step">Sõnastik: verify-samm</a></li>
+</ul>
+
+<p>Seotud: <a href="../reference/arendusvoog.html">arendusvoog</a> (spec ja plaan enne koodi, ülesande tsükkel) ja <a href="../reference/sisseviimine.html">sisseviimine</a>.</p>
+
+<div class="next-step">
+  <p>Küsi mulle järgmisena, kui midagi on segane.</p>
+  <p>Järgmine õppetund: <a href="0005-kontrolltsukkel.html">0005, kontrolltsükkel</a>.</p>
+</div>
+
+<script src="../assets/quiz.js"></script>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

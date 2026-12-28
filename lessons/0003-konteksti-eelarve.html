@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0003. Konteksti eelarve: mis kuulub juhendisse</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+
+<h1>Konteksti eelarve: mis kuulub juhendisse</h1>
+<p class="lede">Umbes 25 minutit. Pärast seda oskad otsustada, kas juhendi rida peab olema, ja tead, kuidas juhend kärpida.</p>
+<p class="allikas">Viimati uuendatud: 2026-12-27, versioon 23.</p>
+
+<div class="callout">
+  <strong>Üks lause, mida pead meeles pidama</strong>
+  Juhend laeb igas sessioonis. Iga rida maksab igal ülesandel, seega hoia ainult see, mida kood ei ütle.
+</div>
+
+<h2 id="miks">1. Miks see on oluline</h2>
+<p>Context window sisaldab kõike, mida mudel sel hetkel näeb. Copilot CLI loeb samu juhendifaile, seega kulu tekib ka seal (vt <a href="0002-juhendite-kihid.html">0002</a>). Claude Platform dokumentatsioon ütleb: "As token count grows, accuracy and recall degrade, a phenomenon known as context rot." Juhendifail on igas päringus. Iga tarbetu rida vähendab tähelepanu sellele, mis tegelikult tähtis on.</p>
+
+<h2 id="kolm-kusimust">2. Kaks küsimust</h2>
+<p>Claude Code best practices pakub testi igale reale: "Could it find this by reading the code?" ja "Would it actually go and look?" Kui mõlemale on jah, jäta rida välja. Kood ise on parim allikas sellele, mida kood näitab.</p>
+<p>Hoia: käsud (build, test, ühe mooduli test), kohad, kus kood eksitab, otsused, mida koodist ei näe, ja asjad, mida oled kaks korda parandanud. Best practices loetelu on samas.</p>
+<p>Jäta välja: arhitektuuri kirjeldus, mis on koodis ja selge. Best practices: "Claude reads the repo itself. Only write down what isn't in there."</p>
+
+<h2 id="pikkus">3. Pikkus</h2>
+<p>Claude memory dokumentatsioon soovitab hoida <a href="../vaade/templates/CLAUDE.html">CLAUDE.md</a> alla 200 rea: "target under 200 lines per <a href="../vaade/templates/CLAUDE.html">CLAUDE.md</a> file. Longer files consume more context and reduce adherence." Copilot concepts-leht soovitab lühikesi, eraldiseisvaid lauseid.</p>
+
+<h2 id="kuhu">4. Kuhu liigub, mis ei mahu</h2>
+<ul>
+  <li><strong>Protseduur</strong> (mitu sammu, nt väljalase): skill. Claude memory: "move it to a skill or a path-scoped rule instead".</li>
+  <li><strong>Ainult osa koodist: path-specific reegel. See kehtib ainult failidele, mis vastavad mustrile (nt <code>web/**/*.tsx</code>), ja laetakse ainult siis, kui töö neid faile puudutab. Claude: <code>.claude/rules/</code> koos <code>paths</code>-filtriga. Copilot: <code>.github/instructions/</code> koos <code>applyTo</code>-ga.</li>
+</ul>
+
+<h2 id="tekst-ei-jousta">5. Tekst ei jõusta</h2>
+<p>Claude memory ütleb: "They aren't enforced configuration." Juhend on soovitus. Kui reegel peab kindlasti kehtima, tuleb see jõustada tööriista seadistusega: Claude hook (PreToolUse) või Copilot tööriistade piirang (vt õppetund <a href="0009-load-ja-saladused.html">0009</a>).</p>
+
+<h2 id="failid">6. Mis kuulub CLAUDE.md-sse ja copilot-instructions.md-sse</h2>
+<p>Mõlemat faili laaditakse igas sessioonis. Claude Code ja GitHub Copilot käsitlevad neid kontekstina, mitte jõustatud seadistusena. Claude Code dokumentatsioon soovitab hoida <a href="../vaade/templates/CLAUDE.html">CLAUDE.md</a> alla 200 rea. GitHub soovitab lühikesi, iseseisvaid lauseid, kokku umbes kaks lehekülge.</p>
+<p><strong>Kuhu kuulub:</strong> projekti eesmärk ja arhitektuur üheks lõiguks; ehituse, testimise ja lintimise käsud; keeled, raamistikud ja versioonid; kohad, kus kood eksitab; reeglid, mis kehtivad alati, konkreetselt ("Skeemi muudatus ainult uue migratsioonifailiga", mitte "kirjuta puhast koodi").</p>
+<p><strong>Ei kuulu:</strong> asju, mille agent näeb koodist (kausta täielik loend, sõltuvuste nimekiri); ühe ülesande juhiseid; mitmeetapilisi protseduure (need lähevad skilli); reegleid, mis peavad alati käima (need lähevad hooki); saladusi; viiteid välistele stiilijuhenditele suures repos.</p>
+<p>Näide <a href="../vaade/templates/CLAUDE.html">CLAUDE.md</a>-st (näide, mitte kellegi reaalne projekt). Näited on eesti keeles, sest õppematerjal on eesti keeles. Päisevõtmed ja käsud on inglise keeles. Projektifailide keel on tiimi valik:</p>
+<pre><code>Veebipood. Tehnoloogiad on allpool imporditud failis.
+
+## Käsud
+- Ehitus ja testid: ./gradlew build
+- Üks test: ./gradlew test --tests "*OrderServiceTest"
+- Enne lõpetamist käivita ./gradlew check ja näita väljundit.
+
+## Reeglid
+- Skeemi muudatus ainult uue Flyway migratsioonifailiga (db/migration). Vana faili ei muudeta.
+
+## Kohad, mis eksitavad
+- common/legacy/ kasutab vana XML-konfi. Uus kood seda mustrit ei kopeeri.
+
+<a href="../vaade/cases/0003/docs/stack.html">@docs/stack.md</a></code></pre>
+<p>Rida <a href="../vaade/cases/0003/docs/stack.html"><code>@docs/stack.md</code></a> on Claude Code import. See laadib faili <a href="../vaade/cases/0003/docs/stack.html"><code>docs/stack.md</code></a> sisu koos <a href="../vaade/templates/CLAUDE.html"><code>CLAUDE.md</code></a>-ga iga sessiooni alguses, nii et stacki kirjeldus on kontekstis. Tee on suhteline: <a href="../vaade/cases/0003/docs/stack.html"><code>docs/stack.md</code></a> viitab sellele kaustale, kus <a href="../vaade/templates/CLAUDE.html"><code>CLAUDE.md</code></a> asub. Import toetab kuni nelja sammu. Imporditud fail laetakse täies mahus, seega import ei vähenda kulu. Eelis on korrastus: stack on eraldi failis ja <a href="../vaade/templates/CLAUDE.html"><code>CLAUDE.md</code></a> jääb lühikeseks (alla 200 rea). Faili kuju näed täidetud näitest <a href="../vaade/cases/0003/docs/stack.html"><code>cases/0003/docs/stack.md</code></a>, tühi mall on <a href="../vaade/templates/docs/stack/_template.html"><code>templates/docs/stack/_template.md</code></a>.</p>
+<p>Näide <a href="../vaade/templates/copilot-instructions.html">copilot-instructions.md</a>-st (näide):</p>
+<pre><code>Veebipood: Spring Boot 3 backend (Java 21), PostgreSQL 16. Frontend web/ kataloogis (React 18, TypeScript).
+
+Ehita: ./gradlew build.
+Testi: ./gradlew test.
+Enne muudatuse lõpetamist käivita ./gradlew check.
+
+Lisa alati uue teenusemeetodi juurde test. Ära muuda db/migration faile, lisa uus.
+DTO-d on record'id. Sõltuvused konstruktoriga, mitte @Autowired väljadega.</code></pre>
+<p>Kui reegel kehtib ainult osale failidest, kasuta eraldi faili. Copilot toetab path-specific juhendit <code>.github/instructions/*.instructions.md</code> koos väljaga <code>applyTo</code>:</p>
+<pre><code>---
+applyTo: "web/**/*.tsx"
+---
+Komponendid on funktsioonid. Props on tüübitud TypeScripti interface'iga.</code></pre>
+<p>Sama reegel Claude Code-is on failis <code>.claude/rules/NIMI.md</code>, päises <code>paths</code>:</p>
+<pre><code>---
+paths:
+  - "web/**/*.tsx"
+---
+Komponendid on funktsioonid. Props on tüübitud TypeScripti interface'iga.</code></pre>
+<p><strong>Copilot: <a href="../vaade/templates/copilot-instructions.html">copilot-instructions.md</a> või <a href="../vaade/templates/AGENTS.html">AGENTS.md</a>?</strong> Kumbagi faili ei ole kohustuslik lisada. Vaikimisi kasuta <code>.github/<a href="../vaade/templates/copilot-instructions.html">copilot-instructions.md</a></code>-i. Seda loetakse GitHub.com Chatis, IDE-des (sh Visual Studio, JetBrains, Xcode, Eclipse), Copilot CLI-s ja agentides. <a href="../vaade/templates/AGENTS.html"><code>AGENTS.md</code></a> ei asenda seda: GitHub.com Chatis ja Visual Studio, JetBrains, Xcode ja Eclipse chatis seda ei loeta. Kui kasutad mõlemat, saadetakse need kõik Copilotile, seega ära dubleeri.</p>
+<p><strong>Mis on uuemal ajal muutunud</strong> (kontrollitud 2026-12-24):</p>
+<p>Tööriistade uuendused on koondatud lehele <a href="../reference/viimased-muutused.html">viimased muutused</a>. Siin on ainult see, mis puudutab juhendeid.</p>
+<ul>
+<li>Claude Code: auto memory. Claude kirjutab ise märkmeid (<code>~/.claude/projects/&lt;projekt&gt;/memory/</code>). <code>MEMORY.md</code> laetakse esimesed 200 rida või 25 KB. See ei asenda <a href="../vaade/templates/CLAUDE.html">CLAUDE.md</a>-d.</li>
+<li>Claude Code: <code>CLAUDE.local.md</code> on isiklik ja tuleb <code>.gitignore</code>-sse. <code>@import</code> toetab kuni nelja sammu. <code>.claude/rules/</code> failid laaditakse <code>paths</code>-filtriga.</li>
+<li>Copilot: agendi juhendina loetakse <a href="../vaade/templates/AGENTS.html"><code>AGENTS.md</code></a> (lähim fail puus) ja juure <a href="../vaade/templates/CLAUDE.html"><code>CLAUDE.md</code></a> või <code>GEMINI.md</code>. Copilot CLI loeb ka isiklikke juhiseid kasutaja kaustast <code>~/.copilot/</code>.</li>
+</ul>
+<p class="allikas">Allikad: <a href="https://code.claude.com/docs/en/memory">Claude Code: memory</a> ja <a href="https://docs.github.com/en/copilot/concepts/prompting-and-context/custom-instructions">GitHub Docs: custom instructions</a>, <a href="https://docs.github.com/en/copilot/reference/custom-instructions-support">GitHub Docs: custom instructions support</a>, loetud 2026-12-24.</p>
+
+<h2 id="moouda">7. Mõõda, ära usu</h2>
+<p>Kontekstifailide mõju on vastuoluline. AAIF viie jooksu katses (2026-07-22) ebamäärase ülesande aeg lühenes mediaanina 27% ja kulu vähenes 24%, kasutades 12-realist <a href="../vaade/templates/AGENTS.html">AGENTS.md</a> faili, aga see oli ühe repo ja ühe agendi peal. Gloaguen et al., mida AAIF tsiteerib: kontekstifailid "did not significantly improve task success overall" ja suurendasid sammude arvu ja kulu. Järeldus: juhend on hüpotees. Mõõda seda ühe tööga, vt <a href="0013-juhend-on-hupotees.html">0013</a>.</p>
+
+<h2 id="harjutus">8. Harjutus: sama juhend, kaks pikkust</h2>
+
+<p>Ülesanne: veebipoe juhend (<a href="../vaade/templates/CLAUDE.html"><code>CLAUDE.md</code></a>) on kasvanud liiga pikaks. Iga rida laeb igas sessioonis. Kontrollskript loeb faili ja ütleb, kas eelarve on ületatud. Failid on näited.</p>
+
+<h3>Variant 1: kontekstipõhine, kergem (lühenda ja kontrolli)</h3>
+<p>Projekti struktuur ja teenuste loend on kustutatud (koodist leitav). Alles jäid käsud ja reeglid:</p>
+<pre><code># <a href="../vaade/cases/0003/kontekst/CLAUDE.html">CLAUDE.md</a>
+Veebipood: Spring Boot 3 (Java 21), PostgreSQL 16.
+
+## Käsud
+- Ehitus ja testid: ./gradlew build
+- Enne lõpetamist: ./gradlew check
+
+## Reeglid
+- Ära muuda db/migration faile. Lisa uus Flyway migratsioon.
+- common/legacy/ kasutab vana XML-konfi. Uus kood seda ei kopeeri.</code></pre>
+<pre><code>$ python3 <a href="../vaade/cases/0003/budget_check.html">budget_check.py</a> <a href="../vaade/cases/0003/kontekst/CLAUDE.html">CLAUDE.md</a>
+OK: 9 rida, 0 sammu
+exit=0</code></pre>
+<p><strong>Mis muutus:</strong> kontroll läheb läbi, aga see tähendab ainult, et eelarve on täidetud. Kas juhend on piisav, selgub alles siis, kui agent teeb ülesande.</p>
+
+<h3>Variant 2: spec-driven, raskem (protseduur skilli, reegel path-reeglisse)</h3>
+<p><strong>Claude:</strong> väljalase läks skilli <code>.claude/skills/valjalase/SKILL.md</code> (kuus sammu). Frontend-reegel (ainult <code>web/</code>) läks path-reeglisse <code>.claude/rules/web.md</code> (päis <code>paths</code>). Juhend on sama lühike ja kontroll sama:</p>
+<pre><code>$ python3 <a href="../vaade/cases/0003/budget_check.html">budget_check.py</a> <a href="../vaade/cases/0003/kontekst/CLAUDE.html">CLAUDE.md</a>
+OK: 9 rida, 0 sammu
+exit=0
+$ ls .claude/skills/valjalase .claude/rules
+<a href="../vaade/cases/0003/kontekst/.claude/skills/valjalase/SKILL.html">SKILL.md</a>   web.md</code></pre>
+<p><strong>Mis muutus:</strong> protseduur on kutsutav ja frontend-reegel laaditakse ainult <code>web/</code> failide puhul. Kumbki ei maksa iga sessiooni eest. Kontroll ei näe neid faile, seega kontrolli nende olemasolu eraldi.</p>
+
+<h3>Sinu katse</h3>
+<ol>
+  <li>
+    <p><strong>Käivita kontroll oma juhendil.</strong> Kopeeri <a href="../vaade/cases/0003/budget_check.html"><code>budget_check.py</code></a> ja käivita oma <a href="../vaade/templates/CLAUDE.html"><code>CLAUDE.md</code></a> peal. Kirjuta välja FAIL, kui on.</p>
+    <p><em>Oodatud tulemus:</em> FAIL koos põhjusega, kui juhend on pikk või täis protseduure. Kui OK, ütle, mida kontroll mõõtis (ainult rida ja sammud, mitte sisu).</p>
+    <p><em>Levinud viga:</em> arvad, et kontroll mõõdab kvaliteeti. Ta mõõdab ainult pikkust ja struktuuri.</p>
+  </li>
+  <li>
+    <p><strong>Lühenda ja proovi kaks rida.</strong> Iga rea juures küsi: kas agent leiab selle koodist, ja kas ta vaataks selle järele? Kustuta, kus mõlemale on jah. Käivita kontroll uuesti.</p>
+    <p><em>Oodatud tulemus:</em> OK ja tabel rea kohta (jää, kustuta, skill, path-reegel, hook).</p>
+    <p><em>Levinud viga:</em> kustutad käsud, sest need tunduvad koodist leitavad. Käsk on koodis ainult siis, kui see on täpselt kirjas.</p>
+  </li>
+  <li>
+    <p><strong>Vasta.</strong> Mis juhtub, kui protseduur (väljalase) jääb juhendisse ja agendil on ülesanne "paranda üks test"? Kirjuta üks lause.</p>
+    <p><em>Oodatud vastus:</em> protseduur laetakse igas sessioonis, ka siis, kui ülesanne on muu. See on maksumus, mis ei kao.</p>
+  </li>
+</ol>
+
+<p><strong>Kontroll:</strong> kontrolli väljund enne ja pärast, tabel rea kohta ja vastus, mis nimetab, mis maksab, kui protseduur jääb juhendisse.</p>
+
+<h2 id="kusimused">9. Kontroll arusaamisest</h2>
+
+<div class="quiz" data-correct="C" data-why="Käsk, mida saab kohe käivitada, on kasulik ja koodist ei lei. Arhitektuuri ülevaade on koodist leitav.">
+  <p class="q">1. Milline rida jääb juhendisse?</p>
+  <ol>
+    <li><button data-answer="A">Arhitektuuri ülevaade kõigi moodulitega</button></li>
+    <li><button data-answer="B">Kaheteistkümne sammu pikk väljalaske protseduur</button></li>
+    <li><button data-answer="C">Ühe mooduli testikäsk koos lippudega</button></li>
+    <li><button data-answer="D">Iga klassi nimekiri ja selgitus</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="quiz" data-correct="D" data-why="Claude memory: .claude/rules/ koos paths-filtriga on path-specific reegel.">
+  <p class="q">2. Reegel kehtib ainult failidele kaustas <code>frontend/</code>. Kuhu Claude Code-is see läheb?</p>
+  <ol>
+    <li><button data-answer="A">Juure CLAUDE.md-sse, ülaossa</button></li>
+    <li><button data-answer="B">Isiklikku kasutaja CLAUDE.md-sse</button></li>
+    <li><button data-answer="C">Sõnumisse, mille kirjutad sessiooni alguses</button></li>
+    <li><button data-answer="D">Path-specific reeglisse .claude/rules/ koos paths-filtriga</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="quiz" data-correct="A" data-why="Protseduur ja path-reeglid välja, faktid alles. See hoiab igas sessioonis laaditava osa väikesena.">
+  <p class="q">3. Juhend on 400 rida pikk. Mis on esimene parandus?</p>
+  <ol>
+    <li><button data-answer="A">Jaga protseduurid ja path-reeglid välja, jäta faktid</button></li>
+    <li><button data-answer="B">Lisa rohkem pealkirju ja jäta kõik read alles</button></li>
+    <li><button data-answer="C">Kirjuta kõik suurtähtedega, et see rõhutada</button></li>
+    <li><button data-answer="D">Tõsta limiiti tööriista seadistuses ja jätka</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="callout"><strong>Märkus: otsing, mitte kogu sisu</strong>
+Anthropicu essee (2025-09-29) soovitab hoida kontekstis "kõige väiksema hulga suure signaaliga tokeneid". Mida rohkem kontekstis on, seda halvemini mudel mäletab (context rot). Andmed võib laadida käitusajal tööriistadega. Claude Code laadib CLAUDE.md alati ja otsib ülejäänu vajadusel glob- ja grep-otsinguga.
+</div>
+
+<div class="callout"><strong>Märkus: vahemälu ja sõnumite järjekord</strong>
+Mudel saadab iga pöördumise juures vestluse uuesti, aga osa sellest on vahemälus. Vahemälu järjekord on: tööriistad, süsteemiprompt, sõnumid. Süsteemi prompti muutus keset sessiooni kehtib kõigele järgnevale ja vahemälu läheb kaotsi. Plaanirežiim ja oskuste laadimine lisavad juhised sõnumitena, nii et vahemälu jääb alles. Vaikimisi elab vahemälu 5 minutit.
+</div>
+
+<div class="callout"><strong>Märkus: rõhutus ajab üle</strong>
+Suurtähed, "ALWAYS" ja "NEVER" ei tee reeglist tugevamat. Claude Code best practices'i järgi paneb liigne rõhutus mudeli reeglit üle rakendama, ka kohtades, kuhu seda ei mõeldud. Kirjuta reegel tavalise tekstina ja lisa põhjus. Kui reegel peab kindlasti kehtima, pane see tööriista lukuks, mitte teksti sisse.
+</div>
+
+<h2 id="allikas">10. Allikad</h2>
+<ul>
+  <li><a href="https://code.claude.com/docs/en/best-practices">Claude Code: best practices</a>. Rõhutus ja reeglite üle-rakendamine. Kontrollitud 2026-12-26.</li>
+  <li><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">Claude platform: prompt caching</a>. Järjekord, invalideerimine, 5 minuti vaikeaeg. Kontrollitud 2026-12-26.</li>
+  <li><a href="https://anthropic.com/engineering/effective-context-engineering-for-ai-agents">Anthropic: effective context engineering for AI agents</a>. Väiksem hulk tokeneid, context rot, käitusajal laadimine, alamagendid. 2025-09-29, kontrollitud 2026-12-26.</li>
+  <li><a href="https://code.claude.com/docs/en/prompt-caching">Claude Code: prompt caching</a>. Mudelipõhine vahemälu, plaanirežiim ja oskused sõnumitena. Kontrollitud 2026-12-26.</li>
+  <li><a href="https://code.claude.com/docs/en/best-practices">Claude Code: best practices</a>. Kaks küsimust, mida jätta. Kontrollitud 2026-12-23.</li>
+  <li><a href="https://aaif.io/blog/measuring-agents-md-what-five-runs-show-that-one-doesn-t">AAIF: measuring AGENTS.md, five runs</a>, 2026-07-22. Ühe repo ja ühe agendi katse. Kontrollitud 2026-12-23.</li>
+  <li><a href="https://aaif.io/blog/writing-an-effective-agents-md">AAIF: writing an effective AGENTS.md</a>, 2026-08-13. Viitab Gloaguen et al. ja Lulla et al. uuringutele. Kontrollitud 2026-12-23.</li>
+  <li><a href="https://code.claude.com/docs/en/memory">Claude Code: memory</a>. 200 rida, skill ja path-reeglid, mitte jõustatud. Kontrollitud 2026-12-23.</li>
+  <li><a href="https://platform.claude.com/docs/en/build-with-claude/context-windows">Claude Platform: context windows</a>. Context rot. Kontrollitud 2026-12-23.</li>
+  <li><a href="https://docs.github.com/en/copilot/concepts/prompting-and-context/custom-instructions">GitHub Docs: custom instructions</a>. Lühikesed, eraldiseisvad laused. Kontrollitud 2026-12-23.</li>
+</ul>
+
+<h2 id="viited">11. Edasi lugemiseks</h2>
+<ul>
+  <li><a href="../reference/instructions-checklist.html">Juhendi kontrollnimekiri</a></li>
+  <li><a href="../reference/glossary.html#context-rot">Sõnastik: konteksti lagunemine (context rot)</a></li>
+  <li><a href="../reference/glossary.html#skill">Sõnastik: skill</a></li>
+</ul>
+
+<div class="next-step">
+  <p>Küsi mulle järgmisena, kui midagi on segane.</p>
+  <p>Järgmine õppetund: <a href="0004-plaan-enne-koodi.html">0004, plaan enne koodi</a>.</p>
+</div>
+
+<script src="../assets/quiz.js"></script>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

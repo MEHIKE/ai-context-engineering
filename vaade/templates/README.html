@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mallid</title>
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/kujundus.js"></script>
+</head>
+<body>
+<!-- Genereeritud tools/md_vaade.py abil. Ära muuda käsitsi. -->
+<p class="allikas"><a href="../../index.html">Avaleht</a> · <a href="../index.html">Vaadatavad failid</a> · allikas: <code>templates/README.md</code></p>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" aria-selected="true" data-tab="vaade">Vaade</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="toor">Toorsisu</button>
+</div>
+<main id="vaade">
+<h1>Mallid</h1>
+<p>See kaust on vaikeseadistus. Kopeeri sealt, mida vajad, uue projekti või repo juurde, ja täida <code>[TÄIDA]</code> kohad. Ära kopeeri kõike korraga. Vali oma tööriista järgi.</p>
+<h2>Neli viisi, kuidas fail projektis käitub</h2>
+<p>Tabelis on iga faili juures veerg "Kuidas":</p>
+<ul>
+<li><strong>Kopeeri ja täida.</strong> Projektile omane fail. Täida <code>[TÄIDA]</code> kohad.</li>
+<li><strong>Kopeeri.</strong> Fail jääb samaks, kopeeri nagu on. Muudad ainult siis, kui reegel muutub.</li>
+<li><strong>Kopeeri mallina.</strong> Mall <code>_template</code> või <code>-template</code>. Iga ülesande või funktsiooni jaoks teed uue faili mallist.</li>
+<li><strong>Töö käigus muutub.</strong> Kopeeri algseisuna. Sisu kirjutatakse iga tööga üle või lisatakse juurde. Ajalugu on Gitis.</li>
+<li><strong>Ära kopeeri.</strong> Näide või juhend, mis kuulub kursusele.</li>
+</ul>
+<p>Nimetamine: <code>_template</code> on mall, <code>_naide</code> on näide, <code>-template</code> on mall (nt <code>migratsioon-template.md</code>).</p>
+<h2>Tööprojekt (ainult Copilot lubatud)</h2>
+<p>Kopeeri:</p>
+<ul>
+<li><a href="copilot-instructions.html"><code>copilot-instructions.md</code></a> → <code>.github/copilot-instructions.md</code> (kopeeri ja täida, vaikimisi)</li>
+<li><a href="AGENTS.html"><code>AGENTS.md</code></a> → projekti juur (ainult siis, kui vajad Copilot CLI-d või teisi tööriistu, mis seda loevad)</li>
+<li><code>github/agents/</code> → <code>.github/agents/</code> (kõik agendid, kopeeri)</li>
+<li><code>github/skills/</code> → <code>.github/skills/</code> (kopeeri)</li>
+<li><a href="docs/lead/LEAD.html"><code>docs/lead/LEAD.md</code></a>, <a href="docs/handover.html"><code>docs/handover.md</code></a>, <a href="docs/plans/_template.html"><code>docs/plans/_template.md</code></a>, <a href="docs/specs/_template.html"><code>docs/specs/_template.md</code></a>, <a href="docs/specs/migratsioon-template.html"><code>docs/specs/migratsioon-template.md</code></a>, <a href="docs/stack/_template.html"><code>docs/stack/_template.md</code></a> → <code>docs/</code> (vt tabel)</li>
+<li><a href="tasks/todo.html"><code>tasks/todo.md</code></a>, <a href="HISTORY.html"><code>HISTORY.md</code></a> → algseisuna (vt tabel)</li>
+<li><code>tools/check-owners.sh</code></li>
+</ul>
+<p>Ära kopeeri: <code>claude/</code>, <a href="CLAUDE.html"><code>CLAUDE.md</code></a>, <a href="docs/specs/_naide-paeviku-otsing.html"><code>docs/specs/_naide-paeviku-otsing.md</code></a>, <a href="README.html"><code>README.md</code></a>. Tööprojektis Claude-i failid ei ole lubatud.</p>
+<h2>Koduprojekt (Claude põhiselt)</h2>
+<p>Kopeeri:</p>
+<ul>
+<li><a href="CLAUDE.html"><code>CLAUDE.md</code></a> → projekti juur (kopeeri ja täida)</li>
+<li><code>claude/agents/</code> → <code>.claude/agents/</code> (kopeeri)</li>
+<li><code>claude/skills/</code> → <code>.claude/skills/</code> (kopeeri)</li>
+<li><a href="docs/lead/LEAD.html"><code>docs/lead/LEAD.md</code></a>, <a href="docs/handover.html"><code>docs/handover.md</code></a>, <a href="docs/plans/_template.html"><code>docs/plans/_template.md</code></a>, <a href="docs/specs/_template.html"><code>docs/specs/_template.md</code></a>, <a href="docs/specs/migratsioon-template.html"><code>docs/specs/migratsioon-template.md</code></a>, <a href="docs/stack/_template.html"><code>docs/stack/_template.md</code></a> → <code>docs/</code> (vt tabel)</li>
+<li><a href="tasks/todo.html"><code>tasks/todo.md</code></a>, <a href="HISTORY.html"><code>HISTORY.md</code></a> → algseisuna (vt tabel)</li>
+<li><code>tools/check-owners.sh</code></li>
+</ul>
+<p>Ära kopeeri: <a href="docs/specs/_naide-paeviku-otsing.html"><code>docs/specs/_naide-paeviku-otsing.md</code></a>, <a href="README.html"><code>README.md</code></a>. Kui kasutad ka Copilot-i, kopeeri lisaks <code>github/</code> ja <a href="copilot-instructions.html"><code>copilot-instructions.md</code></a>. <a href="AGENTS.html"><code>AGENTS.md</code></a> lisa ainult siis, kui vajad.</p>
+<p>Märkus: kopeeri <code>docs/</code> failide kaupa, mitte kausta tervikuna. Näidisfail on seal sees.</p>
+<p>Märkus: Copilot CLI loeb projekti skille ka kaustadest <code>.claude/skills/</code> ja <code>.agents/skills/</code> (kontrollitud 2026-12-23, create-skills leht). Kui kasutad mõlemat tööriista samas repos, on Claude skill ka Copilot-ile nähtav.</p>
+<h2>Tekib töö käigus (ära kopeeri)</h2>
+<ul>
+<li><a href="docs/plans/_template.html"><code>docs/plans/AAAA-KK-PP-lühinimi.md</code></a>: iga ülesande plaan, mallist <a href="docs/plans/_template.html"><code>docs/plans/_template.md</code></a>.</li>
+<li><a href="docs/specs/_template.html"><code>docs/specs/&lt;funktsioon&gt;.md</code></a>: iga funktsiooni spec, mallist <a href="docs/specs/_template.html"><code>docs/specs/_template.md</code></a>. Migratsioon: <a href="docs/specs/migratsioon-template.html"><code>docs/specs/migratsioon-template.md</code></a>.</li>
+<li><code>docs/decisions/NNNN-teema.md</code>: ADR-id. Lead või architect loob need töö käigus, mallist <a href="docs/decisions/_template.html"><code>docs/decisions/_template.md</code></a>.</li>
+</ul>
+<h2>Spec-kit projekt (valikuline)</h2>
+<p>Kopeeri <code>workflows/</code> projekti juurde. Asenda <code>run</code> väärtused oma verify-käskudega (sama, mis <a href="CLAUDE.html"><code>CLAUDE.md</code></a> või <a href="AGENTS.html"><code>AGENTS.md</code></a> käskude jaotises). Näidis on Node ja TypeScript projekti jaoks.</p>
+<p>Käivita: <code>specify workflow run workflows/verify-gate.yml</code>. Käsk ei kasuta agenti ega krediite. Valmis on siis, kui run lõpeb <code>completed</code> ja review on OK.</p>
+<h2>Failid</h2>
+<table>
+<thead>
+<tr>
+<th>Fail</th>
+<th>Mis see on</th>
+<th>Kellele</th>
+<th>Kuidas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="copilot-instructions.html"><code>copilot-instructions.md</code></a></td>
+<td>Vaikimisi Copilot juhend (GitHub.com Chat, IDE, CLI, agendid). Kopeeri <code>.github/copilot-instructions.md</code>-ks</td>
+<td>tööprojekt</td>
+<td>kopeeri ja täida</td>
+</tr>
+<tr>
+<td><a href="AGENTS.html"><code>AGENTS.md</code></a></td>
+<td>Juhend Copilot CLI-le ja teistele tööriistadele, mis seda loevad. Kopeeri ainult siis, kui vajad</td>
+<td>tööprojekt</td>
+<td>kopeeri ja täida, kui vajad</td>
+</tr>
+<tr>
+<td><a href="CLAUDE.html"><code>CLAUDE.md</code></a></td>
+<td>Juhend Claude Code-ile</td>
+<td>koduprojekt</td>
+<td>kopeeri ja täida</td>
+</tr>
+<tr>
+<td><a href="claude/agents/lead.html"><code>claude/agents/lead.md</code></a></td>
+<td>Lead agent, juhib tsüklit</td>
+<td>Claude</td>
+<td>kopeeri</td>
+</tr>
+<tr>
+<td><a href="claude/agents/implementer.html"><code>claude/agents/implementer.md</code></a></td>
+<td>Muudab ühe piiritletud osa, worktree'is</td>
+<td>Claude</td>
+<td>kopeeri</td>
+</tr>
+<tr>
+<td><a href="claude/agents/reviewer.html"><code>claude/agents/reviewer.md</code></a></td>
+<td>Ülevaataja, ei muuda faile</td>
+<td>Claude</td>
+<td>kopeeri</td>
+</tr>
+<tr>
+<td><a href="claude/skills/verify/SKILL.html"><code>claude/skills/verify/SKILL.md</code></a></td>
+<td>Käivitab verify-käsud ja näitab väljundit</td>
+<td>Claude</td>
+<td>kopeeri</td>
+</tr>
+<tr>
+<td><a href="claude/skills/dependency-review/SKILL.html"><code>claude/skills/dependency-review/SKILL.md</code></a></td>
+<td>Sõltuvuste turvaalertide läbivaatus: otsus, ühilduvus, ehitus ja testid</td>
+<td>Claude</td>
+<td>kopeeri</td>
+</tr>
+<tr>
+<td><a href="claude/skills/ticket-plan/SKILL.html"><code>claude/skills/ticket-plan/SKILL.md</code></a></td>
+<td>Pileti põhjal lahendus: valib tee, teeb muudatused ja testid, kirjutab tulemuse (failid, käivitamine). Spec-driven peatub enne koodi</td>
+<td>Claude</td>
+<td>kopeeri</td>
+</tr>
+<tr>
+<td><a href="claude/skills/naide/SKILL.html"><code>claude/skills/naide/SKILL.md</code></a></td>
+<td>Näiteskill: SKILL.md struktuur (frontmatter, juhend, versioon). Ei tee midagi projektis</td>
+<td>Claude</td>
+<td>ära kopeeri, vaata näitena</td>
+</tr>
+<tr>
+<td><a href="github/agents/lead.agent.html"><code>github/agents/lead.agent.md</code></a></td>
+<td>Lead custom agent</td>
+<td>Copilot</td>
+<td>kopeeri</td>
+</tr>
+<tr>
+<td><a href="github/agents/implementer.agent.html"><code>github/agents/implementer.agent.md</code></a></td>
+<td>Muudab ühe piiritletud osa</td>
+<td>Copilot</td>
+<td>kopeeri</td>
+</tr>
+<tr>
+<td><a href="github/agents/reviewer.agent.html"><code>github/agents/reviewer.agent.md</code></a></td>
+<td>Ülevaataja, ei muuda faile</td>
+<td>Copilot</td>
+<td>kopeeri</td>
+</tr>
+<tr>
+<td><a href="github/skills/verify/SKILL.html"><code>github/skills/verify/SKILL.md</code></a></td>
+<td>Käivitab verify-käsud ja näitab väljundit</td>
+<td>Copilot</td>
+<td>kopeeri</td>
+</tr>
+<tr>
+<td><a href="github/skills/dependency-review/SKILL.html"><code>github/skills/dependency-review/SKILL.md</code></a></td>
+<td>Sõltuvuste turvaalertide läbivaatus: otsus, ühilduvus, ehitus ja testid</td>
+<td>Copilot</td>
+<td>kopeeri</td>
+</tr>
+<tr>
+<td><a href="github/skills/ticket-plan/SKILL.html"><code>github/skills/ticket-plan/SKILL.md</code></a></td>
+<td>Pileti põhjal lahendus: valib tee, teeb muudatused ja testid, kirjutab tulemuse (failid, käivitamine). Spec-driven peatub enne koodi</td>
+<td>Copilot</td>
+<td>kopeeri</td>
+</tr>
+<tr>
+<td><a href="github/skills/naide/SKILL.html"><code>github/skills/naide/SKILL.md</code></a></td>
+<td>Näiteskill: SKILL.md struktuur (frontmatter, juhend, versioon). Ei tee midagi projektis</td>
+<td>Copilot</td>
+<td>ära kopeeri, vaata näitena</td>
+</tr>
+<tr>
+<td><a href="claude/agents/analyst.html"><code>claude/agents/analyst.md</code></a></td>
+<td>Muudab soovi nõueteks ja acceptance criteria'ks, kirjutab spec'i</td>
+<td>Claude</td>
+<td>kopeeri ainult vajadusel</td>
+</tr>
+<tr>
+<td><a href="claude/agents/architect.html"><code>claude/agents/architect.md</code></a></td>
+<td>Teeb otsused enne koodi: moodulid, liidesed, andmemudel. Annab ADR-i mustandi</td>
+<td>Claude</td>
+<td>kopeeri ainult vajadusel</td>
+</tr>
+<tr>
+<td><a href="claude/agents/backend.html"><code>claude/agents/backend.md</code></a></td>
+<td>Muudab serveripoolset koodi lead'i antud failides ja käivitab backend'i verify-käsu</td>
+<td>Claude</td>
+<td>kopeeri ainult vajadusel</td>
+</tr>
+<tr>
+<td><a href="claude/agents/frontend.html"><code>claude/agents/frontend.md</code></a></td>
+<td>Muudab kasutajaliidese koodi lead'i antud failides ja käivitab frontend'i verify-käsu</td>
+<td>Claude</td>
+<td>kopeeri ainult vajadusel</td>
+</tr>
+<tr>
+<td><a href="claude/agents/optimizer.html"><code>claude/agents/optimizer.md</code></a></td>
+<td>Parandab jõudlust ainult mõõdetud baseline'i järgi</td>
+<td>Claude</td>
+<td>kopeeri ainult vajadusel</td>
+</tr>
+<tr>
+<td><a href="claude/agents/security.html"><code>claude/agents/security.md</code></a></td>
+<td>Kontrollib muudatust turvanurga alt. Ei muuda faile</td>
+<td>Claude</td>
+<td>kopeeri ainult vajadusel</td>
+</tr>
+<tr>
+<td><a href="claude/agents/sql.html"><code>claude/agents/sql.md</code></a></td>
+<td>Kirjutab andmebaasi skeemi muudatused ja migratsioonid. Ei rakenda neid</td>
+<td>Claude</td>
+<td>kopeeri ainult vajadusel</td>
+</tr>
+<tr>
+<td><a href="claude/agents/tester.html"><code>claude/agents/tester.md</code></a></td>
+<td>Kirjutab ja käivitab testid acceptance criteria järgi. Ei muuda production koodi</td>
+<td>Claude</td>
+<td>kopeeri ainult vajadusel</td>
+</tr>
+<tr>
+<td><a href="github/agents/analyst.agent.html"><code>github/agents/analyst.agent.md</code></a></td>
+<td>Muudab soovi nõueteks ja acceptance criteria'ks, kirjutab spec'i</td>
+<td>Copilot</td>
+<td>kopeeri ainult vajadusel</td>
+</tr>
+<tr>
+<td><a href="github/agents/architect.agent.html"><code>github/agents/architect.agent.md</code></a></td>
+<td>Teeb otsused enne koodi: moodulid, liidesed, andmemudel. Annab ADR-i mustandi</td>
+<td>Copilot</td>
+<td>kopeeri ainult vajadusel</td>
+</tr>
+<tr>
+<td><a href="github/agents/backend.agent.html"><code>github/agents/backend.agent.md</code></a></td>
+<td>Muudab serveripoolset koodi lead'i antud failides ja käivitab backend'i verify-käsu</td>
+<td>Copilot</td>
+<td>kopeeri ainult vajadusel</td>
+</tr>
+<tr>
+<td><a href="github/agents/frontend.agent.html"><code>github/agents/frontend.agent.md</code></a></td>
+<td>Muudab kasutajaliidese koodi lead'i antud failides ja käivitab frontend'i verify-käsu</td>
+<td>Copilot</td>
+<td>kopeeri ainult vajadusel</td>
+</tr>
+<tr>
+<td><a href="github/agents/optimizer.agent.html"><code>github/agents/optimizer.agent.md</code></a></td>
+<td>Parandab jõudlust ainult mõõdetud baseline'i järgi</td>
+<td>Copilot</td>
+<td>kopeeri ainult vajadusel</td>
+</tr>
+<tr>
+<td><a href="github/agents/security.agent.html"><code>github/agents/security.agent.md</code></a></td>
+<td>Kontrollib muudatust turvanurga alt. Ei muuda faile</td>
+<td>Copilot</td>
+<td>kopeeri ainult vajadusel</td>
+</tr>
+<tr>
+<td><a href="github/agents/sql.agent.html"><code>github/agents/sql.agent.md</code></a></td>
+<td>Kirjutab andmebaasi skeemi muudatused ja migratsioonid. Ei rakenda neid</td>
+<td>Copilot</td>
+<td>kopeeri ainult vajadusel</td>
+</tr>
+<tr>
+<td><a href="github/agents/tester.agent.html"><code>github/agents/tester.agent.md</code></a></td>
+<td>Kirjutab ja käivitab testid acceptance criteria järgi. Ei muuda production koodi</td>
+<td>Copilot</td>
+<td>kopeeri ainult vajadusel</td>
+</tr>
+<tr>
+<td><a href="docs/lead/LEAD.html"><code>docs/lead/LEAD.md</code></a></td>
+<td>Lead juhend, versioonitud</td>
+<td>mõlemad</td>
+<td>kopeeri</td>
+</tr>
+<tr>
+<td><a href="docs/handover.html"><code>docs/handover.md</code></a></td>
+<td>Järgmise arendaja käsiraamat</td>
+<td>mõlemad</td>
+<td>töö käigus muutub: kirjuta üle iga töö lõpus</td>
+</tr>
+<tr>
+<td><a href="docs/plans/_template.html"><code>docs/plans/_template.md</code></a></td>
+<td>Plaani mall, koos omanike tabeliga</td>
+<td>mõlemad</td>
+<td>kopeeri mallina</td>
+</tr>
+<tr>
+<td><a href="docs/tickets/_template.html"><code>docs/tickets/_template.md</code></a></td>
+<td>Pileti tekstide mall (kokkuvõte, kirjeldus, AC, kommentaarid)</td>
+<td>mõlemad</td>
+<td>kopeeri mallina</td>
+</tr>
+<tr>
+<td><a href="docs/tickets/_naide-pilet.html"><code>docs/tickets/_naide-pilet.md</code></a></td>
+<td>Näidispilet, uus funktsioon (sünteetiline)</td>
+<td>ei kopeerita</td>
+<td>ära kopeeri</td>
+</tr>
+<tr>
+<td><a href="docs/tickets/_naide-bugi.html"><code>docs/tickets/_naide-bugi.md</code></a></td>
+<td>Näidispilet, bugi (sünteetiline)</td>
+<td>ei kopeerita</td>
+<td>ära kopeeri</td>
+</tr>
+<tr>
+<td><a href="docs/plans/_naide-bugi-plaan.html"><code>docs/plans/_naide-bugi-plaan.md</code></a></td>
+<td>Näidisplaan ja tulemus, bugi (sünteetiline)</td>
+<td>ei kopeerita</td>
+<td>ära kopeeri</td>
+</tr>
+<tr>
+<td><a href="docs/plans/_naide-plaan.html"><code>docs/plans/_naide-plaan.md</code></a></td>
+<td>Näidisplaan ja tulemus, spec-driven, ootab kinnitust (sünteetiline)</td>
+<td>ei kopeerita</td>
+<td>ära kopeeri</td>
+</tr>
+<tr>
+<td><a href="docs/specs/_template.html"><code>docs/specs/_template.md</code></a></td>
+<td>Spec mall: eesmärk, nõuded ID-dega, piirangud, edu kriteerium</td>
+<td>mõlemad</td>
+<td>kopeeri mallina</td>
+</tr>
+<tr>
+<td><a href="docs/decisions/_template.html"><code>docs/decisions/_template.md</code></a></td>
+<td>ADR mall: kontekst, otsus, alternatiivid, tagajärjed</td>
+<td>mõlemad</td>
+<td>kopeeri mallina; iga otsus oma fail</td>
+</tr>
+<tr>
+<td><a href="docs/specs/migratsioon-template.html"><code>docs/specs/migratsioon-template.md</code></a></td>
+<td>Suure migratsiooni spec: faasid, AC, verify-käsud, omanikud, piirangud</td>
+<td>mõlemad</td>
+<td>kopeeri mallina</td>
+</tr>
+<tr>
+<td><a href="docs/stack/_template.html"><code>docs/stack/_template.md</code></a></td>
+<td>Tehnoloogiapinn: keel, raamistik, versioonid, verify-käsud, keelatud valikud</td>
+<td>mõlemad</td>
+<td>kopeeri ja täida, nimeta <a href="docs/stack/_template.html"><code>docs/stack.md</code></a></td>
+</tr>
+<tr>
+<td><a href="docs/specs/_naide-paeviku-otsing.html"><code>docs/specs/_naide-paeviku-otsing.md</code></a></td>
+<td>Kursuse illustratsioon (päevikuotsing)</td>
+<td>ei kopeerita</td>
+<td>ära kopeeri</td>
+</tr>
+<tr>
+<td><a href="tasks/todo.html"><code>tasks/todo.md</code></a></td>
+<td>Praegune töö</td>
+<td>mõlemad</td>
+<td>töö käigus muutub: kirjuta üle iga töö alguses</td>
+</tr>
+<tr>
+<td><a href="HISTORY.html"><code>HISTORY.md</code></a></td>
+<td>Tehtud töö logi</td>
+<td>mõlemad</td>
+<td>töö käigus muutub: kopeeri päis, kirjed lisanduvad</td>
+</tr>
+<tr>
+<td><code>tools/check-owners.sh</code></td>
+<td>Kontrollib, et agent muutis ainult oma faile</td>
+<td>mõlemad</td>
+<td>kopeeri</td>
+</tr>
+<tr>
+<td><code>tools/lead-preflight.sh</code></td>
+<td>Enne lead'i: kontrollib eeldusfailid ja plaani agendifailid, teatab puudujäägid kohe</td>
+<td>mõlemad</td>
+<td>kopeeri</td>
+</tr>
+<tr>
+<td><code>workflows/verify-gate.yml</code></td>
+<td>Spec-kit workflow: typecheck ja testid shell-sammudena, ilma agendi sammudeta</td>
+<td>spec-kit projekt</td>
+<td>kopeeri ja asenda käsud</td>
+</tr>
+<tr>
+<td><a href="README.html"><code>README.md</code></a> (see fail)</td>
+<td>Juhend mallide kohta</td>
+<td>kursus</td>
+<td>ära kopeeri</td>
+</tr>
+</tbody>
+</table>
+<p>Komplekt C (täielik) lisab rollid analyst, architect, backend, frontend, sql, tester, security ja optimizer. Kopeeri ainult need, mida vajad. Komplektide kirjeldus ja näited on kursuse lehel "Agentide komplektid ja näited".</p>
+<p>Agendite mudelid on failis <code>model</code> väli. Väärtused: Claude <code>haiku</code>, <code>sonnet</code>, <code>opus</code>; Copilot vali <code>/model</code> abil. Need on algväärtused, mitte nõue.</p>
+</main>
+<pre id="toor" hidden># Mallid
+
+See kaust on vaikeseadistus. Kopeeri sealt, mida vajad, uue projekti või repo juurde, ja täida `[TÄIDA]` kohad. Ära kopeeri kõike korraga. Vali oma tööriista järgi.
+
+## Neli viisi, kuidas fail projektis käitub
+
+Tabelis on iga faili juures veerg &quot;Kuidas&quot;:
+
+- **Kopeeri ja täida.** Projektile omane fail. Täida `[TÄIDA]` kohad.
+- **Kopeeri.** Fail jääb samaks, kopeeri nagu on. Muudad ainult siis, kui reegel muutub.
+- **Kopeeri mallina.** Mall `_template` või `-template`. Iga ülesande või funktsiooni jaoks teed uue faili mallist.
+- **Töö käigus muutub.** Kopeeri algseisuna. Sisu kirjutatakse iga tööga üle või lisatakse juurde. Ajalugu on Gitis.
+- **Ära kopeeri.** Näide või juhend, mis kuulub kursusele.
+
+Nimetamine: `_template` on mall, `_naide` on näide, `-template` on mall (nt `migratsioon-template.md`).
+
+## Tööprojekt (ainult Copilot lubatud)
+
+Kopeeri:
+
+- `copilot-instructions.md` → `.github/copilot-instructions.md` (kopeeri ja täida, vaikimisi)
+- `AGENTS.md` → projekti juur (ainult siis, kui vajad Copilot CLI-d või teisi tööriistu, mis seda loevad)
+- `github/agents/` → `.github/agents/` (kõik agendid, kopeeri)
+- `github/skills/` → `.github/skills/` (kopeeri)
+- `docs/lead/LEAD.md`, `docs/handover.md`, `docs/plans/_template.md`, `docs/specs/_template.md`, `docs/specs/migratsioon-template.md`, `docs/stack/_template.md` → `docs/` (vt tabel)
+- `tasks/todo.md`, `HISTORY.md` → algseisuna (vt tabel)
+- `tools/check-owners.sh`
+
+Ära kopeeri: `claude/`, `CLAUDE.md`, `docs/specs/_naide-paeviku-otsing.md`, `README.md`. Tööprojektis Claude-i failid ei ole lubatud.
+
+## Koduprojekt (Claude põhiselt)
+
+Kopeeri:
+
+- `CLAUDE.md` → projekti juur (kopeeri ja täida)
+- `claude/agents/` → `.claude/agents/` (kopeeri)
+- `claude/skills/` → `.claude/skills/` (kopeeri)
+- `docs/lead/LEAD.md`, `docs/handover.md`, `docs/plans/_template.md`, `docs/specs/_template.md`, `docs/specs/migratsioon-template.md`, `docs/stack/_template.md` → `docs/` (vt tabel)
+- `tasks/todo.md`, `HISTORY.md` → algseisuna (vt tabel)
+- `tools/check-owners.sh`
+
+Ära kopeeri: `docs/specs/_naide-paeviku-otsing.md`, `README.md`. Kui kasutad ka Copilot-i, kopeeri lisaks `github/` ja `copilot-instructions.md`. `AGENTS.md` lisa ainult siis, kui vajad.
+
+Märkus: kopeeri `docs/` failide kaupa, mitte kausta tervikuna. Näidisfail on seal sees.
+
+Märkus: Copilot CLI loeb projekti skille ka kaustadest `.claude/skills/` ja `.agents/skills/` (kontrollitud 2026-12-23, create-skills leht). Kui kasutad mõlemat tööriista samas repos, on Claude skill ka Copilot-ile nähtav.
+
+## Tekib töö käigus (ära kopeeri)
+
+- `docs/plans/AAAA-KK-PP-lühinimi.md`: iga ülesande plaan, mallist `docs/plans/_template.md`.
+- `docs/specs/&lt;funktsioon&gt;.md`: iga funktsiooni spec, mallist `docs/specs/_template.md`. Migratsioon: `docs/specs/migratsioon-template.md`.
+- `docs/decisions/NNNN-teema.md`: ADR-id. Lead või architect loob need töö käigus, mallist `docs/decisions/_template.md`.
+
+## Spec-kit projekt (valikuline)
+
+Kopeeri `workflows/` projekti juurde. Asenda `run` väärtused oma verify-käskudega (sama, mis `CLAUDE.md` või `AGENTS.md` käskude jaotises). Näidis on Node ja TypeScript projekti jaoks.
+
+Käivita: `specify workflow run workflows/verify-gate.yml`. Käsk ei kasuta agenti ega krediite. Valmis on siis, kui run lõpeb `completed` ja review on OK.
+
+## Failid
+
+| Fail | Mis see on | Kellele | Kuidas |
+|------|------------|---------|--------|
+| `copilot-instructions.md` | Vaikimisi Copilot juhend (GitHub.com Chat, IDE, CLI, agendid). Kopeeri `.github/copilot-instructions.md`-ks | tööprojekt | kopeeri ja täida |
+| `AGENTS.md` | Juhend Copilot CLI-le ja teistele tööriistadele, mis seda loevad. Kopeeri ainult siis, kui vajad | tööprojekt | kopeeri ja täida, kui vajad |
+| `CLAUDE.md` | Juhend Claude Code-ile | koduprojekt | kopeeri ja täida |
+| `claude/agents/lead.md` | Lead agent, juhib tsüklit | Claude | kopeeri |
+| `claude/agents/implementer.md` | Muudab ühe piiritletud osa, worktree&#x27;is | Claude | kopeeri |
+| `claude/agents/reviewer.md` | Ülevaataja, ei muuda faile | Claude | kopeeri |
+| `claude/skills/verify/SKILL.md` | Käivitab verify-käsud ja näitab väljundit | Claude | kopeeri |
+| `claude/skills/dependency-review/SKILL.md` | Sõltuvuste turvaalertide läbivaatus: otsus, ühilduvus, ehitus ja testid | Claude | kopeeri |
+| `claude/skills/ticket-plan/SKILL.md` | Pileti põhjal lahendus: valib tee, teeb muudatused ja testid, kirjutab tulemuse (failid, käivitamine). Spec-driven peatub enne koodi | Claude | kopeeri |
+| `claude/skills/naide/SKILL.md` | Näiteskill: SKILL.md struktuur (frontmatter, juhend, versioon). Ei tee midagi projektis | Claude | ära kopeeri, vaata näitena |
+| `github/agents/lead.agent.md` | Lead custom agent | Copilot | kopeeri |
+| `github/agents/implementer.agent.md` | Muudab ühe piiritletud osa | Copilot | kopeeri |
+| `github/agents/reviewer.agent.md` | Ülevaataja, ei muuda faile | Copilot | kopeeri |
+| `github/skills/verify/SKILL.md` | Käivitab verify-käsud ja näitab väljundit | Copilot | kopeeri |
+| `github/skills/dependency-review/SKILL.md` | Sõltuvuste turvaalertide läbivaatus: otsus, ühilduvus, ehitus ja testid | Copilot | kopeeri |
+| `github/skills/ticket-plan/SKILL.md` | Pileti põhjal lahendus: valib tee, teeb muudatused ja testid, kirjutab tulemuse (failid, käivitamine). Spec-driven peatub enne koodi | Copilot | kopeeri |
+| `github/skills/naide/SKILL.md` | Näiteskill: SKILL.md struktuur (frontmatter, juhend, versioon). Ei tee midagi projektis | Copilot | ära kopeeri, vaata näitena |
+| `claude/agents/analyst.md` | Muudab soovi nõueteks ja acceptance criteria&#x27;ks, kirjutab spec&#x27;i | Claude | kopeeri ainult vajadusel |
+| `claude/agents/architect.md` | Teeb otsused enne koodi: moodulid, liidesed, andmemudel. Annab ADR-i mustandi | Claude | kopeeri ainult vajadusel |
+| `claude/agents/backend.md` | Muudab serveripoolset koodi lead&#x27;i antud failides ja käivitab backend&#x27;i verify-käsu | Claude | kopeeri ainult vajadusel |
+| `claude/agents/frontend.md` | Muudab kasutajaliidese koodi lead&#x27;i antud failides ja käivitab frontend&#x27;i verify-käsu | Claude | kopeeri ainult vajadusel |
+| `claude/agents/optimizer.md` | Parandab jõudlust ainult mõõdetud baseline&#x27;i järgi | Claude | kopeeri ainult vajadusel |
+| `claude/agents/security.md` | Kontrollib muudatust turvanurga alt. Ei muuda faile | Claude | kopeeri ainult vajadusel |
+| `claude/agents/sql.md` | Kirjutab andmebaasi skeemi muudatused ja migratsioonid. Ei rakenda neid | Claude | kopeeri ainult vajadusel |
+| `claude/agents/tester.md` | Kirjutab ja käivitab testid acceptance criteria järgi. Ei muuda production koodi | Claude | kopeeri ainult vajadusel |
+| `github/agents/analyst.agent.md` | Muudab soovi nõueteks ja acceptance criteria&#x27;ks, kirjutab spec&#x27;i | Copilot | kopeeri ainult vajadusel |
+| `github/agents/architect.agent.md` | Teeb otsused enne koodi: moodulid, liidesed, andmemudel. Annab ADR-i mustandi | Copilot | kopeeri ainult vajadusel |
+| `github/agents/backend.agent.md` | Muudab serveripoolset koodi lead&#x27;i antud failides ja käivitab backend&#x27;i verify-käsu | Copilot | kopeeri ainult vajadusel |
+| `github/agents/frontend.agent.md` | Muudab kasutajaliidese koodi lead&#x27;i antud failides ja käivitab frontend&#x27;i verify-käsu | Copilot | kopeeri ainult vajadusel |
+| `github/agents/optimizer.agent.md` | Parandab jõudlust ainult mõõdetud baseline&#x27;i järgi | Copilot | kopeeri ainult vajadusel |
+| `github/agents/security.agent.md` | Kontrollib muudatust turvanurga alt. Ei muuda faile | Copilot | kopeeri ainult vajadusel |
+| `github/agents/sql.agent.md` | Kirjutab andmebaasi skeemi muudatused ja migratsioonid. Ei rakenda neid | Copilot | kopeeri ainult vajadusel |
+| `github/agents/tester.agent.md` | Kirjutab ja käivitab testid acceptance criteria järgi. Ei muuda production koodi | Copilot | kopeeri ainult vajadusel |
+| `docs/lead/LEAD.md` | Lead juhend, versioonitud | mõlemad | kopeeri |
+| `docs/handover.md` | Järgmise arendaja käsiraamat | mõlemad | töö käigus muutub: kirjuta üle iga töö lõpus |
+| `docs/plans/_template.md` | Plaani mall, koos omanike tabeliga | mõlemad | kopeeri mallina |
+| `docs/tickets/_template.md` | Pileti tekstide mall (kokkuvõte, kirjeldus, AC, kommentaarid) | mõlemad | kopeeri mallina |
+| `docs/tickets/_naide-pilet.md` | Näidispilet, uus funktsioon (sünteetiline) | ei kopeerita | ära kopeeri |
+| `docs/tickets/_naide-bugi.md` | Näidispilet, bugi (sünteetiline) | ei kopeerita | ära kopeeri |
+| `docs/plans/_naide-bugi-plaan.md` | Näidisplaan ja tulemus, bugi (sünteetiline) | ei kopeerita | ära kopeeri |
+| `docs/plans/_naide-plaan.md` | Näidisplaan ja tulemus, spec-driven, ootab kinnitust (sünteetiline) | ei kopeerita | ära kopeeri |
+| `docs/specs/_template.md` | Spec mall: eesmärk, nõuded ID-dega, piirangud, edu kriteerium | mõlemad | kopeeri mallina |
+| `docs/decisions/_template.md` | ADR mall: kontekst, otsus, alternatiivid, tagajärjed | mõlemad | kopeeri mallina; iga otsus oma fail |
+| `docs/specs/migratsioon-template.md` | Suure migratsiooni spec: faasid, AC, verify-käsud, omanikud, piirangud | mõlemad | kopeeri mallina |
+| `docs/stack/_template.md` | Tehnoloogiapinn: keel, raamistik, versioonid, verify-käsud, keelatud valikud | mõlemad | kopeeri ja täida, nimeta `docs/stack.md` |
+| `docs/specs/_naide-paeviku-otsing.md` | Kursuse illustratsioon (päevikuotsing) | ei kopeerita | ära kopeeri |
+| `tasks/todo.md` | Praegune töö | mõlemad | töö käigus muutub: kirjuta üle iga töö alguses |
+| `HISTORY.md` | Tehtud töö logi | mõlemad | töö käigus muutub: kopeeri päis, kirjed lisanduvad |
+| `tools/check-owners.sh` | Kontrollib, et agent muutis ainult oma faile | mõlemad | kopeeri |
+| `tools/lead-preflight.sh` | Enne lead&#x27;i: kontrollib eeldusfailid ja plaani agendifailid, teatab puudujäägid kohe | mõlemad | kopeeri |
+| `workflows/verify-gate.yml` | Spec-kit workflow: typecheck ja testid shell-sammudena, ilma agendi sammudeta | spec-kit projekt | kopeeri ja asenda käsud |
+| `README.md` (see fail) | Juhend mallide kohta | kursus | ära kopeeri |
+
+Komplekt C (täielik) lisab rollid analyst, architect, backend, frontend, sql, tester, security ja optimizer. Kopeeri ainult need, mida vajad. Komplektide kirjeldus ja näited on kursuse lehel &quot;Agentide komplektid ja näited&quot;.
+
+Agendite mudelid on failis `model` väli. Väärtused: Claude `haiku`, `sonnet`, `opus`; Copilot vali `/model` abil. Need on algväärtused, mitte nõue.
+</pre>
+<script>
+document.querySelectorAll('[data-tab]').forEach(function (nupp) {
+  nupp.addEventListener('click', function () {
+    document.querySelectorAll('[data-tab]').forEach(function (n) {
+      n.setAttribute('aria-selected', n === nupp ? 'true' : 'false');
+    });
+    document.getElementById('vaade').hidden = nupp.dataset.tab !== 'vaade';
+    document.getElementById('toor').hidden = nupp.dataset.tab !== 'toor';
+  });
+});
+</script>
+<script src="../../assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CLAUDE.md</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+<script src="../../../../assets/kujundus.js"></script>
+</head>
+<body>
+<!-- Genereeritud tools/md_vaade.py abil. Ära muuda käsitsi. -->
+<p class="allikas"><a href="../../../../index.html">Avaleht</a> · <a href="../../../index.html">Vaadatavad failid</a> · allikas: <code>cases/0015/spec/CLAUDE.md</code></p>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" aria-selected="true" data-tab="vaade">Vaade</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="toor">Toorsisu</button>
+</div>
+<main id="vaade">
+<h1><a href="CLAUDE.html">CLAUDE.md</a></h1>
+<h2>Projekt</h2>
+<ul>
+<li>Väike Python harjutusrepo: arvutused ja nende testid. Python 3.12, pytest.</li>
+</ul>
+<h2>Käsud</h2>
+<ul>
+<li>Kõik testid: pytest -q</li>
+</ul>
+<h2>Reeglid</h2>
+<ul>
+<li>Ära muuda testifaile, kui ülesanne seda ei nõua.</li>
+</ul>
+<h1>HISTORY kirje</h1>
+<p>2026-12-25 - Pilootülesanne 1 ja 2 tehtud. Baseline 14 min, pilot 11 min. Tagasivõtmine koopias OK.</p>
+</main>
+<pre id="toor" hidden># CLAUDE.md
+## Projekt
+- Väike Python harjutusrepo: arvutused ja nende testid. Python 3.12, pytest.
+## Käsud
+- Kõik testid: pytest -q
+## Reeglid
+- Ära muuda testifaile, kui ülesanne seda ei nõua.
+
+# HISTORY kirje
+2026-12-25 - Pilootülesanne 1 ja 2 tehtud. Baseline 14 min, pilot 11 min. Tagasivõtmine koopias OK.
+</pre>
+<script>
+document.querySelectorAll('[data-tab]').forEach(function (nupp) {
+  nupp.addEventListener('click', function () {
+    document.querySelectorAll('[data-tab]').forEach(function (n) {
+      n.setAttribute('aria-selected', n === nupp ? 'true' : 'false');
+    });
+    document.getElementById('vaade').hidden = nupp.dataset.tab !== 'vaade';
+    document.getElementById('toor').hidden = nupp.dataset.tab !== 'toor';
+  });
+});
+</script>
+<script src="../../../../assets/nav.js"></script>
+</body>
+</html>

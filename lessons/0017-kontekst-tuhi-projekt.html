@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0017. Tühi projekt kontekstipõhiselt: stack ja alus</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+
+<h1>Tühi projekt kontekstipõhiselt: stack ja alus</h1>
+<p class="lede">Umbes 20 minutit lugemist ja harjutust. Pärast seda oskad alustada tühja repo't kontekstipõhises voos: stack on kirjas, juhend sisaldab verify-käske, esimene plaan on omanike ja verify-käskudega, ning tead, mis peab olema roheline enne esimest agenti.</p>
+<p class="allikas">Viimati uuendatud: 2026-12-27, versioon 17.</p>
+
+<div class="callout">
+  <strong>Üks lause, mida pead meeles pidama</strong>
+  Tühja repo juures ei ole spec-kit'i skille ega workflow'd. Stack, juhend ja verify-käsk on see, mis hoiab agendi piirides. Ilma nendeta valib agent tehnoloogia ise.
+</div>
+
+<h2 id="probleem">1. Probleem</h2>
+<p>Tühjas repos ei ole ühtegi otsust tehtud. Agent teeb oletusi: keel, raamistik, testid, kausta struktuur. Kui stack ei ole kirjas, valib agent need ise, ja järgmine sessioon võib valida teisiti.</p>
+
+<h2 id="stack">2. Stack kirja enne agenti</h2>
+<p>Kopeeri mall <a href="../vaade/templates/docs/stack/_template.html"><code>templates/docs/stack/_template.md</code></a> projekti faili <a href="../vaade/templates/docs/stack/_template.html"><code>docs/stack.md</code></a> ja täida kohad. Mallis on keel ja versioon, raamistik, andmebaas, testid, build, lint, verify-käsud ja keelatud valikud.</p>
+<p>Illustratsioon (meie näide): Java 25 LTS, Spring Boot 4.2, PostgreSQL, Flyway, JUnit 5 ja Testcontainers. Frontend React, TypeScript strict, Vite ja Vitest.</p>
+<p>Versioonide kontroll 2026-12-23: Java 25 GA 16.09.2025. Spring Boot 4.1.3 nõuab Java 17 või uuemat. Spring Boot 4.2.0 nõuete lehte ei õnnestunud lugeda, seega kontrolli miinimum-Java enne kinnitamist. Allikad on <a href="0022-tuhi-projekt-stack-ja-alus.html">0022</a> lõpus.</p>
+
+<h2 id="juhend">3. Juhend: <a href="../vaade/templates/CLAUDE.html">CLAUDE.md</a> või <a href="../vaade/templates/AGENTS.html">AGENTS.md</a></h2>
+<p>Agent loeb juhendit enne tööd. Claude kasutab <a href="../vaade/templates/CLAUDE.html"><code>CLAUDE.md</code></a>, Copilot CLI kasutab <a href="../vaade/templates/AGENTS.html"><code>AGENTS.md</code></a>. Mõlemal on jaotis "Käsud", kus on verify-käsud. Kopeeri mall (<a href="../vaade/templates/CLAUDE.html"><code>templates/CLAUDE.md</code></a> või <a href="../vaade/templates/AGENTS.html"><code>templates/AGENTS.md</code></a>), täida "Käsud" ja hoia fail lühike. Arendusvoo juhend soovitab alla 200 rea.</p>
+<p>Verify-skill loeb käsud just sealt. Skill <code>verify</code> (<a href="../vaade/templates/claude/skills/verify/SKILL.html"><code>templates/claude/skills/verify/SKILL.md</code></a>) käivitab need järjest, näitab väljundit ja ütleb, kas töö läbis. Vt <a href="0005-kontrolltsukkel.html">0005</a>.</p>
+
+<h2 id="otsus">4. Otsus kirja: ADR</h2>
+<p>Iga tehnoloogiline valik, mis võib hiljem muutuda, saab ADR-i <a href="../vaade/templates/docs/decisions/_template.html"><code>docs/decisions/0001-stack.md</code></a>. Üks lehekülg: otsus, põhjus, alternatiiv, hind. ADR-i ei pea kirjutama iga väikese valiku kohta, vaid neid, mida on raske tagasi võtta. ADR töötab kontekstipõhises voos samamoodi nagu spec-kit'iga, sest see ei sõltu tööriistast.</p>
+
+<h2 id="verify">5. Verify enne esimest muudatust</h2>
+<p>Enne esimest funktsiooni käivita build ja testid tühjas projektis. Üks lihtne test piisab. Kui verify ei ole roheline, ei alusta funktsiooniga.</p>
+<pre><code># näide: sinu verify-käsud (asenda oma käsuga)
+mvn -q verify         # Java (Maven)
+./gradlew check       # Java (Gradle)
+npm run test          # frontend</code></pre>
+<p>Agent ei tohi öelda, et töö on valmis, ilma väljundita. Seda reeglit kasutab ka lead (<a href="../vaade/templates/docs/lead/LEAD.html">LEAD.md</a>, jaotis 4).</p>
+
+<h2 id="plaan">6. Esimene plaan</h2>
+<p>Kopeeri <a href="../vaade/templates/docs/plans/_template.html"><code>docs/plans/_template.md</code></a>. Esimene plaan on "stack ja verify". Kirjuta see sisse:</p>
+<ul>
+  <li><strong>Eesmärk:</strong> tühi repo, stack paigas, verify roheline.</li>
+  <li><strong>Edu kriteerium:</strong> verify-käsk lõpeb väljumiskoodiga 0 ja väljund on kirjas.</li>
+  <li><strong>Omanikud:</strong> iga fail on ühe agendi omas (näiteks <a href="../vaade/templates/docs/stack/_template.html"><code>docs/stack.md</code></a>, <a href="../vaade/templates/CLAUDE.html"><code>CLAUDE.md</code></a>, <code>src/</code>).</li>
+  <li><strong>Sammud:</strong> üks samm, üks verify. Näiteks: "Loo <a href="../vaade/templates/docs/stack/_template.html"><code>docs/stack.md</code></a> → omanik: implementer → verify: <code>cat <a href="../vaade/templates/docs/stack/_template.html">docs/stack.md</a></code> ei ole tühi".</li>
+  <li><strong>Mis ei sisaldu:</strong> funktsioone ei tehta enne, kui verify on roheline.</li>
+</ul>
+
+<h2 id="agendid">7. Agendid: millal lead, millal üks agent</h2>
+<p>Tühja projekti esimene samm on väike, seega piisab ühest agendist ja verify-käsust. Lead lisandub, kui töö läheb mitme mooduli peale (vt <a href="0016-lead-ja-failid.html">0016</a>). Claude projektis on agendid <code>claude/agents/</code> (lead, implementer, reviewer), Copilot projektis <code>github/agents/</code>. Reviewer kontrollib diffi ja vastab APPROVE või CHANGES REQUESTED.</p>
+
+<h2 id="harjutus">6. Harjutus: stack enne koodi</h2>
+
+<p>Ülesanne: tühjas repos on üks endpoint (<code>/health</code>, vastus <code>{"status": "ok"}</code>) ja üks test. Stack-fail (<a href="../vaade/cases/0017/kontekst/stack.html"><code>docs/stack.md</code></a>) on keel ja verify-käsk. Näited on päris käivitused.</p>
+
+<h3>Variant 1: kontekstipõhine (stack ja verify-käsk enne koodi)</h3>
+<p>Enne koodi on <a href="../vaade/cases/0017/kontekst/stack.html"><code>docs/stack.md</code></a>:</p>
+<ul>
+  <li>Keel: Python 3.12.</li>
+  <li>Testid: pytest.</li>
+  <li>Väline raamistik: ei ole (ADR-iga lubatud).</li>
+  <li>Verify: <code>python3 -m pytest -q</code></li>
+</ul>
+<p>Endpoint kirjutatakse ilma raamistikuta:</p>
+<pre><code>def health():
+    return {"status": "ok"}</code></pre>
+<pre><code>$ python3 -m pytest -q
+1 passed in 0.00s</code></pre>
+<p><strong>Mis muutus:</strong> stack-fail sundis valima lahenduse, mis töötab igas keskkonnas, kus on Python ja pytest. Verify-käsk on kirjas ja sama, mida keegi kloonides käivitab.</p>
+
+<h3>Variant 2: spec-driven (stack, ADR ja spec koos)</h3>
+<p>Spec sisaldab nõuet R1 ja otsust R2: "Väline raamistik? Kinnitatud: ei, ADR 0001, stack.md." Stack-fail ja ADR on olemas. Kontroll:</p>
+<pre><code>$ python3 -m pytest -q
+2 passed in 0.00s</code></pre>
+<p><strong>Mis muutus:</strong> R2 otsus on kirjas, mitte agendi valik. Kui hiljem tahetakse raamistikku, on see uus ADR ja uus spec-i versioon.</p>
+
+<h3>Sinu katse</h3>
+<ol>
+  <li>
+    <p><strong>Käivita variant 1 ja variant 2 värskes keskkonnas.</strong> Loo uus kaust, kopeeri kood, stack-fail ja testid ning käivita verify-käsk. Kirjuta välja mõlema väljund.</p>
+    <p><em>Oodatud tulemus:</em> variant 1: <code>1 passed</code>. Variant 2: <code>2 passed</code>. Kui pytest puudub, paigalda see ja kirjuta versioon stack-faili.</p>
+    <p><em>Levinud viga:</em> stack-fail ilma versioonita. Verify-käsk on see, mida keegi kloonides uuesti käivitab, ja versioon määrab, kas see töötab.</p>
+  </li>
+  <li>
+    <p><strong>Lisa raamistik ja vaata, mis juhtub.</strong> Lisa endpoint'i Flask (või mõni muu raamistik) ja käivita testid värskes keskkonnas, kus seda pole paigaldatud. Kui test ei käivitu ilma raamistikuta, on see vajalik ADR-iga kirjutatud valik.</p>
+    <p><em>Oodatud tulemus:</em> <code>ModuleNotFoundError</code>, kui sõltuvus pole stack-failis ja paigaldatud.</p>
+    <p><em>Levinud viga:</em> paigaldad raamistiku oma põhimasinas, kus see on juba olemas, ja arvad, et kloon töötab.</p>
+  </li>
+  <li>
+    <p><strong>Vasta.</strong> Kui teine arendaja kloonib repo, mis juhtub variandi 2 ja sinu raamistiku variandi puhul? Kirjuta üks lause.</p>
+    <p><em>Oodatud vastus:</em> variant 2 töötab igas keskkonnas, kus on Python ja pytest. Raamistiku variant nõuab, et sõltuvus oleks kirjas ja paigaldatud, muidu katkeb.</p>
+  </li>
+</ol>
+
+<p><strong>Kontroll:</strong> variantide väljundid värskes keskkonnas, ModuleNotFoundError raamistiku katses ja sinu vastus nimetab, mis on stack-failis.</p>
+
+<h2 id="kusimused">9. Kontroll arusaamisest</h2>
+
+<div class="quiz" data-correct="D" data-why="Kui stack ei ole kirjas, valib agent tehnoloogia ise. Katses valis plan TypeScripti, Fastify ja PostgreSQL, sest repos ei olnud koodi.">
+  <p class="q">1. Miks fikseerida stack enne agenti?</p>
+  <ol>
+    <li><button data-answer="A">Agent töötab siis kiiremini</button></li>
+    <li><button data-answer="B">Kulu väheneb</button></li>
+    <li><button data-answer="C">Build-tööriist nõuab seda</button></li>
+    <li><button data-answer="D">Muidu valib agent tehnoloogia ise</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="quiz" data-correct="A" data-why="Enne funktsiooni peab verify olema roheline. Muidu ei tea, kas viga tuli funktsioonist või alusest.">
+  <p class="q">2. Mis on esimene samm pärast tühja repo loomist?</p>
+  <ol>
+    <li><button data-answer="A">Verify-käsk on roheline ja väljund on kirjas</button></li>
+    <li><button data-answer="B">Esimene feature</button></li>
+    <li><button data-answer="C">Juhend on täis</button></li>
+    <li><button data-answer="D">ADR-i kustutamine</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="quiz" data-correct="B" data-why="Agent loeb juhendist verify-käsud. Jaotis 'Käsud' on see koht. README ega vestlus ei ole usaldusväärne allikas.">
+  <p class="q">3. Kuhu kirjutad verify-käsud, et agent neid leiab?</p>
+  <ol>
+    <li><button data-answer="A">README-faili lõppu</button></li>
+    <li><button data-answer="B">CLAUDE.md või AGENTS.md jaotisse "Käsud"</button></li>
+    <li><button data-answer="C">.gitignore-faili</button></li>
+    <li><button data-answer="D">Ainult vestlusse</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<h2 id="allikas">10. Allikad</h2>
+<ul>
+  <li>Versioonid ja allikad: vt <a href="0022-tuhi-projekt-stack-ja-alus.html">0022, tühi projekt spec-kit'iga</a>, jaotis 9 (kontrollitud 2026-12-23).</li>
+  <li>Meie mallid: <a href="../vaade/templates/docs/stack/_template.html"><code>templates/docs/stack/_template.md</code></a>, <a href="../vaade/templates/docs/plans/_template.html"><code>templates/docs/plans/_template.md</code></a>, <a href="../vaade/templates/CLAUDE.html"><code>templates/CLAUDE.md</code></a>, <a href="../vaade/templates/AGENTS.html"><code>templates/AGENTS.md</code></a>, <a href="../vaade/templates/docs/lead/LEAD.html"><code>templates/docs/lead/LEAD.md</code></a>.</li>
+</ul>
+
+<h2 id="viited">11. Edasi lugemiseks</h2>
+<ul>
+  <li><a href="0005-kontrolltsukkel.html">0005, kontrolltsükkel</a>. Verify ja reviewer.</li>
+  <li><a href="0014-pikad-ulesanded.html">0014, pikad ülesanded</a>. Feature-nimekiri ja passes.</li>
+  <li><a href="0022-tuhi-projekt-stack-ja-alus.html">0022, tühi projekt spec-kit'iga</a>. Sama teema spec-kit'i variant.</li>
+  <li><a href="../reference/instruction-layers.html">Juhendite kihid</a>. <a href="../vaade/templates/CLAUDE.html">CLAUDE.md</a>, <a href="../vaade/templates/AGENTS.html">AGENTS.md</a> ja muud juhendid.</li>
+  <li><a href="../reference/projekti-struktuur.html">Projekti struktuur</a>. Kaustad ja failid.</li>
+  <li><a href="../reference/verification-checklist.html">Kontrolliloend: kasutajaliidese kontroll brauseris (Playwright)</a></li>
+</ul>
+
+<div class="next-step">
+  <p>Küsi mulle järgmisena, kui midagi on segane.</p>
+  <p>Järgmine õppetund: <a href="0018-kontekst-suur-migratsioon.html">0018, suur migratsioon kontekstipõhiselt</a>.</p>
+</div>
+
+<script src="../assets/quiz.js"></script>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

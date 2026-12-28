@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lead ja juhtimine</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+
+<h1>Lead ja juhtimine</h1>
+<p class="lede">Lead on reeglite kogum, mida mudel järgib. See ei ole eraldi taustaprotsess.</p>
+<p class="allikas">Viimati uuendatud: 2026-12-25, versioon 3.</p>
+<p class="allikas">Allikad: Claude Code sub-agents ja agent teams (2026-12-23), Copilot CLI /fleet blogi ja dokumentatsioon (2026-12-23), Claude Code memory (2026-12-23).</p>
+
+<div class="callout">
+  <strong>Üks lause, mida pead meeles pidama</strong>
+  Lead jagab tööd, kontrollib tulemust ja kirjutab logi. Kaks agenti ei tohi kirjutada sama faili, ja see tuleb korraldada, mitte loota tööriistale.
+</div>
+
+<h2>1. Mis lead on</h2>
+<p>Lead koosneb kahest osast:</p>
+<ul>
+  <li><strong>Agendi fail.</strong> Claude: <a href="../vaade/templates/claude/agents/lead.html"><code>.claude/agents/lead.md</code></a>. Copilot: <a href="../vaade/templates/github/agents/lead.agent.html"><code>.github/agents/lead.agent.md</code></a>. Fail on lühike ja viitab juhendile.</li>
+  <li><strong>Juhend.</strong> <a href="../vaade/templates/docs/lead/LEAD.html"><code>docs/lead/LEAD.md</code></a>. Siin on kõik reeglid. Sama juhend töötab mõlemas tööriistas.</li>
+</ul>
+<p>Lead käivitatakse peasessioonina (Claude: <code>claude --agent lead</code>; Copilot: <code>copilot --agent lead</code>) või alamagendina. Lead ei kirjuta suurt osa koodist. Ta plaanib, delegeerib, kontrollib ja logib.</p>
+
+<h2>2. Miks mitte kõik käsurea prompti sisse</h2>
+<p>Käsurea prompt kaob sessiooniga. Fail jääb Gitti. Kui lead teeb midagi valesti, saad vaadata, mis reegel oli failis ja mis versioon. Kui reegel muutub, teeb muutja uue versiooni ja jätab kirje. Nii on flow juhitav ja mudelid õiged, sest need on failis, mitte mälus.</p>
+
+<h2>3. Esimene samm: kas tööriist suudab juhtida?</h2>
+<p>Enne esimest tööd kontrolli neli asja ja kirjuta vastus <a href="../vaade/templates/HISTORY.html"><code>HISTORY.md</code></a>-sse. Juhendi jaotis 0 teeb seda samm-sammult.</p>
+<ul>
+  <li><strong>Alamagendid töötavad.</strong> Claude: tööriist <code>Agent</code>. Copilot: tööriist <code>agent</code>.</li>
+  <li><strong>Mudel saab olla failis.</strong> Claude ja Copilot agendi failis väli <code>model</code>.</li>
+  <li><strong>Failid saab isoleerida.</strong> Claude: <code>isolation: worktree</code>. Copilot: käsitsi <code>git worktree</code>, sest dokumentatsioon ei kirjelda isolatsiooni agentide jaoks.</li>
+  <li><strong>Sisseehitatud paralleel.</strong> Copilot <code>/fleet</code> või Claude agent teams (katsetuslik).</li>
+</ul>
+<p>Kui alamagendid ei tööta, tee kõik järjestikku. Lead on sel juhul peasessioon ja töötab ühe sammu korraga.</p>
+
+<h2>4. Kellele mida anda</h2>
+<table>
+  <tr><th>Olukord</th><th>Mida teha</th></tr>
+  <tr><td>Üks väike muudatus</td><td>ilma lead'ita, otse sessioonis</td></tr>
+  <tr><td>Sõltumatud osad, failid ei kattu</td><td>paralleel: Copilot <code>/fleet</code> või Claude alamagendid taustal</td></tr>
+  <tr><td>Sammud sõltuvad üksteisest</td><td>järjestikku, üks samm korraga</td></tr>
+  <tr><td>Vaja teist arvamust</td><td>ülevaataja (<code>reviewer</code>) puhtas kontekstis ja erineva mudeliga kui implementer</td></tr>
+  <tr><td>Agendid peavad omavahel rääkima</td><td>agent teams (katsetuslik); suhtlus on valikuline</td></tr>
+</table>
+
+<h2>5. Failid: mis juhtub, kui kaks agenti kirjutavad sama faili</h2>
+<p>Copilot <code>/fleet</code> dokumentatsioon ja blogi ütlevad, et subagendid jagavad failisüsteemi ja lukustust ei ole. Kui kaks agenti kirjutavad sama faili, "the last one to finish wins". Esimese töö muudatus kaob, ega keegi ei teata. Claude agent teams dokumentatsioon ütleb sama: kaks teammate'i, kes muudavad sama faili, viivad ülekirjutamiseni.</p>
+<p>Tööriist seda ei takista. Takistab korraldus. Neli kaitset, mida lead kasutab:</p>
+<ol>
+  <li><strong>Ennetus: omanik plaanis.</strong> Iga fail kuulub ühele agendile. Lead kontrollib plaani enne delegeerimist: kas kahel sammul on sama fail? Kui on, järjesta need.</li>
+  <li><strong>Isoleerimine: oma worktree.</strong> Iga paralleelne kirjutaja saab oma git worktree'i. Claude: <code>isolation: worktree</code> teeb selle automaatselt, haru tuleb põhiharust. Copilot: <code>git worktree add ../wt-implementer-1 -b implementer-1</code>. Kaks koopiat ei kirjuta üle teineteist.</li>
+  <li><strong>Kontroll: <a href="../vaade/templates/tools/check-owners.html"><code>tools/check-owners.sh</code></a>.</strong> Pärast iga agenti käivitatakse skript. See loetleb kõik muudetud failid ja annab koodi 1, kui on muudatus, mis ei kuulu agendile. Skripti testisime tühjas repos: lubamatud failid leitakse, kõik lubatud annab OK.</li>
+  <li><strong>Ühendamine ja üle kirjutamine.</strong> Ühenda haru <code>git merge</code>-ga. Konflikti korral lead peatub ja küsib kasutajalt. Kui fail on siiski üle kirjutatud, ära käivita agenti pimesi uuesti. Loe praegune fail, rakenda oma muudatus uuesti ja käivita verify.</li>
+</ol>
+
+<h3>Näide ajajoonest</h3>
+<ol>
+  <li>Plaan: <code>src/a.py</code> → <code>implementer-1</code>; <code>src/b.py</code> → <code>implementer-2</code>.</li>
+  <li>Kumbki töötab oma worktree'is.</li>
+  <li><a href="../vaade/templates/tools/check-owners.html"><code>check-owners.sh src/a.py</code></a> worktree 1-s ja <a href="../vaade/templates/tools/check-owners.html"><code>check-owners.sh src/b.py</code></a> worktree 2-s.</li>
+  <li><code>git merge implementer-1</code>, siis <code>git merge implementer-2</code>. Konflikt? Peata.</li>
+  <li>Verify-käsk põhiharus. Logi <a href="../vaade/templates/HISTORY.html"><code>HISTORY.md</code></a>-sse.</li>
+</ol>
+
+<h2>6. Versioonimine</h2>
+<ul>
+  <li>Versioon on <a href="../vaade/templates/docs/lead/LEAD.html"><code>docs/lead/LEAD.md</code></a> päises (väli <code>versioon</code>).</li>
+  <li>Muutus: uus versioon, muudatus Gitis, kirje <a href="../vaade/templates/HISTORY.html"><code>HISTORY.md</code></a>-sse.</li>
+  <li>Iga lead'i kirje lisab rea <code>lead v&lt;versioon&gt;</code>. Kui töö läheb viltu, näed versiooni ja saad selle järgi tagasi minna.</li>
+</ul>
+
+<h2>7. Mudelid</h2>
+<p>Mudel on agendi failis. Lead ei pea olema kallis. Lead jagab tööd ja kontrollib tulemust. Sisu teevad alamagendid. Vaikimisi odav.</p>
+<table>
+  <tr><th>Roll</th><th>Claude (<code>model</code>)</th><th>Copilot (<code>model</code>)</th></tr>
+  <tr><td>lead</td><td><code>haiku</code></td><td>odav mudel, vali <code>/model</code> abil</td></tr>
+  <tr><td>implementer</td><td><code>haiku, mõtlemine xhigh</code></td><td>odav mudel</td></tr>
+  <tr><td>reviewer</td><td><code>sonnet</code></td><td>odav mudel</td></tr>
+</table>
+<p>Need on algväärtused. Tõsta mudelit ainult siis, kui odav ei tööta, ja kirjuta põhjus. Opus on mõeldud raskeks otsusteks, mitte igapäevaseks tööks.</p>
+
+<h2>8. Alamagendid alamagendi sees</h2>
+<p>Claude dokumentatsioon (2026-12-23) lubab alamagendil käivitada alamagendi. Vaikimisi kuni kolm kihti peasessioonist. Lead võib olla peasessioon või alamagent. Reviewer ei saa <code>Agent</code> tööriista, seega ei käivita ta alamagendeid.</p>
+
+<h2>9. Millal lead peatub</h2>
+<ul>
+  <li>Lubamatu muudatus <a href="../vaade/templates/tools/check-owners.html"><code>check-owners.sh</code></a> väljundis.</li>
+  <li>Konflikt ühendamisel.</li>
+  <li>Sama viga kolm korda.</li>
+  <li>Toote- või käitumisotsus, saladus, push, deploy või kustutamine.</li>
+  <li>Puuduv fail, mida juhend nõuab.</li>
+</ul>
+
+<div class="next-step">
+  <p>Juhend: <a href="../vaade/templates/docs/lead/LEAD.html"><code>templates/docs/lead/LEAD.md</code></a>. Skript: <a href="../vaade/templates/tools/check-owners.html"><code>templates/tools/check-owners.sh</code></a>. Agendid: <code>templates/claude/agents/</code> ja <code>templates/github/agents/</code>.</p>
+  <p>Seotud: <a href="arendusvoog.html">arendusvoog</a>, <a href="agendi-ja-skilli-formaat.html">agendid ja skillid: formaadid</a>. Õppetund: <a href="../lessons/0016-lead-ja-failid.html">0016, lead ja failid</a>.</p>
+</div>
+
+<h2>10. Plaan, sammud ja jätkamine</h2>
+<p>Lead juhib arendust plaani järgi. Plaan on olek, mitte mälu. Sama reegel on <a href="long-task-harness.html">pikkade ülesannete harnessis</a>: üks samm korraga, märge ainult kontrolli järel.</p>
+<ul>
+  <li>Alustab ainult kinnitatud plaaniga (staatus <code>kinnitatud</code> ja kirje jaotises <code>Kinnitus</code>).</li>
+  <li>Sammu vorm: <code>- [ ] S1 ...</code>, valmis <code>- [x] COMPLETED [kuupäev] S1 ...</code>, ebaõnnestunud <code>- [!] FAILED S1 ...</code>.</li>
+  <li>Jätkamine: viimase COMPLETED sammu verify uuesti, siis esimene <code>[ ]</code> samm. Kui verify ei ole roheline, <code>[!] REOPENED</code> ja peatus.</li>
+  <li>Jaotis <code>Edenemine</code> näitab järgmist sammu ja viimast tulemust.</li>
+</ul>
+<p>Täpsed reeglid on juhendis <a href="../vaade/templates/docs/lead/LEAD.html">LEAD.md, jaotis 2a</a>. Juhend ei jõustu iseenesest: märge on tõend ainult siis, kui verify väljund on lisatud.</p>
+
+<h2>11. Praktilised nõuded (katsetus 2026-12-24)</h2>
+<p>Katsed ja tulemused: <a href="katsetused.html">katsete register</a>, jaotis 2.</p>
+<p>Esimene samm on <a href="../vaade/templates/tools/lead-preflight.html"><code>tools/lead-preflight.sh</code></a>. See kontrollib eeldusfailid ja agendifailid enne tööd ja teatab puudujäägid kohe, nii et lead ei jää ootama.</p>
+<p>Lead'i katsetus scratch-projektis peatus kaks korda enne esimest tööd. Põhjused on nõuded, mis tuleb enne käivitust korda ajada (LEAD jaotis 0):</p>
+<ul>
+  <li><strong>Eeldusfailid.</strong> <a href="../vaade/templates/tasks/todo.html"><code>tasks/todo.md</code></a>, <a href="../vaade/templates/docs/handover.html"><code>docs/handover.md</code></a> ja <a href="../vaade/templates/CLAUDE.html"><code>CLAUDE.md</code></a> või <a href="../vaade/templates/AGENTS.html"><code>AGENTS.md</code></a>. Ilma nendeta lead loeb juhendit ja peatub.</li>
+  <li><strong>Üks töö-jälgija.</strong> Projekt ütleb <a href="../vaade/templates/CLAUDE.html"><code>CLAUDE.md</code></a>-s, kumba kasutatakse. Globaalsed reeglid (nt beads) võivad lead'i sessioonis sekkuda.</li>
+  <li><strong>Lubatud käsud.</strong> Owner check relatiivse teega. Ühe käsu rida korraga, sest ahel tekitab loa küsimise.</li>
+  <li><strong>Logid väljaspool repo't.</strong> Käivituslogid ja väljundid ei lähe repo'sse. <code>.gitignore</code> katab <code>.claude/</code> ja <code>*.log</code>.</li>
+  <li><strong>Worktree jäägid.</strong> Pärast merge'i kustuta worktree ja haru.</li>
+  <li><strong>Alamagentide Bash-luba.</strong> Katsetuses ei saanud alamagendid Bash-käske käivitada ja verify tegi lead ise. Lahendus: projekti <code>.claude/settings.json</code> lubab verify-käsud (<code>permissions.allow</code>).</li>
+  <li><strong>Spetsiifiline verify.</strong> S5 verify <code>grep "LEAD-TEST" <a href="../vaade/templates/HISTORY.html">HISTORY.md</a></code> leidis vana kirje. Verify peab tõestama just selle sammu tulemust.</li>
+</ul>
+<p>Katsetuses lead ei teinud S1 uuesti, vaid kontrollis selle verify't. Plaani täpsus jäi puudu: "märksõna sisaldavad" ei öelnud, kas vaste on täpne või alamstring.</p>
+
+<script src="../assets/nav.js"></script>
+</body>
+</html>

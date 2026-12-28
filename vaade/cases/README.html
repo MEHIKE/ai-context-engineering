@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harjutuste näitekaustad</title>
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/kujundus.js"></script>
+</head>
+<body>
+<!-- Genereeritud tools/md_vaade.py abil. Ära muuda käsitsi. -->
+<p class="allikas"><a href="../../index.html">Avaleht</a> · <a href="../index.html">Vaadatavad failid</a> · allikas: <code>cases/README.md</code></p>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" aria-selected="true" data-tab="vaade">Vaade</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="toor">Toorsisu</button>
+</div>
+<main id="vaade">
+<h1>Harjutuste näitekaustad</h1>
+<p>Iga kaust vastab lessonile (0005 kuni 0028) ja sisaldab skripte ning näidisfaile, mille väljundeid lesson kirjeldab. Kaustad on näited, mitte kursuse kood.</p>
+<ul>
+<li>Käivita skript selle kausta seest, kuhu ta kuulub, näiteks <code>cd cases/0025 &amp;&amp; python3 gate_check.py spec_valmis.md</code>.</li>
+<li>Pytest-näited vajavad <code>pytest</code>-i (<code>python3 -m pytest -q</code>).</li>
+<li>Java keisi (<code>0005/java/</code>) käivita Maveniga koopias: <code>mvn -q -s settings-tyhi.xml verify</code>. Fail <code>settings-tyhi.xml</code> on tühi Maveni seadistus, mis ei kasuta kohalikku mirror'it. Tavaline <code>mvn -q verify</code> võib ebaõnnestuda, kui <code>~/.m2/settings.xml</code> viitab mirror'ile, mis pole kättesaadav.</li>
+<li>Lesson 0005 keis on kahes build-tööriistas: <code>0005/java/</code> (Maven, <code>mvn -q verify</code>) ja <code>0005/gradle/</code> (Gradle, <code>./gradlew check</code>). Gradle wrapperi <code>gradle-wrapper.jar</code> on binaarfail, seda vaates ei ole.</li>
+<li>Git-näited (0016, 0023) on kopeeritud ilma <code>.git</code> kaustata. Enne käivitamist tee kaustas <code>git init &amp;&amp; git add -A &amp;&amp; git commit -m init</code>. 0016 worktree-näited vajavad lisaks <code>git worktree add</code> käske, mida siit ei taasta.</li>
+<li>Muuda oma koopiat, mitte seda kausta.</li>
+</ul>
+</main>
+<pre id="toor" hidden># Harjutuste näitekaustad
+
+Iga kaust vastab lessonile (0005 kuni 0028) ja sisaldab skripte ning näidisfaile, mille väljundeid lesson kirjeldab. Kaustad on näited, mitte kursuse kood.
+
+- Käivita skript selle kausta seest, kuhu ta kuulub, näiteks `cd cases/0025 &amp;&amp; python3 gate_check.py spec_valmis.md`.
+- Pytest-näited vajavad `pytest`-i (`python3 -m pytest -q`).
+- Java keisi (`0005/java/`) käivita Maveniga koopias: `mvn -q -s settings-tyhi.xml verify`. Fail `settings-tyhi.xml` on tühi Maveni seadistus, mis ei kasuta kohalikku mirror&#x27;it. Tavaline `mvn -q verify` võib ebaõnnestuda, kui `~/.m2/settings.xml` viitab mirror&#x27;ile, mis pole kättesaadav.
+- Lesson 0005 keis on kahes build-tööriistas: `0005/java/` (Maven, `mvn -q verify`) ja `0005/gradle/` (Gradle, `./gradlew check`). Gradle wrapperi `gradle-wrapper.jar` on binaarfail, seda vaates ei ole.
+- Git-näited (0016, 0023) on kopeeritud ilma `.git` kaustata. Enne käivitamist tee kaustas `git init &amp;&amp; git add -A &amp;&amp; git commit -m init`. 0016 worktree-näited vajavad lisaks `git worktree add` käske, mida siit ei taasta.
+- Muuda oma koopiat, mitte seda kausta.
+</pre>
+<script>
+document.querySelectorAll('[data-tab]').forEach(function (nupp) {
+  nupp.addEventListener('click', function () {
+    document.querySelectorAll('[data-tab]').forEach(function (n) {
+      n.setAttribute('aria-selected', n === nupp ? 'true' : 'false');
+    });
+    document.getElementById('vaade').hidden = nupp.dataset.tab !== 'vaade';
+    document.getElementById('toor').hidden = nupp.dataset.tab !== 'toor';
+  });
+});
+</script>
+<script src="../../assets/nav.js"></script>
+</body>
+</html>

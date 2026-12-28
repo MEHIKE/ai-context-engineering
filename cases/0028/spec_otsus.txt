@@ -1,0 +1,4 @@
+Otsus: spec-first ülesandele "CSV eksport".
+Põhjus: suurus keskmine, risk on rolliõigused.
+Mõõdik: õiguste test R3 roheline.
+Ülevaatus: 2027-03-31.

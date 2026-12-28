@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cases/0014/kontekst/test_f1.py</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+<script src="../../../../assets/kujundus.js"></script>
+</head>
+<body>
+<!-- Genereeritud tools/md_vaade.py abil. Ära muuda käsitsi. -->
+<p class="allikas"><a href="../../../../index.html">Avaleht</a> · <a href="../../../index.html">Vaadatavad failid</a> · allikas: <code>cases/0014/kontekst/test_f1.py</code></p>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" aria-selected="true" data-tab="vaade">Vaade</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="toor">Toorsisu</button>
+</div>
+<main id="vaade">
+<h1>cases/0014/kontekst/test_f1.py</h1>
+<pre><code class="language-python">from search import search_by_name
+def test_byName():
+    orders = [{&quot;id&quot;: 1, &quot;name&quot;: &quot;Mari Mets&quot;}, {&quot;id&quot;: 2, &quot;name&quot;: &quot;Jaan Tamm&quot;}, {&quot;id&quot;: 3, &quot;name&quot;: &quot;Mari Kask&quot;}]
+    assert [o[&quot;id&quot;] for o in search_by_name(orders, &quot;Mari&quot;)] == [1, 3]
+
+</code></pre>
+</main>
+<pre id="toor" hidden>from search import search_by_name
+def test_byName():
+    orders = [{&quot;id&quot;: 1, &quot;name&quot;: &quot;Mari Mets&quot;}, {&quot;id&quot;: 2, &quot;name&quot;: &quot;Jaan Tamm&quot;}, {&quot;id&quot;: 3, &quot;name&quot;: &quot;Mari Kask&quot;}]
+    assert [o[&quot;id&quot;] for o in search_by_name(orders, &quot;Mari&quot;)] == [1, 3]
+</pre>
+<script>
+document.querySelectorAll('[data-tab]').forEach(function (nupp) {
+  nupp.addEventListener('click', function () {
+    document.querySelectorAll('[data-tab]').forEach(function (n) {
+      n.setAttribute('aria-selected', n === nupp ? 'true' : 'false');
+    });
+    document.getElementById('vaade').hidden = nupp.dataset.tab !== 'vaade';
+    document.getElementById('toor').hidden = nupp.dataset.tab !== 'toor';
+  });
+});
+</script>
+<script src="../../../../assets/nav.js"></script>
+</body>
+</html>

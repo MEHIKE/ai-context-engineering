@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI turvakaart</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+
+<h1>AI turvakaart</h1>
+<p class="lede">Turvakontroll AI-agendiga töötamisel: enne iga ülesannet, seadistuses ja siis, kui agent on eksinud.</p>
+<p class="allikas">Viimati uuendatud: 2026-12-25, versioon 2.</p>
+<p class="allikas">Allikad: OWASP LLM Top 10 2026 (LLM01, LLM03), Copilot CLI responsible-use leht, AAIF five runs. Kontrollitud 2026-12-23.</p>
+
+<h2>Iga ülesanne</h2>
+<ul class="checklist">
+  <li>☐ Mis sisendit agent loeb? Kas see on ebausaldusväärne (issue, PR kommentaar, veebileht, tööriista vastus, MCP kirjeldus)?</li>
+  <li>☐ Mis õigused tal on? Kas iga õigus on selle ülesande jaoks vajalik?</li>
+  <li>☐ Kas korraga on ebausaldusväärne sisend, tundlik andmed ja olekumuutmine või väline suhtlus? Kui jah, peab üks olema inimkinnitusega.</li>
+  <li>☐ Kas tegevus on pöördumatu (push, deploy, kustutamine, saladus)? Nõua inimkinnitust.</li>
+</ul>
+
+<h2>Seadistus</h2>
+<ul class="checklist">
+  <li>☐ Claude: deny reeglid kriitilistele käskudele ja failidele (nt <code>Read(./.env)</code>).</li>
+  <li>☐ Copilot CLI: <code>--allow-tool</code> kitsalt, <code>--allow-all</code> mitte kunagi kontrollimata repos.</li>
+  <li>☐ Režiim <code>assisted</code> ei garanteeri ohutust. Kontrolli taotlusi ise.</li>
+  <li>☐ Saladused ei ole juhendifailides. Ei <a href="../vaade/templates/CLAUDE.html"><code>CLAUDE.md</code></a>, ei <a href="../vaade/templates/copilot-instructions.html"><code>copilot-instructions.md</code></a>, ei agendis.</li>
+  <li>☐ Juhend ei ole piirang. Jõustamine: CI, branch protection, sandboxitud käivitus.</li>
+</ul>
+
+<h2>Kui agent on eksinud</h2>
+<ul class="checklist">
+  <li>☐ Tee kindlaks, mida ta puudutas (<code>git status</code>, <code>git diff</code>).</li>
+  <li>☐ Taasta töökoopia enne uut jooksu.</li>
+  <li>☐ Vaata, kas luba oli liiga lai, ja kitsenda seda.</li>
+</ul>
+
+<div class="next-step">
+  <p>Tagasi <a href="../lessons/0010-sisend-ja-oigused.html">õppetunni 0010</a> juurde. Load: <a href="permissions.html">load ja permissions</a>.</p>
+</div>
+
+<script src="../assets/nav.js"></script>
+</body>
+</html>

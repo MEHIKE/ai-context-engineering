@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dependency-review</title>
+<link rel="stylesheet" href="../../../../../assets/style.css">
+<script src="../../../../../assets/kujundus.js"></script>
+</head>
+<body>
+<!-- Genereeritud tools/md_vaade.py abil. Ära muuda käsitsi. -->
+<p class="allikas"><a href="../../../../../index.html">Avaleht</a> · <a href="../../../../index.html">Vaadatavad failid</a> · allikas: <code>templates/github/skills/dependency-review/SKILL.md</code></p>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" aria-selected="true" data-tab="vaade">Vaade</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="toor">Toorsisu</button>
+</div>
+<main id="vaade">
+<pre><code class="language-yaml">name: dependency-review
+description: Käi läbi sõltuvuste turvaalertid (Dependabot, Trivy). Iga alert saab otsuse ja ühilduvuse kontrolli. Kasuta, kui alert on avatud või skaneerimine näitab riskantset sõltuvust.
+</code></pre>
+<!-- Versioon: 1.1, 2026-12-25 -->
+
+<h1>dependency-review</h1>
+<p>Eeldus: <a href="../../../docs/stack/_template.html"><code>docs/stack.md</code></a> on olemas ja ehituse ning testide käsud töötavad.</p>
+<ol>
+<li>Kogu alertid. Dependabot: <code>[TÄIDA: alertide päringu käsk või GitHub Security vaade]</code>. Trivy: <code>[TÄIDA: skaneerimise käsk, nt trivy fs .]</code> või CI artefakt. Kirjuta nimekiri: pakett, praegune versioon, soovitatud versioon, raskusaste.</li>
+<li>Liigita iga alert. Otsene või kaudne sõltuvus? Kas kasutame haavatavat funktsiooni? Kas soovitatud versioon on major?</li>
+<li>Ühilduvus: loe <a href="../../../docs/stack/_template.html"><code>docs/stack.md</code></a>. Kui uus versioon nõuab uuemat keelt, raamistikku või teist sõltuvust, peata ja küsi.</li>
+<li>Uuenda üks sõltuvus korraga, eraldi muudatusena.</li>
+<li>Käivita ehitus ja testid: <code>[TÄIDA: ehituse käsk]</code>, <code>[TÄIDA: testide käsk]</code>. Kui miski ebaõnnestub, pööra muudatus tagasi ja ütle, mis ebaõnnestus.</li>
+<li>Skaneeri uuesti: <code>[TÄIDA: skaneerimise käsk]</code>. Alert peab kaduma.</li>
+<li>Vasta tabeliga: alert, otsus (uuendatud, jäetud, küsi), kontroll (väljund).</li>
+</ol>
+<p>Reeglid:</p>
+<ul>
+<li>Major-versiooni ei uuenda ilma küsimata.</li>
+<li>Ära vaigista alertit seadistusega ilma põhjuseta.</li>
+<li>Üks alert või üks sõltuvus korraga.</li>
+<li>Kui ühilduvus pole selge, ära arva. Küsi.</li>
+</ul>
+<p>Lõpus: kirjuta <a href="../../../HISTORY.html"><code>HISTORY.md</code></a>-sse üks rida, mis uuendati ja miks.</p>
+</main>
+<pre id="toor" hidden>---
+name: dependency-review
+description: Käi läbi sõltuvuste turvaalertid (Dependabot, Trivy). Iga alert saab otsuse ja ühilduvuse kontrolli. Kasuta, kui alert on avatud või skaneerimine näitab riskantset sõltuvust.
+---
+&lt;!-- Versioon: 1.1, 2026-12-25 --&gt;
+
+# dependency-review
+
+Eeldus: `docs/stack.md` on olemas ja ehituse ning testide käsud töötavad.
+
+1. Kogu alertid. Dependabot: `[TÄIDA: alertide päringu käsk või GitHub Security vaade]`. Trivy: `[TÄIDA: skaneerimise käsk, nt trivy fs .]` või CI artefakt. Kirjuta nimekiri: pakett, praegune versioon, soovitatud versioon, raskusaste.
+2. Liigita iga alert. Otsene või kaudne sõltuvus? Kas kasutame haavatavat funktsiooni? Kas soovitatud versioon on major?
+3. Ühilduvus: loe `docs/stack.md`. Kui uus versioon nõuab uuemat keelt, raamistikku või teist sõltuvust, peata ja küsi.
+4. Uuenda üks sõltuvus korraga, eraldi muudatusena.
+5. Käivita ehitus ja testid: `[TÄIDA: ehituse käsk]`, `[TÄIDA: testide käsk]`. Kui miski ebaõnnestub, pööra muudatus tagasi ja ütle, mis ebaõnnestus.
+6. Skaneeri uuesti: `[TÄIDA: skaneerimise käsk]`. Alert peab kaduma.
+7. Vasta tabeliga: alert, otsus (uuendatud, jäetud, küsi), kontroll (väljund).
+
+Reeglid:
+
+- Major-versiooni ei uuenda ilma küsimata.
+- Ära vaigista alertit seadistusega ilma põhjuseta.
+- Üks alert või üks sõltuvus korraga.
+- Kui ühilduvus pole selge, ära arva. Küsi.
+
+Lõpus: kirjuta `HISTORY.md`-sse üks rida, mis uuendati ja miks.
+</pre>
+<script>
+document.querySelectorAll('[data-tab]').forEach(function (nupp) {
+  nupp.addEventListener('click', function () {
+    document.querySelectorAll('[data-tab]').forEach(function (n) {
+      n.setAttribute('aria-selected', n === nupp ? 'true' : 'false');
+    });
+    document.getElementById('vaade').hidden = nupp.dataset.tab !== 'vaade';
+    document.getElementById('toor').hidden = nupp.dataset.tab !== 'toor';
+  });
+});
+</script>
+<script src="../../../../../assets/nav.js"></script>
+</body>
+</html>

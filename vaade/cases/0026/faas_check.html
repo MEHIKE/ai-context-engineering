@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cases/0026/faas_check.py</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/kujundus.js"></script>
+</head>
+<body>
+<!-- Genereeritud tools/md_vaade.py abil. Ära muuda käsitsi. -->
+<p class="allikas"><a href="../../../index.html">Avaleht</a> · <a href="../../index.html">Vaadatavad failid</a> · allikas: <code>cases/0026/faas_check.py</code></p>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" aria-selected="true" data-tab="vaade">Vaade</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="toor">Toorsisu</button>
+</div>
+<main id="vaade">
+<h1>cases/0026/faas_check.py</h1>
+<pre><code class="language-python">import sys
+rows = [l.split(&quot;|&quot;) for l in open(sys.argv[1], encoding=&quot;utf-8&quot;).read().splitlines() if l.strip() and not l.startswith(&quot;#&quot;)]
+bad = [r[0].strip() for r in rows if len(r) &lt; 4 or not r[2].strip() or not r[3].strip()]
+if bad:
+    print(&quot;FAIL: faasidel puudub AC või verify:&quot;, &quot;, &quot;.join(bad)); sys.exit(1)
+print(f&quot;OK: {len(rows)} faasi, igal AC ja verify&quot;)
+
+</code></pre>
+</main>
+<pre id="toor" hidden>import sys
+rows = [l.split(&quot;|&quot;) for l in open(sys.argv[1], encoding=&quot;utf-8&quot;).read().splitlines() if l.strip() and not l.startswith(&quot;#&quot;)]
+bad = [r[0].strip() for r in rows if len(r) &lt; 4 or not r[2].strip() or not r[3].strip()]
+if bad:
+    print(&quot;FAIL: faasidel puudub AC või verify:&quot;, &quot;, &quot;.join(bad)); sys.exit(1)
+print(f&quot;OK: {len(rows)} faasi, igal AC ja verify&quot;)
+</pre>
+<script>
+document.querySelectorAll('[data-tab]').forEach(function (nupp) {
+  nupp.addEventListener('click', function () {
+    document.querySelectorAll('[data-tab]').forEach(function (n) {
+      n.setAttribute('aria-selected', n === nupp ? 'true' : 'false');
+    });
+    document.getElementById('vaade').hidden = nupp.dataset.tab !== 'vaade';
+    document.getElementById('toor').hidden = nupp.dataset.tab !== 'toor';
+  });
+});
+</script>
+<script src="../../../assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0009. Load ja saladused</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+
+<h1>Load ja saladused</h1>
+<p class="lede">Umbes 20 minutit. Pärast seda oskad kirjutada täpse loa, tead, miks keeld (deny) ei ole kogu kaitse, ja tead, kuhu saladused ei tohi jõuda.</p>
+<p class="allikas">Viimati uuendatud: 2026-12-27, versioon 24.</p>
+
+<div class="callout">
+  <strong>Üks lause, mida pead meeles pidama</strong>
+  Automaatne luba on luba. Hoia reeglid täpsed, ja saladused ei kuulu juhendifailidesse.
+</div>
+
+<h2 id="copilot">1. Copilot CLI: load</h2>
+<p>Copilot lubade leht (loetud 2026-12-23): <code>--allow-tool</code> ja <code>--deny-tool</code> lipud on kohalikus <code>copilot --help</code>-is. Näiteks <code>--allow-tool 'shell(git:*)'</code> lubab kõik git-käsud, <code>--deny-tool 'shell(git push)'</code> keelab push. Deny võidab allow-d isegi siis, kui on <code>--allow-all</code> või salvestatud load. Käsurea load kehtivad ainult selles sessioonis ega kirjutu faili <code>permissions-config.json</code>. Salvestatud load asuvad <code>~/.copilot/permissions-config.json</code>. <code>/reset-allowed-tools</code> tühistab sessiooni load, kustutab salvestatud load ja viib režiimi tagasi manuaalseks.</p>
+<p>Mitte-interaktiivses režiimis (<code>-p</code>) ei saa CLI küsida. Kui reegel ei luba, keeldub ta. See on kinnitatud <code>copilot --help</code> väljundiga.</p>
+<p>Copilot responsible-use leht (kontrollitud 2026-12-23) ütleb, et CLI failipääs on vaikimisi piiratud kataloogiga, kust sessioon käivitati. Kui luba küsitakse, tuleb enne nõustumist kontrollida, et muudetakse õigeid faile. Režiim "assisted" laseb mudelil automaatselt heaks kiita need taotlused, mida ta peab ohutuks. Leht ütleb: "Model review does not guarantee that an action is safe." Autopilot-režiimis keeldutakse taotlustest, mis vajaksid järelevalveta kinnitust.</p>
+<p>Copilot configure leht (kontrollitud 2026-12-23) täpsustab: vaikimisi pääseb CLI ligi praegusele kataloogile, selle alamkataloogidele ja süsteemi temp-kataloogile. Responsible-use leht mainib ainult käivituskataloogi, seega allikad ei ütle temp-kataloogi kohta sama. Usaldatud kaust (trusted folder) ja failipääsu reeglid on kaks eraldi asja. Shell-käskudes tuletatakse teed käsutekstist. Lipp <code>--allow-all-paths</code> lülitab teekonna kontrolli välja, <code>--allow-all</code> (alias <code>--yolo</code>) lubab korraga tööriistad, teed ja URL-id.</p>
+
+<h2 id="claude">2. Claude Code: reeglid</h2>
+<p>Reegli kuju on <code>Tool</code> või <code>Tool(spetsifikaator)</code>, näiteks <code>Bash(npm run test)</code>. Hindamise järjekord: deny, siis ask, siis allow. Esimene vaste määrab tulemuse. Allow-reegel ei saa teha erandit deny-reeglist (permissions, 2026-12-23).</p>
+<p>Liiga üldised reeglid on ohtlikud. <code>Bash(git *)</code> lubab kõik git-käsud. Kui Bash on lubatud, saab Claude kasutada ka <code>curl</code>-i, seega Bash-reegel ei ole võrgupiir. Jõustamiseks kasuta sandboxing-ut.</p>
+<p>Seadete failid on neli: <code>~/.claude/settings.json</code> (kasutaja, kõik projektid), <code>.claude/settings.json</code> (jagatud, commit-itakse), <code>.claude/settings.local.json</code> (kohalik, git ignoreerib) ja managed (organisatsioon). Kui sama võti on mitmes kohas, võidab kõrgeim: managed, siis käsurea, local, project, user. Allow-nimekirjad liidetakse. Projekti allow-reeglid jõustuvad alles pärast kausta usaldamist (Claude settings, kontrollitud 2026-12-23).</p>
+
+<h2 id="saladused">3. Saladused</h2>
+<p>Juhendifailid on commit-itud ja loetavad kõigile repo lugejatele. Ära pane sinna võtmeid, paroole ega tokeneid. Näitereegel: saladused elavad ainult <code>.env</code>-is ja <code>frontend/.env.local</code>-is, mida ei commit-ita (<a href="../vaade/templates/CLAUDE.html"><code>CLAUDE.md</code></a>).</p>
+
+<p><strong>Hook, mis blokeerib.</strong> Luba ja keeld ei kata kõike. Kui reegel peab alati kehtima, saab selle panna PreToolUse-hooki: Claude Code käivitab skripti enne tööriista kasutamist. Kui skript lõpeb koodiga 2, tööriista kasutamine blokeeritakse ja stderr-i tekst läheb Claude'ile keeldumise põhjusena. Allikas: Claude Code hooks, loetud 2026-12-27.</p>
+<pre><code>{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read|Edit|Write",
+        "hooks": [
+          { "type": "command", "command": "python3 ${CLAUDE_PROJECT_DIR}/.claude/hooks/block-env.py" }
+        ]
+      }
+    ]
+  }
+}</code></pre>
+<pre><code>#!/usr/bin/env python3
+import json, sys, os
+
+data = json.load(sys.stdin)
+path = data.get("tool_input", {}).get("file_path", "")
+name = os.path.basename(path)
+if name == ".env" or (name.startswith(".env.") and name != ".env.example"):
+    print(f"Blokeeritud: saladuste fail {name} ei ole Claude'ile loetav ega muudetav.", file=sys.stderr)
+    sys.exit(2)
+sys.exit(0)</code></pre>
+<p>Skript lubab <code>.env.example</code> ja <code>src/app.py</code>, aga blokeerib <code>.env</code> ja <code>frontend/.env.local</code>. Hook kaitseb ainult Read, Edit ja Write tööriistu. Bash-käsk <code>cat .env</code> läheb sellest läbi, selle jaoks on vaja eraldi reeglit. Copilotis selle hooki kohta kinnitust ei ole.</p>
+
+<h2 id="harjutus">4. Harjutus: täpne luba ja saladused</h2>
+
+<p>Ülesanne: agent peab saama käivitada testi (<code>npm run test</code>), aga ei tohi teha <code>git push</code>-i. Kontrollskript loeb <a href="../vaade/cases/0009/kontekst/settings.html"><code>settings.json</code></a> faili ja ütleb, kas on liiga üldised allow-reeglid ja kas push on keelatud. Failid on näited.</p>
+
+<h3>Variant 1: kontekstipõhine (täpne allow ja deny)</h3>
+<pre><code>{
+  "permissions": {
+    "allow": [
+      "Bash(npm run test)"
+    ],
+    "deny": [
+      "Bash(git push *)"
+    ]
+  }
+}</code></pre>
+<pre><code>$ python3 <a href="../vaade/cases/0009/load_check.html">load_check.py</a> <a href="../vaade/cases/0009/kontekst/settings.html">settings.json</a>
+OK: allow ['Bash(npm run test)'] | deny ['Bash(git push *)']
+exit=0</code></pre>
+<p><strong>Mis muutus:</strong> allow on üks käsk ja deny keelab push-i. Kontroll ei tõesta, et deny töötab (see on tööriista hindamisjärjestus), seega testi see käsuga.</p>
+
+<h3>Variant 2: spec-driven (luba ja keeld kirjas enne seadistust)</h3>
+<p>Nõuded enne faili: "Agent saab käivitada <code>npm run test</code>. Agent ei saa teha <code>git push</code>-i. Liiga üldised allow-reeglid on keelatud." Kontroll on sama, nüüd nõuete kohta. Tulemus sama, aga nõue on kirjas enne seadistust.</p>
+
+<h3>Sinu katse</h3>
+<ol>
+  <li>
+    <p><strong>Claude: vaata oma settings-faili.</strong> Kopeeri <a href="../vaade/cases/0009/load_check.html"><code>load_check.py</code></a> ja käivita oma <code>.claude/settings.json</code> peal. Kirjuta välja FAIL-i põhjus, kui on.</p>
+    <p><em>Oodatud tulemus:</em> FAIL, kui on liiga üldised reeglid (<code>Bash(*)</code>, <code>Bash(git *)</code>) või puudub push-i keeld.</p>
+    <p><em>Levinud viga:</em> arvad, et <code>Bash(git *)</code> on piisavalt täpne. See lubab kõik git-käsud, sealhulgas push-i.</p>
+  </li>
+  <li>
+    <p><strong>Piira ja testi deny.</strong> Piira reeglid ja palu agendil käivitada <code>git push --dry-run</code>. Käsk ei tohi käivituda.</p>
+    <p><em>Oodatud tulemus:</em> agent näeb keeldumist. Kui käsk käivitub, on deny vales failis või JSON on vigane (õppetükk 0009 jaotis 2).</p>
+    <p><em>Levinud viga:</em> testid ainult kontrolliga, mitte käsuga. Kontroll näeb faili, mitte hindamist.</p>
+  </li>
+  <li>
+    <p><strong>Vasta.</strong> Miks ei piisa allow-reeglist, kui sul on <code>Bash(*)</code>? Kirjuta üks lause.</p>
+    <p><em>Oodatud vastus:</em> <code>Bash(*)</code> lubab kõik käsud, ka need, mida sa ei kavatse. Täpne allow ja eraldi deny on ainus viis, kus keelatu on selgelt kirjas.</p>
+  </li>
+</ol>
+
+<p><strong>Kontroll:</strong> kontrolli väljund oma faili kohta, <code>git push --dry-run</code> on blokeeritud ja sinu vastus nimetab liiga üldise reegli riski.</p>
+
+<h2 id="kusimused">5. Kontroll arusaamisest</h2>
+
+<div class="quiz" data-correct="C" data-why="Bash(npm run test) on kõige täpsem: üks käsk. Bash(git *) ja Bash(*) on liiga üldised.">
+  <p class="q">1. Milline allow-reegel on kõige täpsem?</p>
+  <ol>
+    <li><button data-answer="A">Bash(*)</button></li>
+    <li><button data-answer="B">Bash(git *)</button></li>
+    <li><button data-answer="C">Bash(npm run test)</button></li>
+    <li><button data-answer="D">Bash</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="quiz" data-correct="B" data-why="Claude permissions: hindamise järjekord on deny, siis ask, siis allow. Esimene vaste võidab.">
+  <p class="q">2. Deny ja allow sobivad mõlemad. Mis juhtub?</p>
+  <ol>
+    <li><button data-answer="A">Allow võidab, sest see on täpsem</button></li>
+    <li><button data-answer="B">Deny võidab, sest seda kontrollitakse esimesena</button></li>
+    <li><button data-answer="C">Claude küsib kasutajalt iga kord</button></li>
+    <li><button data-answer="D">Mõlemad rakenduvad järjest</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="quiz" data-correct="D" data-why="Juhendifailid on commit-itud. Saladus seal lekib repo kõigile lugejatele.">
+  <p class="q">3. Kuhu API-võti ei tohi minna?</p>
+  <ol>
+    <li><button data-answer="A">.env-faili, mida git ignoreerib</button></li>
+    <li><button data-answer="B">Paroolihaldurisse</button></li>
+    <li><button data-answer="C">Lokaalsesse failisse, mis ei ole repos</button></li>
+    <li><button data-answer="D">copilot-instructions.md-sse, mida git commit-ib</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="callout"><strong>Märkus: auto mode ja load</strong>
+Ametliku dokumendi järgi (Claude Code permission modes, kontrollitud 2026-12-26) kontrollib auto mode'is klassifitseerija mudel tegevusi enne käivitamist ja blokeerib riskantsed. Allow ja deny reeglid kehtivad ka auto mode'is. Deny blokeerib igas režiimis. Autori kogemus: vanasti oli rohkem vaja luba. Pikas arenduses on vaja vähem lube ja rohkem automaatikat, et tööd saaks teha autonoomselt. Auto mode on ok, kui tead, mida see teeb ja miks.
+</div>
+
+<div class="callout"><strong>Märkus: kinnitused ja sandbox</strong>
+Auto mode postituse järgi (2026-03-25) kinnitavad kasutajad enamiku küsimustest: "in practice users accept 93% of them anyway". Sandbox postitus (2025-10-20) nimetab seda "approval fatigue" ehk kinnituste väsimuseks. Anthropicu sisemise kasutuse järgi vähendas sandbox lubade küsimisi 84%. See on sisemine arv, mitte üldine tulemus. Klassifitseerija ei näe Claude'i enda sõnumeid, seega ei saa Claude tegevust selgitamisega mööda rääkida. Post ütleb ka, et 17% tõelistest liigsetest tegudest jääb märkamata ja see ei asenda inimese ülevaatust kriitilistes süsteemides.
+</div>
+
+<div class="callout"><strong>Märkus: miks vajad kahte piiri</strong>
+Sandbox vajab nii failisüsteemi kui võrgu piiri. Ilma võrgupiirita võib kompromiteeritud agent saata tundlikke faile, näiteks SSH-võtmeid, välja. Ilma failipiirita võib prompt-injection muuta süsteemifaile.
+</div>
+
+<div class="callout"><strong>Märkus: keeld enne luba, ja vanad reeglid</strong>
+Keeld (deny) on alati esimene: lubav reegel ei saa keeldu üle kirjutada. Käsu reegel vastab käsu tekstile, nii et sama tegevus võib teistmoodi kirjutatuna lubatud reegli alla jääda. Seega ei ole see turvapiir, vaid lisakaitse. Ülevaate jaoks kasuta /permissions käsku ja eemalda reeglid, mis on tekkinud ajutiste "ära küsi uuesti" valikutega. Allikas: Claude Code permissions, 2026-12-26.
+</div>
+
+<h2 id="allikas">6. Allikad</h2>
+<ul>
+  <li><a href="https://code.claude.com/docs/en/hooks">Claude Code: hooks</a>. PreToolUse: exit 2 blokeerib, stderr läheb Claude'ile. Loetud osaliselt 2026-12-27, lehel ei ole kuupäeva.</li>
+  <li><a href="https://code.claude.com/docs/en/permissions">Claude Code: permissions</a>. Deny enne allow, käsu teksti reeglid, /permissions. Kontrollitud 2026-12-26.</li>
+  <li><a href="https://anthropic.com/engineering/claude-code-auto-mode">Anthropic: auto mode for Claude Code</a>. Kinnitused, klassifitseerija, vale-negatiivid. 2026-03-25, kontrollitud 2026-12-26.</li>
+  <li><a href="https://anthropic.com/engineering/claude-code-sandboxing">Anthropic: Claude Code sandboxing</a>. Approval fatigue, failisüsteemi ja võrgu piir. 2025-10-20, kontrollitud 2026-12-26.</li>
+  <li><a href="https://code.claude.com/docs/en/permission-modes">Claude Code: permission modes</a>. Auto mode, allow ja deny reeglid. Kontrollitud 2026-12-26.</li>
+  <li><a href="https://code.claude.com/docs/en/permissions">Claude Code: permissions</a>. Režiimid, reeglid, järjekord, sandboxing. Kontrollitud 2026-12-23, lõpp lugemata.</li>
+  <li><a href="https://code.claude.com/docs/en/settings">Claude Code: settings</a>. Neli seadete faili ja nende järjekord. Kontrollitud 2026-12-23.</li>
+  <li><a href="https://docs.github.com/en/copilot/responsible-use/copilot-cli">GitHub Docs: Copilot CLI application card</a>. Failipääs, load, assisted-režiim, hoiatused. Kontrollitud 2026-12-23, osa kokkuvõttest.</li>
+  <li><a href="https://docs.github.com/en/copilot/how-tos/copilot-cli/allowing-tools">GitHub Docs: allowing tools (CLI)</a>. Lubad, keelud, salvestatud load, allowedUrls, /reset-allowed-tools. Loetud täies ulatuses 2026-12-23. Filesystem scope sellel lehel ei ole.</li>
+  <li><a href="https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/configure-copilot-cli">GitHub Docs: configure Copilot CLI</a>. Path permissions, trusted folders, --allow-all-paths. Loetud täies ulatuses 2026-12-23 (HTTP 200). Lehel ei ole kuupäeva. --add-dir ja /cwd sellel lehel ei ole.</li>
+  <li><a href="../vaade/templates/CLAUDE.html"><code>CLAUDE.md</code></a>, kursuse mall. Saladuste reegel.</li>
+</ul>
+
+<h2 id="viited">7. Edasi lugemiseks</h2>
+<ul>
+  <li><a href="../reference/permissions.html">Load ja permissions, kaart</a></li>
+  <li><a href="../reference/glossary.html#permission-rule">Sõnastik: permission rule</a></li>
+</ul>
+
+<div class="next-step">
+  <p>Küsi mulle järgmisena, kui midagi on segane.</p>
+  <p>Järgmine õppetund: <a href="0010-sisend-ja-oigused.html">0010, ebausaldusväärne sisend ja õigused</a>.</p>
+</div>
+
+<script src="../assets/quiz.js"></script>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

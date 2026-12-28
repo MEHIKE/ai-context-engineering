@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cases/0014/spec/run_features.py</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+<script src="../../../../assets/kujundus.js"></script>
+</head>
+<body>
+<!-- Genereeritud tools/md_vaade.py abil. Ära muuda käsitsi. -->
+<p class="allikas"><a href="../../../../index.html">Avaleht</a> · <a href="../../../index.html">Vaadatavad failid</a> · allikas: <code>cases/0014/spec/run_features.py</code></p>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" aria-selected="true" data-tab="vaade">Vaade</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="toor">Toorsisu</button>
+</div>
+<main id="vaade">
+<h1>cases/0014/spec/run_features.py</h1>
+<pre><code class="language-python">import json, subprocess
+features = json.load(open(&quot;feature-list.json&quot;))
+for f in features:
+    r = subprocess.run(f[&quot;verify&quot;], shell=True, capture_output=True)
+    f[&quot;passes&quot;] = (r.returncode == 0)
+    print(f'{f[&quot;id&quot;]}  passes={str(f[&quot;passes&quot;]).lower():5}  {f[&quot;kirjeldus&quot;]}')
+json.dump(features, open(&quot;feature-list.json&quot;, &quot;w&quot;), ensure_ascii=False, indent=2)
+
+</code></pre>
+</main>
+<pre id="toor" hidden>import json, subprocess
+features = json.load(open(&quot;feature-list.json&quot;))
+for f in features:
+    r = subprocess.run(f[&quot;verify&quot;], shell=True, capture_output=True)
+    f[&quot;passes&quot;] = (r.returncode == 0)
+    print(f&#x27;{f[&quot;id&quot;]}  passes={str(f[&quot;passes&quot;]).lower():5}  {f[&quot;kirjeldus&quot;]}&#x27;)
+json.dump(features, open(&quot;feature-list.json&quot;, &quot;w&quot;), ensure_ascii=False, indent=2)
+</pre>
+<script>
+document.querySelectorAll('[data-tab]').forEach(function (nupp) {
+  nupp.addEventListener('click', function () {
+    document.querySelectorAll('[data-tab]').forEach(function (n) {
+      n.setAttribute('aria-selected', n === nupp ? 'true' : 'false');
+    });
+    document.getElementById('vaade').hidden = nupp.dataset.tab !== 'vaade';
+    document.getElementById('toor').hidden = nupp.dataset.tab !== 'toor';
+  });
+});
+</script>
+<script src="../../../../assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plaani mall</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+
+<h1>Plaani mall</h1>
+<p class="lede">Kopeeri see failiks <a href="../vaade/templates/tasks/todo.html"><code>tasks/todo.md</code></a> (või spetsifikatsioonifailiks projekti <code>docs/</code> alla) enne esimest muudatust. Mall põhineb Claude Code best practices soovitusel: kirjuta spec failis, alusta värske sessiooniga, ja ehita "written definition of done" järgi.</p>
+<p class="allikas">Viimati uuendatud: 2026-12-27, versioon 2.</p>
+
+<p>Copilot CLI-s salvestab plaanirežiim (<code>/plan</code> või Shift+Tab) plaani faili <a href="../vaade/templates/docs/plans/_template.html"><code>plan.md</code></a> ja ootab kinnitust enne rakendamist. Kontrolli oma versiooni <code>/help</code>-iga (CLI best practices, 2026-12-23).</p>
+
+<h2>1. Eesmärk</h2>
+<p>Üks lause. Mis muutub, kui töö on tehtud.</p>
+
+<h2>2. Sees</h2>
+<ul>
+  <li>Täpsed nõuded, mida muudatus peab tegema.</li>
+  <li>Piirjuhud ja testid: iga nõude kohta vähemalt üks piirjuht ja test. Integratsioonitest, kui nõue puudutab mitut kihti.</li>
+</ul>
+
+<h2>3. Väljas</h2>
+<ul>
+  <li>Asjad, mida muudatus <em>ei tohi</em> puutuda. See hoiab agendi töö kitsana.</li>
+</ul>
+
+<h2>4. Sammud</h2>
+<p>Iga samm on tegevus ja kontroll. Kontroll on käsk, mis tagastab pass või fail.</p>
+<table>
+  <tr><th>#</th><th>Tegevus</th><th>Kontroll (verify)</th></tr>
+  <tr><td>1</td><td>Reprodutseeri viga testiga, mis ebaõnnestub</td><td><code>./gradlew :moodul:test --tests "KlassTest"</code> ebaõnnestub enne parandust</td></tr>
+  <tr><td>2</td><td>…</td><td>…</td></tr>
+</table>
+
+<h2>5. Valmisolek (definition of done)</h2>
+<ul>
+  <li>Kõik sammud on kontrollitud, väljund on lisatud.</li>
+  <li>Iga nõue on realiseeritud ja iga servajuht on testitud (Claude best practices: spec review).</li>
+  <li>Reviewer on lugenud muudatuse ilma, et ta oleks seda kirjutanud.</li>
+</ul>
+
+<h2>6. Lahtised otsused</h2>
+<ul>
+  <li>Küsimused, mis tuleb enne tööd kinnitada. Ära lahenda neid vaikimisi.</li>
+</ul>
+
+<div class="next-step">
+  <p>Tagasi <a href="../lessons/0004-plaan-enne-koodi.html">õppetunni 0004</a> juurde. Kontrollnimekiri: <a href="verification-checklist.html">verifitseerimine</a>.</p>
+</div>
+
+<script src="../assets/nav.js"></script>
+</body>
+</html>

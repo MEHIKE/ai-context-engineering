@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plaan: [PEALKIRI]</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+<script src="../../../../assets/kujundus.js"></script>
+</head>
+<body>
+<!-- Genereeritud tools/md_vaade.py abil. Ära muuda käsitsi. -->
+<p class="allikas"><a href="../../../../index.html">Avaleht</a> · <a href="../../../index.html">Vaadatavad failid</a> · allikas: <code>templates/docs/plans/_template.md</code></p>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" aria-selected="true" data-tab="vaade">Vaade</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="toor">Toorsisu</button>
+</div>
+<main id="vaade">
+<h1>Plaan: [PEALKIRI]</h1>
+<p>Fail: <a href="_template.html"><code>docs/plans/AAAA-KK-PP-lühinimi.md</code></a>. Kuupäev: [KUUPÄEV]. Versioon: 1. Staatus: mustand, kinnitatud, valmis või katkestatud.</p>
+<p>Pilet: [PILETI-ID], pileti versioon: [N] (<code>docs/tickets/[PILETI-ID].md</code>). Kui pilet ei ole, kustuta rida.</p>
+<p>Muudatused: kinnitatud plaani muutmisel tõsta versioon ja lisa rida [versioon, kuupäev, mis muutus].</p>
+<h2>Eesmärk</h2>
+<p>[Üks lõik: mis muutub ja miks.]</p>
+<h2>Tee ja põhjus</h2>
+<p>[kontekstipõhine / bugi / spec-driven] ja põhjus ühe reaga.</p>
+<h2>Edu kriteerium</h2>
+<p>[Mis peab olema tõsi, et töö on valmis. Käsk või nähtav tulemus.]</p>
+<h2>Eeldused ja otsused</h2>
+<ul>
+<li>[Eeldus] (kinnitatud: jah või ei)</li>
+</ul>
+<h2>Piirjuhud ja testid</h2>
+<p>Iga AC kohta vähemalt üks piirjuht ja test. Integratsioonitest, kui AC puudutab mitut kihti (andmebaas, API, failid, moodulid). Plaan on puudulik, kui piirjuht või vajalik integratsioonitest puudub.</p>
+<table>
+<thead>
+<tr>
+<th>AC</th>
+<th>Piirjuht (mis võib valesti minna)</th>
+<th>Test</th>
+<th>Tase</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>[AC 1]</td>
+<td>[tühi sisend]</td>
+<td>[testi nimi]</td>
+<td>unit</td>
+</tr>
+<tr>
+<td>[AC 1]</td>
+<td>[puuduv väärtus, tõstutundlikkus]</td>
+<td>[testi nimi]</td>
+<td>unit</td>
+</tr>
+<tr>
+<td>[AC 2]</td>
+<td>[mitme kihi tee: andmed, API, vastus]</td>
+<td>[testi nimi]</td>
+<td>integratsioon</td>
+</tr>
+</tbody>
+</table>
+<h2>Omanikud</h2>
+<p>Üks fail, üks omanik. Lubamatud muudatused kontrollib <code>tools/check-owners.sh</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Fail</th>
+<th>Omanik (agent)</th>
+<th>Märkus</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>[fail]</code></td>
+<td>implementer</td>
+<td>ainult see agent muudab seda</td>
+</tr>
+</tbody>
+</table>
+<h2>Sammud</h2>
+<p>Vorm: <code>- [ ] S1 [samm] → omanik: [agent] → verify: [käsk]</code>. Valmis: <code>- [x] COMPLETED [kuupäev] S1 ...</code>. Ebaõnnestunud: <code>- [!] FAILED S1 ...</code>.</p>
+<ul>
+<li>[ ] S1 [Samm] → omanik: [agent] → verify: [käsk või nähtav tulemus]</li>
+<li>[ ] S2 [Samm] → omanik: [agent] → verify: [käsk]</li>
+</ul>
+<h2>Edenemine</h2>
+<p>Järgmine samm: [S1]
+Viimati: [kuupäev, samm, verify tulemus]</p>
+<h2>Riskid</h2>
+<ul>
+<li>[Risk] → [kuidas kontrollitakse]</li>
+</ul>
+<h2>Mis ei sisaldu (Not included)</h2>
+<ul>
+<li>[Mida selles ülesandes ei tehta]</li>
+</ul>
+<h2>Kinnitus (Confirmation)</h2>
+<p>[Kinnitaja, kuupäev, plaani versioon. Kui puudub, jäta tühjaks. Arendust ei alustata ilma selleta.]</p>
+<h2>Tulemus</h2>
+<ul>
+<li>Otsus: [kontekstipõhine / bugi / spec-driven] ja põhjus.</li>
+<li>Failid: [fail, loodud või muudetud, mis tehti]</li>
+<li>Verify: [käsk ja tulemus]</li>
+<li>Ülevaade: [APPROVE või CHANGES REQUESTED, ringide arv]</li>
+<li>Ajakulu: [etapp ja aeg], kokku: [aeg, ilma kinnituse ootamiseta]</li>
+<li>Mudel: [etapp: mudel]</li>
+<li>Tokenid: [kui teada, muidu "ei ole teada"]</li>
+<li>Käivitamine: [käsud <a href="../stack/_template.html"><code>docs/stack.md</code></a>-st]</li>
+<li>Küsimused: [küsi-punktid või "puuduvad"]</li>
+</ul>
+</main>
+<pre id="toor" hidden># Plaan: [PEALKIRI]
+
+Fail: `docs/plans/AAAA-KK-PP-lühinimi.md`. Kuupäev: [KUUPÄEV]. Versioon: 1. Staatus: mustand, kinnitatud, valmis või katkestatud.
+
+Pilet: [PILETI-ID], pileti versioon: [N] (`docs/tickets/[PILETI-ID].md`). Kui pilet ei ole, kustuta rida.
+
+Muudatused: kinnitatud plaani muutmisel tõsta versioon ja lisa rida [versioon, kuupäev, mis muutus].
+
+## Eesmärk
+[Üks lõik: mis muutub ja miks.]
+
+## Tee ja põhjus
+[kontekstipõhine / bugi / spec-driven] ja põhjus ühe reaga.
+
+## Edu kriteerium
+[Mis peab olema tõsi, et töö on valmis. Käsk või nähtav tulemus.]
+
+## Eeldused ja otsused
+- [Eeldus] (kinnitatud: jah või ei)
+
+## Piirjuhud ja testid
+Iga AC kohta vähemalt üks piirjuht ja test. Integratsioonitest, kui AC puudutab mitut kihti (andmebaas, API, failid, moodulid). Plaan on puudulik, kui piirjuht või vajalik integratsioonitest puudub.
+
+| AC | Piirjuht (mis võib valesti minna) | Test | Tase |
+|----|-----------------------------------|------|------|
+| [AC 1] | [tühi sisend] | [testi nimi] | unit |
+| [AC 1] | [puuduv väärtus, tõstutundlikkus] | [testi nimi] | unit |
+| [AC 2] | [mitme kihi tee: andmed, API, vastus] | [testi nimi] | integratsioon |
+
+## Omanikud
+Üks fail, üks omanik. Lubamatud muudatused kontrollib `tools/check-owners.sh`.
+
+| Fail | Omanik (agent) | Märkus |
+|------|----------------|--------|
+| `[fail]` | implementer | ainult see agent muudab seda |
+
+## Sammud
+Vorm: `- [ ] S1 [samm] → omanik: [agent] → verify: [käsk]`. Valmis: `- [x] COMPLETED [kuupäev] S1 ...`. Ebaõnnestunud: `- [!] FAILED S1 ...`.
+
+- [ ] S1 [Samm] → omanik: [agent] → verify: [käsk või nähtav tulemus]
+- [ ] S2 [Samm] → omanik: [agent] → verify: [käsk]
+
+## Edenemine
+Järgmine samm: [S1]
+Viimati: [kuupäev, samm, verify tulemus]
+
+## Riskid
+- [Risk] → [kuidas kontrollitakse]
+
+## Mis ei sisaldu (Not included)
+- [Mida selles ülesandes ei tehta]
+
+## Kinnitus (Confirmation)
+[Kinnitaja, kuupäev, plaani versioon. Kui puudub, jäta tühjaks. Arendust ei alustata ilma selleta.]
+
+## Tulemus
+- Otsus: [kontekstipõhine / bugi / spec-driven] ja põhjus.
+- Failid: [fail, loodud või muudetud, mis tehti]
+- Verify: [käsk ja tulemus]
+- Ülevaade: [APPROVE või CHANGES REQUESTED, ringide arv]
+- Ajakulu: [etapp ja aeg], kokku: [aeg, ilma kinnituse ootamiseta]
+- Mudel: [etapp: mudel]
+- Tokenid: [kui teada, muidu &quot;ei ole teada&quot;]
+- Käivitamine: [käsud `docs/stack.md`-st]
+- Küsimused: [küsi-punktid või &quot;puuduvad&quot;]
+</pre>
+<script>
+document.querySelectorAll('[data-tab]').forEach(function (nupp) {
+  nupp.addEventListener('click', function () {
+    document.querySelectorAll('[data-tab]').forEach(function (n) {
+      n.setAttribute('aria-selected', n === nupp ? 'true' : 'false');
+    });
+    document.getElementById('vaade').hidden = nupp.dataset.tab !== 'vaade';
+    document.getElementById('toor').hidden = nupp.dataset.tab !== 'toor';
+  });
+});
+</script>
+<script src="../../../../assets/nav.js"></script>
+</body>
+</html>

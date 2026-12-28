@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0026. Suur migratsioon spec-kit'iga: faasid, characterization testid, moodulid</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+
+<h1>Suur migratsioon spec-kit'iga: faasid, characterization testid, moodulid</h1>
+<p class="lede">Umbes 25 minutit lugemist ja harjutust. Pärast seda oskad jagada suure migratsiooni faasideks, kirjutada iga faasi acceptance criteria ja verify-käsuga, valida agendid ning tead, millal üks prompt ei piisa.</p>
+<p class="allikas">Viimati uuendatud: 2026-12-27, versioon 13.</p>
+
+<div class="callout">
+  <strong>Üks lause, mida pead meeles pidama</strong>
+  Suur migratsioon ei ole üks spec ega üks prompt. See on järjestikused faasid, kus iga faas lõpeb rohelise verify-ga ja kirjutatud acceptance criteria'ga.
+</div>
+
+<h2 id="nAide">1. Näide ja miks see on raske</h2>
+<p>Illustratsioon (meie näide, mitte kellegi reaalne projekt): rakendus on Java 8, ilma Springita, vanade teekidega. Eesmärk on Spring Boot 4.2 ja Java 25.</p>
+<p>Üks kontroll, mis ei ole kohe ilmne: Spring Boot 4.1.3 nõuab Java 17 või uuemat (kontrollitud 2026-12-23, <a href="https://docs.spring.io/spring-boot/4.1/system-requirements.html">4.1 nõuded</a>). Java 8 peal Spring Boot 4 ei käivitu. Seega on Java 17 vahesamm kohustuslik.</p>
+
+<h2 id="otsus">2. Otsustusreegel: kui suur on töö</h2>
+<table>
+  <tr><th>Suurus</th><th>Näide</th><th>Mis kasutada</th></tr>
+  <tr><td>Väike</td><td>Üks fail või funktsioon, selge AC</td><td>Üks prompt ja verify-käsk</td></tr>
+  <tr><td>Keskmine</td><td>Mitu faili, üks moodul</td><td>Lühike spec (EARS, <a href="0020-spec-kirjutamine.html">0020</a>) ja ülesanded</td></tr>
+  <tr><td>Suur</td><td>Raamistik, versioon, mitu moodulit</td><td>Migratsiooni spec faasidega, lead, implementerid, reviewer</td></tr>
+</table>
+
+<h2 id="faasid">3. Faasid</h2>
+<p>Ettepanek. Iga faas on oma spec või plaani samm, oma AC-d ja oma verify-käsk.</p>
+<ol>
+  <li><strong>Baseline.</strong> Praegune build ja testid on rohelised praeguse JDK-ga. Kui ei ole, parandatakse see enne migratsiooni eraldi muudatusena.</li>
+  <li><strong>Characterization testid.</strong> Lukusta praegune käitumine (vt allpool).</li>
+  <li><strong>Java tõus.</strong> 8, 17, 21, 25. Iga samm eraldi, testidega. Java 17 on vajalik Spring Boot 4 jaoks.</li>
+  <li><strong>Raamistiku kiht.</strong> Spring Boot starter, auto-config, võrdlus vana teegiga.</li>
+  <li><strong>Moodulite kaupa.</strong> Üks moodul korraga, vana ja uus kõrvuti (strangler). Iga moodul oma ülesanne.</li>
+  <li><strong>Lõpp.</strong> Vanad teegid eemaldatud, dependency-kontroll, CI roheline.</li>
+</ol>
+
+<h2 id="characterization">4. Characterization testid</h2>
+<p>Enne muudatust kirjuta testid praeguse käitumise kohta. Need ütlevad: "see on praegu nii", ka siis, kui praegune käitumine on vale. Salvesta oodatud väljund. Need testid on migratsiooni AC.</p>
+<p><strong>Hoiatus.</strong> Ära paranda vigu samal ajal, kui migreerid. Vea parandus on eraldi muudatus ja eraldi commit. Muidu ei tea, kumb muudatus testi murdis.</p>
+
+<h2 id="ac">5. Acceptance criteria</h2>
+<p>Iga AC on mõõdetav ja sellel on verify-käsk. Näide:</p>
+<pre><code>R1. Build ja testid lõpevad JDK 25-l väljumiskoodiga 0.
+R2. Testide arv ei vähene. Ükski test ei ole keelatud ega eemaldatud.
+R3. Endpoint X vastus on sama, mis characterization testis.
+R4. Koodis ei ole javax.* importe. Kontroll: grep-käsk, mis tagastab tühja väljundi.
+R5. Spring Boot versioon on fikseeritud build-failis ja vastab stack-failile.</code></pre>
+<p>Mall: <a href="../vaade/templates/docs/specs/migratsioon-template.html"><code>templates/docs/specs/migratsioon-template.md</code></a>. Stack-i mall: <a href="../vaade/templates/docs/stack/_template.html"><code>templates/docs/stack/_template.md</code></a> (vt <a href="0022-tuhi-projekt-stack-ja-alus.html">0022</a>).</p>
+
+<h2 id="agendid">6. Agendid</h2>
+<ul>
+  <li><strong>Suur töö:</strong> lead koostab faaside plaani ja omanikud (<a href="../vaade/templates/docs/lead/LEAD.html"><code>docs/lead/LEAD.md</code></a>). Igale moodulile implementer oma worktree'is. Reviewer pärast iga faasi. Vt <a href="0016-lead-ja-failid.html">0016</a>.</li>
+  <li><strong>Väike töö:</strong> üks agent ja verify. Lead ei ole vajalik.</li>
+  <li><strong>Reegel:</strong> "valmis" ei lähe arvesse ilma verify-väljundita ja reviewer APPROVE-ta. Vt <a href="0025-spec-kit-workflow.html">0025</a>, jaotis 11 (valmisdefinitsioon).</li>
+</ul>
+
+<h2 id="piirid">7. Piirid</h2>
+<ul>
+  <li><strong>Alati tee:</strong> käivita verify pärast iga muudatust.</li>
+  <li><strong>Küsi enne:</strong> uue teegi lisamist või versioonihüpet, mis muudab API-d.</li>
+  <li><strong>Ära tee iial:</strong> testi eemaldamist ega keelamist, et verify rohelineks saada. Vt <a href="0014-pikad-ulesanded.html">0014</a> (passes).</li>
+</ul>
+
+<h2 id="kontekst">8. Kontekstipõhine variant (ilma spec-kit'ita)</h2>
+<p>Kontekstipõhine variant (plaan docs/plans kaustas, feature-nimekiri passes, lead, implementerid, reviewer) on eraldi õppetükis <a href="0018-kontekst-suur-migratsioon.html">0018</a>. See õppetükk käsitleb ainult spec-kit'i varianti.</p>
+
+<h2 id="harjutus">9. Harjutus: faasid, mis ei jää pooleli</h2>
+
+<p>Ülesanne: suur migratsioon (Java 8 kuni 25, raamistik, moodulid) jagatakse faasideks, igal faasil AC ja verify. Faasikontroll loeb faasitabelit. Spec-variandis käivitatakse ka golden test. Failid on näited.</p>
+
+<h3>Variant 1: kontekstipõhine (liiga suur faas, siis viis faasi)</h3>
+<p>Üks faas "Java 8 kuni 25" ilma AC-ta ja verify-ta:</p>
+<pre><code>$ python3 <a href="../vaade/cases/0026/faas_check.html">faas_check.py</a> <a href="../vaade/cases/0026/kontekst/faasid.html">faasid.txt</a>
+FAIL: faasidel puudub AC või verify: Java 8 -&gt; 25
+exit=1</code></pre>
+<p>Viis faasi, igaühel AC ja verify:</p>
+<pre><code>Baseline | testid rohelised | AC R1 | mvn -q verify
+Characterization | golden fail olemas | AC R1 | pytest -q tests/golden
+Java 17 | kompileerub 17 vastu | AC R2 | mvn -q verify
+Raamistiku kiht | starter lisatud | AC R3 | mvn dependency:tree | grep starter
+Moduul X | vana ja uus kõrvuti | AC R4 | pytest -q tests/moduleX
+
+$ python3 <a href="../vaade/cases/0026/faas_check.html">faas_check.py</a> <a href="../vaade/cases/0026/kontekst/faasid.html">faasid.txt</a>
+OK: 5 faasi, igal AC ja verify</code></pre>
+<p><strong>Mis muutus:</strong> iga faas on ühe muutuse kontrollitav samm ja viga tuleb välja faasis, mitte lõpus. "Java 8 kuni 25" on lõppseis, mitte faas.</p>
+
+<h3>Variant 2: spec-driven (golden test käivitatud)</h3>
+<p>Characterization faasi verify on päris golden test, mis on rohelisena käivitatud:</p>
+<pre><code>$ python3 -m pytest -q <a href="../vaade/cases/0026/spec/tests/test_golden.html">tests/test_golden.py</a>
+1 passed in 0.00s</code></pre>
+<p><strong>Mis muutus:</strong> characterization test ei ole kirjeldus, vaid käivitatav kontroll. Kui migratsioon muudab vastust, peab see test punaseks minema.</p>
+
+<h3>Sinu katse</h3>
+<ol>
+  <li>
+    <p><strong>Käivita faasikontroll oma tabeliga.</strong> Kopeeri <a href="../vaade/cases/0026/faas_check.html"><code>faas_check.py</code></a> ja oma faasitabel. Kirjuta välja FAIL-id.</p>
+    <p><em>Oodatud tulemus:</em> faas ilma AC-ta või verify-ta annab FAIL. Kui OK, kontrolli, et verify on käsk, mida saab käivitada.</p>
+    <p><em>Levinud viga:</em> kirjutad verify-ks "töötab". Kontroll näeb, et väli on täidetud, mitte et see on kontroll.</p>
+  </li>
+  <li>
+    <p><strong>Käivita golden test.</strong> Salvesta vastus fail, kirjuta test, mis võrdleb, ja käivita see enne muudatust. Muuda vastust tahtlikult ja vaata, kas test läheb punaseks.</p>
+    <p><em>Oodatud tulemus:</em> roheline enne, punane pärast tahtlikku muutust.</p>
+    <p><em>Levinud viga:</em> golden test ei muutu punaseks, sest võrdled ainult osa vastusest.</p>
+  </li>
+  <li>
+    <p><strong>Vasta.</strong> Miks ei tohi faas "Java 17" sisaldada ka raamistiku muutust? Kirjuta üks lause.</p>
+    <p><em>Oodatud vastus:</em> kaks muutust koos on raskem kontrollida. Kui faas ebaõnnestub, ei tea sa, kumb muutus on süüdi.</p>
+  </li>
+</ol>
+
+<p><strong>Kontroll:</strong> faasikontrolli väljund variandi 1 kohta, golden testi punane ja roheline väljund ning sinu vastus nimetab kahe muutuse riski.</p>
+
+<h2 id="kusimused">10. Kontroll arusaamisest</h2>
+
+<div class="quiz" data-correct="D" data-why="Jaotis 3: iga faas on oma spec või plaani samm, oma AC-d ja oma verify-käsk.">
+  <p class="q">1. Mis peab igal migratsiooni faasil spec-kit'i kujul olema?</p>
+  <ol>
+    <li><button data-answer="A">Ainult kood, testid tuleb hiljem</button></li>
+    <li><button data-answer="B">Üks suur PR kõigi moodulite kohta</button></li>
+    <li><button data-answer="C">Ainult ADR, ilma spec-ita</button></li>
+    <li><button data-answer="D">Oma spec või plaani samm, oma AC-d ja oma verify-käsk</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="quiz" data-correct="B" data-why="Spring Boot 4.1.3 nõuab Java 17 või uuemat (4.1 nõuete leht). Java 8 peal see ei käivitu, seega on Java 17 vahesamm.">
+  <p class="q">2. Miks ei saa Java 8 pealt otse Spring Boot 4-le minna?</p>
+  <ol>
+    <li><button data-answer="A">Java 8 on liiga uus</button></li>
+    <li><button data-answer="B">Spring Boot 4.1 nõuab Java 17 või uuemat</button></li>
+    <li><button data-answer="C">Maven ei toeta Java 8-t</button></li>
+    <li><button data-answer="D">Spring Boot 4 ei kasuta JVM-i</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="quiz" data-correct="A" data-why="Jaotis 4, hoiatus: vea parandus on eraldi muudatus ja eraldi commit. Muidu ei tea, kumb muudatus testi murdis.">
+  <p class="q">3. Miks ei paranda sa vea parandust samal ajal, kui migreerid?</p>
+  <ol>
+    <li><button data-answer="A">Muidu ei tea, kumb muudatus testi murdis</button></li>
+    <li><button data-answer="B">Characterization testid ei tööta parandatud koodiga</button></li>
+    <li><button data-answer="C">Vea parandus on keelatud, kuni AC-d ei ole kirjas</button></li>
+    <li><button data-answer="D">Java tõus nõuab, et kood oleks enne vigadeta</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<h2 id="allikas">11. Allikad</h2>
+<ul>
+  <li><a href="https://docs.spring.io/spring-boot/4.1/system-requirements.html">Spring Boot 4.1 system requirements</a>. Kontrollitud 2026-12-23: Java 17+, Spring Framework 7.0.11+, Maven 3.6.3+, Gradle 8.14+.</li>
+  <li><a href="https://spring.io/blog/2026/11/19/spring-boot-4-2-0-available-now/">Spring Boot 4.2.0 blog</a>. Kontrollitud 2026-12-23: välja antud 19.11.2026. 4.2 nõuete lehte ei loetud.</li>
+  <li>Faaside ja characterization testide lähenemine on praktika, mitte meie kontrollitud uuring. Strangler-muster (vana süsteemi asendamine järk-järgult) on tuntud migratsioonimuster.</li>
+</ul>
+
+<h2 id="viited">12. Edasi lugemiseks</h2>
+<ul>
+  <li><a href="0022-tuhi-projekt-stack-ja-alus.html">0022, tühi projekt: stack ja alus</a></li>
+  <li><a href="0014-pikad-ulesanded.html">0014, pikad ülesanded</a></li>
+  <li><a href="0016-lead-ja-failid.html">0016, lead ja failid</a></li>
+  <li><a href="0020-spec-kirjutamine.html">0020, spec kirjutamine</a></li>
+  <li><a href="0024-spec-kit-versioonid-ja-hooldus.html">0024, versioonid ja hooldus</a></li>
+  <li><a href="../reference/spec-driven.html">Spec-driven arendus: juhend</a>. Mõisted ja võrdlus.</li>
+  <li><a href="../reference/katsetused.html">Katsete register</a>. Spec-kit'i katsed ja tulemused.</li>
+</ul>
+
+<div class="next-step">
+  <p>Küsi mulle järgmisena, kui midagi on segane.</p>
+  <p>Järgmine õppetund: <a href="0027-pilet-plaaniks.html">0027, pilet plaaniks: ticket-plan praktikas</a>.</p>
+</div>
+
+<script src="../assets/quiz.js"></script>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

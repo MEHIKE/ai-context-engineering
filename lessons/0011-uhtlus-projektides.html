@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0011. Ühtlus projektides</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+
+<h1>Ühtlus projektides</h1>
+<p class="lede">Umbes 15 minutit. Pärast seda oskad hoida mitut repot ühtsena ja leida drifti kontrolliga, mitte mälu järgi.</p>
+<p class="allikas">Viimati uuendatud: 2026-12-26, versioon 9.</p>
+
+<div class="callout">
+  <strong>Üks lause, mida pead meeles pidama</strong>
+  Üks allikas toidab mitut repot. Drift leitakse kontrolliga, mitte mälu järgi.
+</div>
+
+<h2 id="seade">1. Meie seade</h2>
+<p>Allikas on kursuse mall <code>templates/claude/agents/</code> (11 agenti). Copilot koopia on <code>templates/github/agents/</code> samade rollidega, failinimega <code>*.agent.md</code>. Kursuses ei ole sünkroonimisskripti. Sünkroonimine peab kopeerima ja teisendama nime (<code>.md</code> → <code>.agent.md</code>) ning jätma kontrolli, mis näitab lahknemist. Näitekontroll on <a href="../vaade/cases/0011/drift_check.html"><code>cases/0011/drift_check.sh</code></a>.</p>
+
+<h2 id="drift">2. Drift: näide</h2>
+<p>Oletame, et tiim nimetab Claude poolel agendi <code>analyst</code> ümber <code>analyzer</code>-iks ja unustab Copilot poole. Mõlemal poolel on siis sama arv agente, nii et arvude põhine kontroll läbib. Nimede võrdlus ei läbi. Drift ilmub alles siis, kui keegi kutsub agenti, mida teine pool enam ei tunne.</p>
+
+<h2 id="kontroll">3. Kontroll pärast sünkroonimist</h2>
+<p>Täielik nimekiri on <a href="../reference/sync-checklist.html">sünkroonimise kontrollnimekirjas</a>. Põhilised: agendite arv, <code>tools</code> rida igal agendil, <code>model</code> rida on igal agendil oma tööriista järgi valitud (ID-d ei kopeeru tööriistade vahel), ei ole võõraid sõnu, <code>git status</code> näitab ainult sünkroonitud faile.</p>
+
+<h2 id="skript-ei-tee">4. Mida skript ei tee</h2>
+<ul>
+  <li><strong>Ei kustuta vanu koopiaid.</strong> Kui agent eemaldatakse Claude poolelt, jääb vana Copilot koopia alles. Kustuta käsitsi.</li>
+  <li><strong>Ei commit-i.</strong> Muudatused on untracked või modified, sina vaatad diffi.</li>
+  <li><strong>Ei puuduta vanu projekte.</strong> Need hooldatakse käsitsi.</li>
+</ul>
+
+
+<h2 id="harjutus">5. Harjutus: kaks komplekti, mis peavad olema samad</h2>
+
+<p>Ülesanne: Claude (<code>claude/agents/</code>) ja Copilot (<code>github/agents/</code>) agendikomplekt peavad olema samad. Kontrollskript võrdleb nimesid, mitte ainult arve. Failid on näited.</p>
+
+<h3>Variant 1: kontekstipõhine (kopeeri ja kontrolli nimesid)</h3>
+<p>Copilot kaust tehakse Claude kausta koopiana ja kontroll võrdleb nimesid:</p>
+<pre><code>$ ./<a href="../vaade/cases/0011/drift_check.html">drift_check.sh</a> kontekst
+arvud: claude=3 github=3
+OK: nimed ühtivad
+exit=0</code></pre>
+<p>Kui keegi nimetab ühe agendi ümber käsitsi (<code>analyst</code> → <code>analyzer</code>), arvud jäävad samaks, aga kontroll näeb erinevust:</p>
+<pre><code>$ ./<a href="../vaade/cases/0011/drift_check.html">drift_check.sh</a> kasitsi
+arvud: claude=3 github=3
+DRIFT: nimed erinevad
+1c1
+&lt; analyst
+---
+&gt; analyzer
+exit=1</code></pre>
+<p><strong>Mis muutus:</strong> arvude võrdlus oleks läbinud, nimede võrdlus mitte. Claude pool kutsub agenti <code>analyst</code>, mida Copilot pool ei tunne.</p>
+
+<h3>Variant 2: spec-driven (kontroll enne sünkroonimist)</h3>
+<p>Allikas on Claude kaust. Enne Copilot kausta muutmist käivitatakse kontroll ja sünkroonimine tehakse ainult siis, kui kontroll on roheline. Tulemus on variant 1 oma, aga kontroll käivitub enne, mitte pärast.</p>
+
+<h3>Sinu katse</h3>
+<ol>
+  <li>
+    <p><strong>Käivita kontroll oma komplektiga.</strong> Kopeeri <a href="../vaade/cases/0011/drift_check.html"><code>drift_check.sh</code></a> ja käivita see oma Claude ja Copilot kaustade peal. Muuda Copilot poolel ühe agendi nime ja käivita uuesti.</p>
+    <p><em>Oodatud tulemus:</em> arvud võivad olla samad, aga <code>DRIFT: nimed erinevad</code> ja exit 1.</p>
+    <p><em>Levinud viga:</em> vaatad ainult arve. Arvud on samad, kui üks agent on lisatud ja teine kustutatud.</p>
+  </li>
+  <li>
+    <p><strong>Paranda ja käivita uuesti.</strong> Muuda nimi tagasi ja käivita kontroll. Seejärel lisa uus agent ainult Claude poolele ja käivita uuesti.</p>
+    <p><em>Oodatud tulemus:</em> OK, siis DRIFT, kui lisasid ainult ühele poolele. Kontroll peab nägema mõlemat.</p>
+  </li>
+  <li>
+    <p><strong>Vasta.</strong> Kui Claude kutsub agenti <code>analyst</code>, aga Copilot poolel on <code>analyzer</code>, mis juhtub kasutajaga? Kirjuta üks lause.</p>
+    <p><em>Oodatud vastus:</em> Claude ei leia agenti või leiab valesti, ja kasutaja saab vea või vale tulemuse. Viga ilmub ülesande ajal, mitte enne.</p>
+  </li>
+</ol>
+
+<p><strong>Kontroll:</strong> kontrolli väljund kahe komplektiga ja parandusega, ja sinu vastus nimetab nimega riski.</p>
+
+<h2 id="kusimused">6. Kontroll arusaamisest</h2>
+
+<div class="quiz" data-correct="A" data-why="Sünk ei kustuta. Vana koopia võib lahkneda allikast ja ikka mõjutada tööd.">
+  <p class="q">1. Sünkroonimine lisab faile, aga ei kustuta. Mis on risk?</p>
+  <ol>
+    <li><button data-answer="A">Vanad koopiad jäävad alles ja võivad allikast lahkneda</button></li>
+    <li><button data-answer="B">Repo muutub kirjutuskaitstuks</button></li>
+    <li><button data-answer="C">Git lakkab töötamast</button></li>
+    <li><button data-answer="D">Tööriistad saavad rohkem õigusi</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="quiz" data-correct="B" data-why="Allikas on tõde. Kui koopiat muudetakse käsitsi ja allikat mitte, lahkneb koopia ja kontroll peab seda näitama.">
+  <p class="q">2. Kuhu muudatus peab kõigepealt minema, kui agendi nime tahetakse muuta?</p>
+  <ol>
+    <li><button data-answer="A">Copilot koopiasse, sest seal agent kasutatakse</button></li>
+    <li><button data-answer="B">Allikasse, ja koopia tuleb siis sünkroonida ja kontrollida</button></li>
+    <li><button data-answer="C">Mõlemasse käsitsi, järjekorda pole vaja</button></li>
+    <li><button data-answer="D">Ainult commit-sõnumisse</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="quiz" data-correct="D" data-why="Loendamine näitab drifti. Kui tulemus ei ole null, on agendid lubatud kõigele.">
+  <p class="q">3. Milline kontroll näitab drifti pärast sünkroonimist?</p>
+  <ol>
+    <li><button data-answer="A">Küsida meeskonnalt, kas näeb hea välja</button></li>
+    <li><button data-answer="B">Taaskäivitada terminal</button></li>
+    <li><button data-answer="C">Lugeda commit-sõnumit uuesti</button></li>
+    <li><button data-answer="D">Loendada agendeid, millel on ja millel ei ole tools-rida</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<h2 id="allikas">7. Allikad</h2>
+<ul>
+  <li>Kursuse mallid: <code>templates/claude/agents/</code> ja <code>templates/github/agents/</code>, 11 agenti kummaski. Formaat: <a href="../reference/agendi-ja-skilli-formaat.html">agendid ja skillid</a>. Näitekontroll: <a href="../vaade/cases/0011/drift_check.html"><code>cases/0011/drift_check.sh</code></a>.</li>
+</ul>
+
+<h2 id="viited">8. Edasi lugemiseks</h2>
+<ul>
+  <li><a href="../reference/sync-checklist.html">Sünkroonimise kontrollnimekiri</a></li>
+  <li><a href="../reference/cross-tool-config-map.html">Tööriistade seadistuste kaart</a></li>
+  <li><a href="../reference/glossary.html#sync">Sõnastik: sync</a></li>
+  <li><a href="../reference/glossary.html#drift">Sõnastik: drift</a></li>
+</ul>
+
+<div class="next-step">
+  <p>Küsi mulle järgmisena, kui midagi on segane.</p>
+  <p>Järgmine õppetund: <a href="0012-mootmine.html">0012, mõõtmine</a>.</p>
+</div>
+
+<script src="../assets/quiz.js"></script>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

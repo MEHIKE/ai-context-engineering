@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sessiooni hügieen</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+
+<h1>Sessiooni hügieen</h1>
+<p class="lede">Millal sessioon kokku kuivab, mis käsud seda hoiavad ja kuidas kanda töö edasi uude sessiooni.</p>
+<p class="allikas">Viimati uuendatud: 2026-12-26, versioon 2.</p>
+<p class="allikas">Allikad: Claude Platform Context windows (2026-12-23), Claude Code best practices (2026-12-23).</p>
+<p><code>/clear</code>, <code>/new</code> ja <code>/context</code> on Copilot CLI best practices lehel (2026-12-23). <code>/compact</code> on best practices järgi käsitsi käivitatav. 80% ja 95% läved on kinnitatud Copilot context management lehega (2026-12-23). Lehe järgi sõltuvad need kliendist ja seadistusest, seega kontrolli <code>/context</code>-iga oma versioonis.</p>
+
+<h2>Miks see on oluline</h2>
+<p>Kui token-arv kasvab, täpsus ja meenutamine langevad (context rot). Vana ülesande ajalugu maksab iga uue ülesande pealt.</p>
+
+<h2>Käsud</h2>
+<table>
+  <tr><th>Mida</th><th>Claude Code</th><th>Copilot CLI</th></tr>
+  <tr><td>Uus vestlus ajaloota</td><td><code>/clear</code></td><td><code>/clear</code> (vt ka <code>/new</code>; <code>/reset</code> ei ole kinnitatud)</td></tr>
+  <tr><td>Kokkuvõte ruumi vabastamiseks</td><td>automaatne ja <code>/compact</code></td><td><code>/compact</code>, võib anda fookuse, nt <code>/compact focus on the auth module</code></td></tr>
+  <tr><td>Kui täis on kontekst</td><td><code>/context</code></td><td><code>/context</code></td></tr>
+  <tr><td>Tagasi eelmisse punkti</td><td><code>/rewind</code> või Esc kaks korda tühjal real</td><td>kontrolli <code>/help</code></td></tr>
+</table>
+
+<h2>Reegel</h2>
+<ul>
+  <li>Pärast <strong>kahte ebaõnnestunud parandust</strong> ära saada kolmandat. Tee <code>/clear</code> ja kirjuta parem prompt, mis sisaldab, mida sa õppisid (best practices).</li>
+  <li>Ülesannete vahel: <code>/clear</code>, et järgmine ülesanne ei maksaks eelmise ajaloo eest (best practices).</li>
+  <li>Kui kokkuvõte on vajalik, ütle, mida see hoiab alles. Näide: "keep the API changes and the test commands".</li>
+</ul>
+
+<h2>Automaatne kompaktsioon (Copilot CLI)</h2>
+<p>Copilot context management leht (kontrollitud 2026-12-23): umbes 80% juures alustab CLI taustal kokkuvõtmist. Puhvriks jääb umbes 20%. Kui kontekst täitub umbes 95%-ni enne kokkuvõtte valmimist, ootab CLI lühidalt. Lävi ja käitumine sõltuvad kliendist ja seadistusest. Kokkuvõte kaotab detaile ja on pöördumatu.</p>
+
+<div class="next-step">
+  <p>Tagasi <a href="../lessons/0008-sessiooni-hugieen.html">õppetunni 0008</a> juurde. Sõnastik: <a href="glossary.html#context-rot">konteksti lagunemine (context rot)</a>, <a href="glossary.html#compaction">compaction</a>.</p>
+</div>
+
+<script src="../assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cases/0026/spec/faasid.txt</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+<script src="../../../../assets/kujundus.js"></script>
+</head>
+<body>
+<!-- Genereeritud tools/md_vaade.py abil. Ära muuda käsitsi. -->
+<p class="allikas"><a href="../../../../index.html">Avaleht</a> · <a href="../../../index.html">Vaadatavad failid</a> · allikas: <code>cases/0026/spec/faasid.txt</code></p>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" aria-selected="true" data-tab="vaade">Vaade</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="toor">Toorsisu</button>
+</div>
+<main id="vaade">
+<h1>cases/0026/spec/faasid.txt</h1>
+<pre><code class="language-text">Baseline | testid rohelised | AC R1 | mvn -q verify
+Characterization | golden fail olemas | AC R1 | pytest -q tests/golden
+Java 17 | kompileerub 17 vastu | AC R2 | mvn -q verify
+Raamistiku kiht | starter lisatud | AC R3 | mvn dependency:tree | grep starter
+Moduul X | vana ja uus kõrvuti | AC R4 | pytest -q tests/moduleX
+
+</code></pre>
+</main>
+<pre id="toor" hidden>Baseline | testid rohelised | AC R1 | mvn -q verify
+Characterization | golden fail olemas | AC R1 | pytest -q tests/golden
+Java 17 | kompileerub 17 vastu | AC R2 | mvn -q verify
+Raamistiku kiht | starter lisatud | AC R3 | mvn dependency:tree | grep starter
+Moduul X | vana ja uus kõrvuti | AC R4 | pytest -q tests/moduleX
+</pre>
+<script>
+document.querySelectorAll('[data-tab]').forEach(function (nupp) {
+  nupp.addEventListener('click', function () {
+    document.querySelectorAll('[data-tab]').forEach(function (n) {
+      n.setAttribute('aria-selected', n === nupp ? 'true' : 'false');
+    });
+    document.getElementById('vaade').hidden = nupp.dataset.tab !== 'vaade';
+    document.getElementById('toor').hidden = nupp.dataset.tab !== 'toor';
+  });
+});
+</script>
+<script src="../../../../assets/nav.js"></script>
+</body>
+</html>

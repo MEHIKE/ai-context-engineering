@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cases/0027/kontekst/plan_check_ticket.py</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+<script src="../../../../assets/kujundus.js"></script>
+</head>
+<body>
+<!-- Genereeritud tools/md_vaade.py abil. Ära muuda käsitsi. -->
+<p class="allikas"><a href="../../../../index.html">Avaleht</a> · <a href="../../../index.html">Vaadatavad failid</a> · allikas: <code>cases/0027/kontekst/plan_check_ticket.py</code></p>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" aria-selected="true" data-tab="vaade">Vaade</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="toor">Toorsisu</button>
+</div>
+<main id="vaade">
+<h1>cases/0027/kontekst/plan_check_ticket.py</h1>
+<pre><code class="language-python">import sys
+t = open(sys.argv[1], encoding=&quot;utf-8&quot;).read().splitlines()
+s1 = [l for l in t if l.startswith(&quot;- [ ] S1&quot;) or l.startswith(&quot;- [x] COMPLETED&quot;)]
+if not s1:
+    print(&quot;FAIL: plaanis puudub S1&quot;); sys.exit(1)
+if &quot;test&quot; not in s1[0].lower():
+    print(&quot;FAIL: S1 ei ole test (bugi korral peab esimene samm olema punane test)&quot;); sys.exit(1)
+print(&quot;OK: S1 on test (bugi: esimene samm on punane test)&quot;); sys.exit(0)
+
+</code></pre>
+</main>
+<pre id="toor" hidden>import sys
+t = open(sys.argv[1], encoding=&quot;utf-8&quot;).read().splitlines()
+s1 = [l for l in t if l.startswith(&quot;- [ ] S1&quot;) or l.startswith(&quot;- [x] COMPLETED&quot;)]
+if not s1:
+    print(&quot;FAIL: plaanis puudub S1&quot;); sys.exit(1)
+if &quot;test&quot; not in s1[0].lower():
+    print(&quot;FAIL: S1 ei ole test (bugi korral peab esimene samm olema punane test)&quot;); sys.exit(1)
+print(&quot;OK: S1 on test (bugi: esimene samm on punane test)&quot;); sys.exit(0)
+</pre>
+<script>
+document.querySelectorAll('[data-tab]').forEach(function (nupp) {
+  nupp.addEventListener('click', function () {
+    document.querySelectorAll('[data-tab]').forEach(function (n) {
+      n.setAttribute('aria-selected', n === nupp ? 'true' : 'false');
+    });
+    document.getElementById('vaade').hidden = nupp.dataset.tab !== 'vaade';
+    document.getElementById('toor').hidden = nupp.dataset.tab !== 'toor';
+  });
+});
+</script>
+<script src="../../../../assets/nav.js"></script>
+</body>
+</html>

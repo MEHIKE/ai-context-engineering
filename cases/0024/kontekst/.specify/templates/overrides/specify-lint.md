@@ -1,0 +1,1 @@
+- Enne lõppu käivita tools/lint.sh

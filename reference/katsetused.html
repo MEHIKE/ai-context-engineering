@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Katsete register</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+
+<h1>Katsete register</h1>
+<p class="lede">Kõik katsed, mida kursuse materjalis tulemustega esitatakse: spec-kit (2026-12-23), lead ja juhtimine ning piirjuhud ja integratsioon (2026-12-24). Iga rida viitab õppetunnile või juhendile, kus on kirjeldus ja järeldus. Katsed tehti scratch-koopiatel, neid ei kopeeritud kursusesse. Käsud ja täielikud logid on scratch-kaustades; siin on tulemus.</p>
+<p class="allikas">Viimati uuendatud: 2026-12-27, versioon 7.</p>
+
+<div class="callout">
+  <strong>Kuidas lugeda</strong>
+  <em>Kinnitatud</em>: käsk jooksis ja väljund on kirjas. <em>Osaliselt</em>: käsk jooksis, aga osa väitest jäi kontrollimata. <em>Peatus</em>: katse peatus ootel kasutaja otsusel. Testimata jäänud asjad on eraldi loetelus allpool.
+</div>
+
+<h2 id="spec-kit">1. Spec-kit (2026-12-23)</h2>
+<table>
+  <tr><th>Nr</th><th>Katse</th><th>Meetod</th><th>Tulemus</th><th>Mõõdik</th><th>Staatus</th><th>Õppetund</th></tr>
+  <tr><td>1</td><td>Init uuele projektile</td><td><code>uvx --from specify-cli specify init ... --integration copilot</code> (CLI 1.5.1)</td><td>9 skilli <code>.github/skills/speckit-*</code>, <code>.specify/</code>. <code>.git</code> ei tekkinud.</td><td>-</td><td>Kinnitatud</td><td><a href="../lessons/0021-spec-kit-labor.html">0021</a></td></tr>
+  <tr><td>2</td><td>Init olemasolevale repole</td><td><code>init --here --force --integration copilot</code> legacy-repo baseline commit'iga</td><td>Lisas ainult <code>.specify/</code> ja <code>.github/skills/</code>. README, <code>src/</code>, <code>docs/</code> ja <a href="../vaade/templates/copilot-instructions.html"><code>copilot-instructions.md</code></a> jäid muutmata.</td><td>-</td><td>Kinnitatud</td><td><a href="../lessons/0023-spec-kit-olemasoleval-koodil.html">0023</a></td></tr>
+  <tr><td>3</td><td>Uuendus muudetud skilliga, ilma <code>--force</code>-ita</td><td><code>specify integration upgrade copilot</code></td><td>Exit 1. "1 file(s) have been modified since installation". Muudatus jäi alles.</td><td>exit 1</td><td>Kinnitatud</td><td><a href="../lessons/0024-spec-kit-versioonid-ja-hooldus.html">0024</a></td></tr>
+  <tr><td>4</td><td>Puhas uuendus</td><td><code>specify integration upgrade copilot</code></td><td>Exit 0. Konstitutsiooni muudatus säilis. Teade: 13 jagatud teed "already exist and were not updated".</td><td>exit 0</td><td>Kinnitatud</td><td><a href="../lessons/0024-spec-kit-versioonid-ja-hooldus.html">0024</a></td></tr>
+  <tr><td>5</td><td>Uuendus <code>--force</code>-iga</td><td><code>specify integration upgrade copilot --force</code></td><td>Skilli muudatus kadus. Konstitutsiooni muudatus säilis.</td><td>exit 0</td><td>Kinnitatud</td><td><a href="../lessons/0024-spec-kit-versioonid-ja-hooldus.html">0024</a></td></tr>
+  <tr><td>6</td><td>Feature-skript ilma gitita</td><td><code>create-new-feature.sh --json --short-name ...</code>, kaks järjestikust feature'it</td><td><code>specs/001-paeviku-otsing/</code>, seejärel <code>002-csv-eksport/</code>. <a href="../vaade/cases/genereeritud/spec-kit/.specify/feature.html"><code>feature.json</code></a> viitab aktiivsele kaustale. <a href="../vaade/cases/0021/spec/specs/001-paeviku-otsing/spec.html"><code>spec.md</code></a> mallist.</td><td>-</td><td>Kinnitatud</td><td><a href="../lessons/0024-spec-kit-versioonid-ja-hooldus.html">0024</a></td></tr>
+  <tr><td>7</td><td>Feature-skript Git-repos</td><td>sama skript, <code>git init</code> ja commit enne</td><td>Kaust loodi. Haru ei loodud, ainult <code>main</code> jäi.</td><td>-</td><td>Kinnitatud</td><td><a href="../lessons/0024-spec-kit-versioonid-ja-hooldus.html">0024</a></td></tr>
+  <tr><td>8</td><td>Feature-skript <code>--timestamp</code></td><td>sama skript lipuga <code>--timestamp</code></td><td>Kaust <code>specs/20261223-165957-paeviku-otsing/</code>.</td><td>-</td><td>Kinnitatud</td><td><a href="../lessons/0024-spec-kit-versioonid-ja-hooldus.html">0024</a></td></tr>
+  <tr><td>9</td><td>Harness spec-kit'is</td><td><code>grep -ri harness</code> genereeritud projektis ja CLI paketis</td><td>0 vastet. Termin pärineb meie kursusest (<a href="../lessons/0014-pikad-ulesanded.html">0014</a>).</td><td>0 vastet</td><td>Kinnitatud</td><td><a href="../lessons/0024-spec-kit-versioonid-ja-hooldus.html">0024</a></td></tr>
+  <tr><td>10</td><td>Mudeli ja MCP seadistus projektis</td><td><code>grep</code> genereeritud <code>.github</code>, <code>.specify</code>, <code>.vscode</code> failides</td><td>Ei leidnud seadistust. Üks vaste oli sõna "Data Model" mallis.</td><td>0 seadistust</td><td>Kinnitatud</td><td><a href="../lessons/0021-spec-kit-labor.html">0021</a></td></tr>
+  <tr><td>11</td><td>Constitution agendist</td><td><code>copilot -p "/speckit-constitution ..." --allow-all-tools --no-ask-user --max-ai-credits 30</code></td><td>Kolm põhimõtet, versioon 1.0.0. Muudeti ainult <a href="../vaade/cases/0021/kontekst/.specify/memory/constitution.html"><code>constitution.md</code></a>. Agent lisas kaks sektsiooni, mida ei küsitud.</td><td>17,58 kr, 42 s</td><td>Kinnitatud</td><td><a href="../lessons/0021-spec-kit-labor.html">0021</a></td></tr>
+  <tr><td>12</td><td>Workflow info, resolve, list</td><td><code>specify workflow info speckit</code>, <code>resolve</code>, <code>list</code>; YAML parse</td><td>6 sammu, 2 gate'i (approve/reject), kiht <code>base</code>.</td><td>-</td><td>Kinnitatud</td><td><a href="../lessons/0025-spec-kit-workflow.html">0025</a></td></tr>
+  <tr><td>13</td><td>Nimede kontroll</td><td><code>specify artifact info speckit.specify --json</code>, <code>speckit-specify</code></td><td>Registris on punktiga nimi. Kriipsuga nime registris ei ole. Käivituses skill laaditi siiski.</td><td>-</td><td>Kinnitatud</td><td><a href="../lessons/0025-spec-kit-workflow.html">0025</a></td></tr>
+  <tr><td>14</td><td>Workflow A: specify ja spec-gate</td><td><code>specify workflow run speckit -i spec="Lisa päevikukirjetele otsing kuupäeva ja märksõna järgi"</code></td><td>Spec valmis, <code>review-spec</code> paused, run ID <code>73cc8806</code>.</td><td>14,19 kr, 44 s</td><td>Kinnitatud</td><td><a href="../lessons/0025-spec-kit-workflow.html">0025</a></td></tr>
+  <tr><td>15</td><td>Gate approve spec</td><td><code>specify workflow resume 73cc8806 -i speckit_review_spec_verdict=approve</code></td><td>Plan valmis, <code>review-plan</code> paused. Plan valis tehnoloogiapinna (TypeScript, Fastify, PostgreSQL, Vitest), kuna repos ei olnud koodi.</td><td>18,48 kr, 1 min 4 s</td><td>Kinnitatud</td><td><a href="../lessons/0025-spec-kit-workflow.html">0025</a></td></tr>
+  <tr><td>16</td><td>Gate approve plan</td><td><code>specify workflow resume 73cc8806 -i speckit_review_plan_verdict=approve</code></td><td>Tasks ja implement valmis, staatus <code>completed</code>. 23 ülesannet, 22 tehtud (T022 jäi). Implement lõi rakenduse: +533 / -32 rida.</td><td>53,76 kr, 6 min 47 s</td><td>Kinnitatud</td><td><a href="../lessons/0025-spec-kit-workflow.html">0025</a></td></tr>
+  <tr><td>17</td><td>Sõltumatu kontroll: typecheck</td><td><code>npx tsc --noEmit</code> genereeritud rakenduses</td><td>Exit 0.</td><td>exit 0</td><td>Kinnitatud</td><td><a href="../lessons/0025-spec-kit-workflow.html">0025</a></td></tr>
+  <tr><td>18</td><td>Sõltumatu kontroll: testid</td><td><code>npx vitest run</code> genereeritud rakenduses</td><td>3 faili, 23 testi, kõik läbisid, 1,17 s.</td><td>23/23</td><td>Kinnitatud</td><td><a href="../lessons/0025-spec-kit-workflow.html">0025</a></td></tr>
+  <tr><td>19</td><td>Workflow B: spec-gate</td><td><code>specify workflow run speckit -i spec="Lisa päevikusse lemmikute märgistus"</code> teises koopias</td><td>Spec valmis, <code>review-spec</code> paused, run ID <code>14323b31</code>.</td><td>13,47 kr, 43 s</td><td>Kinnitatud</td><td><a href="../lessons/0025-spec-kit-workflow.html">0025</a></td></tr>
+  <tr><td>20</td><td>Gate reject spec</td><td><code>specify workflow resume 14323b31 -i speckit_review_spec_verdict=reject</code></td><td>Staatus <code>aborted</code>, viga "Gate rejected by user at step 'review-spec'", exit 1. Spec jäi alles, plaani ei tekkinud.</td><td>exit 1</td><td>Kinnitatud</td><td><a href="../lessons/0025-spec-kit-workflow.html">0025</a></td></tr>
+  <tr><td>21</td><td>Workflow dry-run</td><td><code>specify workflow run --help</code></td><td>Dry-run lippu ei ole. Käsk alustab esimesest sammust kohe.</td><td>-</td><td>Kinnitatud (abi)</td><td><a href="../lessons/0025-spec-kit-workflow.html">0025</a></td></tr>
+  <tr><td>22</td><td>Copilot CLI piirid</td><td><code>copilot --help</code>, versioon 1.0.129; <code>--max-ai-credits</code> alla 30</td><td>Miinimum 30 krediiti. Alla selle viga "Use at least 30 AI credits".</td><td>-</td><td>Kinnitatud (abi)</td><td><a href="../lessons/0021-spec-kit-labor.html">0021</a></td></tr>
+  <tr><td>23</td><td>Verify-värav, läbiv</td><td><code>specify workflow run verify-gate.yml</code>: shell-sammud <code>npx tsc --noEmit</code> ja <code>npx vitest run</code>. Agendi samme ei ole.</td><td>Staatus <code>completed</code>, mõlemad sammud <code>completed</code>, run ID <code>2fd7b42b</code>.</td><td>0 kr</td><td>Kinnitatud</td><td><a href="../lessons/0025-spec-kit-workflow.html">0025</a></td></tr>
+  <tr><td>24</td><td>Verify-värav, punane test</td><td>Sama workflow koopias, kuhu lisasime ühe tahtlikult ebaõnnestuva testi.</td><td>Staatus <code>failed</code>, viga "Shell command exited with code 1.", run ID <code>fbc804e1</code>. Typecheck <code>completed</code>, tests <code>failed</code>.</td><td>0 kr</td><td>Kinnitatud</td><td><a href="../lessons/0025-spec-kit-workflow.html">0025</a></td></tr>
+  <tr><td>25</td><td>Verify-värav, suhteline tee</td><td><code>specify workflow run workflows/verify-gate.yml</code> projekti koopias, malli fail</td><td>Staatus <code>completed</code>, run ID <code>fa2fcd26</code>. Tee töötab suhteliselt projekti juurest.</td><td>0 kr</td><td>Kinnitatud</td><td><a href="../lessons/0025-spec-kit-workflow.html">0025</a></td></tr>
+</table>
+
+<h2 id="lead">2. Lead ja juhtimine (2026-12-24)</h2>
+<p>Lead'i katsed jooksid samal plaanil (LEAD-TEST, neli kuni üheksa sammu). Tulemus põhineb scratch-projekti plaanil, käivituse logil ja HISTORY kirjel. Plaani versioon kasvas iga kord, kui reegel muutus.</p>
+<table>
+  <tr><th>Nr</th><th>Katse</th><th>Meetod</th><th>Tulemus</th><th>Mõõdik</th><th>Staatus</th><th>Õppetund</th></tr>
+  <tr><td>L1</td><td>Esimene käivitus (<code>trial-lead</code>)</td><td>Plaan v1, neli sammu, lead juhib</td><td>S1-S4 COMPLETED, testid OK, <code>compileall</code> OK. Owner check ei jooksnud, sest luba puudus (parandati).</td><td>4/4 sammu</td><td>Osaliselt</td><td><a href="../lessons/0016-lead-ja-failid.html">0016</a>, <a href="../lessons/0027-pilet-plaaniks.html">0027</a></td></tr>
+  <tr><td>L2</td><td>Teine käivitus (<code>trial-lead2</code>)</td><td>Sama plaan, S1 märgitud enne käivitust</td><td>S1 COMPLETED. S2-S4 jäid tegemata, põhjus ei ole kirjas.</td><td>1/4 sammu</td><td>Osaliselt</td><td><a href="../lessons/0016-lead-ja-failid.html">0016</a></td></tr>
+  <tr><td>L3</td><td>Käivitus 3 (<code>trial-lead3</code>)</td><td>Plaan v1: otsing vs alamstring ei ole täpsustatud</td><td>S1 COMPLETED. Lead peatus enne S2 ja küsis kasutajalt vaste ning tõstutundlikkuse reegli, ei valinud ise.</td><td>23 pööret, $0,02</td><td>Peatus</td><td><a href="../lessons/0027-pilet-plaaniks.html">0027</a></td></tr>
+  <tr><td>L4</td><td>Käivitus 4 (<code>trial-lead3</code>)</td><td>Plaan v2: täpne vaste</td><td>S1-S5 COMPLETED. Reviewer APPROVE, <a href="../vaade/templates/tools/check-owners.html"><code>check-owners</code></a> OK, worktree'd puhastatud. Sisemiste tühikute reegel jäi kasutaja otsusele.</td><td>14 pööret, $0,31</td><td>Peatus</td><td><a href="../lessons/0016-lead-ja-failid.html">0016</a>, <a href="../lessons/0027-pilet-plaaniks.html">0027</a></td></tr>
+  <tr><td>L5</td><td>Käivitus 5 (<code>trial-lead3</code>)</td><td>Plaan v3: äärmised tühikud eemaldatakse, sisemised mitte</td><td>S1-S9 COMPLETED, testid 3/3 OK, reviewer APPROVE, <a href="../vaade/templates/tools/check-owners.html"><code>check-owners</code></a> OK, worktree'd ja harud kustutatud. Kood <code>strip()</code>.</td><td>71 pööret, $0,32</td><td>Kinnitatud</td><td><a href="../lessons/0016-lead-ja-failid.html">0016</a>, <a href="../lessons/0027-pilet-plaaniks.html">0027</a></td></tr>
+</table>
+<p>Maksumus on logist (<code>total_cost_usd</code>), mitte AI credits. Käivitused L1-L2 ei ole salvestatud logina. Kirjeldus põhineb plaani seisul ja HISTORY kirjel.</p>
+
+<h2 id="piirjuhud">3. Piirjuhud ja integratsioon (2026-12-24)</h2>
+<p>Katse küsis, kas piirjuhtude ja integratsioonitestide nõue tabab kohalikke muudatusi. Scratch-projekt <code>trial-piirjuhud</code>: päevikuotsing ja CSV-salvestus. Mutatsioonid on ühes funktsioonis, tehtud koopiates, algne kood jäi muutmata.</p>
+<table>
+  <tr><th>Nr</th><th>Katse</th><th>Meetod</th><th>Tulemus</th><th>Mõõdik</th><th>Staatus</th><th>Õppetund</th></tr>
+  <tr><td>P1</td><td>Naiivne komplekt (ainult õnnelik tee)</td><td>3 testi, mutatsioonid M1-M9 ühe funktsiooni kohta</td><td>Ükski mutant ei kukkunud läbi komplekti. M4 (laadimine eraldab komaga) lasi läbi, sest ühel märksõnal test ei näe vahet.</td><td>0/9 tuvastatud</td><td>Kinnitatud</td><td><a href="../lessons/0027-pilet-plaaniks.html">0027</a></td></tr>
+  <tr><td>P2</td><td>Täielik komplekt, planeeritud piirjuhud</td><td>15 testi (piirjuhud, integratsioon), mutatsioonid M1-M6</td><td>Kõik kuus mutanti tuvastati. M4 tabas ainult integratsioonitestid.</td><td>6/6 tuvastatud</td><td>Kinnitatud</td><td><a href="../lessons/0027-pilet-plaaniks.html">0027</a></td></tr>
+  <tr><td>P3</td><td>Planeerimata muudatused</td><td>M7 (tühikud CSV-s), M8 (otsing ei sorteeri)</td><td>Esialgu lasid läbi. Pärast kahe testi lisamist tuvastatud.</td><td>0/2 → 2/2</td><td>Kinnitatud</td><td><a href="../lessons/0027-pilet-plaaniks.html">0027</a></td></tr>
+  <tr><td>P4</td><td>Pime proov</td><td>M9 (ühepoolne vahemik ilma lõputa ei filtreeri)</td><td>Lasi läbi. Pärast testi lisamist tuvastatud.</td><td>0/1 → 1/1</td><td>Kinnitatud</td><td><a href="../lessons/0027-pilet-plaaniks.html">0027</a></td></tr>
+</table>
+<p>Mutatsioonid valisin ise, ja P3-P4 tulid pärast esimest tulemust. Täielikkust see ei tõesta: võib jääda lünki, mida ükski valitud mutant ei tabanud. Kõik mutatsioonid tehti ühe funktsiooni kohta.</p>
+
+<h2 id="kokku">4. Kokkuvõte krediitidest (spec-kit)</h2>
+<p>Constitution 17,58, workflow A ja B kokku 99,90 (14,19 + 18,48 + 14,45 + 39,31 + 13,47 = 99,90). Kõik kokku umbes 117,5 krediiti. Copilot CLI kuvab krediidid kahe komakohaga, siin on need ümardatud.</p>
+
+<h2 id="testimata">5. Testimata</h2>
+<ul>
+  <li><code>specify self upgrade</code>. Oleks muutnud globaalset tööriista.</li>
+  <li>Init konfliktse failiga (<code>.specify/</code> või <code>speckit-*</code> juba olemas). Ülekirjutamist ei mõõdetud.</li>
+  <li>Uuendus kahe erineva CLI versiooniga. Kõik katsed tehti ühe versiooniga (1.5.1).</li>
+  <li>Workflow'i gate'i pausi ja taaskäivituse käitumine pärast katkestust, näiteks kui protsess jookseb kinni keset sammu.</li>
+  <li>Agendi slash-käsud interaktiivses vestluses (<code>/speckit-*</code> chatis). Käivitasime käsud <code>copilot -p</code> kaudu.</li>
+  <li>Kogukonna laiendused ja <code>persisting-specs</code> leht.</li>
+  <li>Lead: Copilot-versiooni lead'i katse puudub. Katsed jooksid Claude Code'iga.</li>
+  <li>Lead: L2 ja L3 käivituste täielikud logid puuduvad; tulemus põhineb plaani seisul ja HISTORY kirjel.</li>
+  <li>Piirjuhud: mutatsioonide valik ja täielikkus. Ei ole sõltumatut kontrolli, et lünki ei ole.</li>
+</ul>
+
+<h2 id="seotud">6. Seotud</h2>
+<ul>
+  <li><a href="../lessons/0021-spec-kit-labor.html">0021, spec-kit praktikas</a></li>
+  <li><a href="../lessons/0023-spec-kit-olemasoleval-koodil.html">0023, spec-kit olemasoleval koodil</a></li>
+  <li><a href="../lessons/0024-spec-kit-versioonid-ja-hooldus.html">0024, spec-kit versioonid, muutmine ja hooldus</a></li>
+  <li><a href="../lessons/0025-spec-kit-workflow.html">0025, spec-kit workflow</a></li>
+  <li><a href="../lessons/0028-voordlus-ja-otsus.html">0028, võrdlus, eelised ja otsus</a></li>
+  <li><a href="../lessons/0016-lead-ja-failid.html">0016, lead ja failid</a></li>
+  <li><a href="../lessons/0027-pilet-plaaniks.html">0027, pilet plaaniks</a></li>
+  <li><a href="lead-ja-juhtimine.html">Lead ja juhtimine</a></li>
+  <li><a href="ticket-plan.html">Pileti plaanimustand ja lahendus</a></li>
+</ul>
+
+<script src="../assets/nav.js"></script>
+</body>
+</html>

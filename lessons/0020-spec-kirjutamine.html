@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0020. Spec kirjutamine</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+
+<h1>Spec kirjutamine</h1>
+<p class="lede">Umbes 30 minutit. Pärast seda oskad kirjutada spec-i, mis on piisavalt täpne, et agent ei pea oletama. Tead, mis on EARS-vorm, miks nõue peab olema testitav ja millal spec on liiga lühike või liiga pikk.</p>
+<p class="allikas">Viimati uuendatud: 2026-12-27, versioon 12.</p>
+
+<div class="callout">
+  <strong>Üks lause, mida pead meeles pidama</strong>
+  Iga nõue on ID-ga, testitav ja piiratud. Ebaselgus on viga, mitte detail. Spec ei kirjelda faile.
+</div>
+
+<h2 id="struktuur">1. Spec struktuur</h2>
+<p>Osmani soovitab spec-i kirjutada nagu professionaalset PRD-d või SRS-i. Meie mall on <a href="../vaade/templates/docs/specs/_template.html"><code>templates/docs/specs/_template.md</code></a>. Kuus osa:</p>
+<ol>
+  <li><strong>Eesmärk.</strong> Üks lõik: mis muutub ja miks.</li>
+  <li><strong>Kasutajad ja kontekst.</strong> Kes kasutab ja mis on olemas, mida ei tohi rikkuda.</li>
+  <li><strong>Nõuded.</strong> ID-ga (R1, R2 ...), igal nõudel kontroll.</li>
+  <li><strong>Piirangud.</strong> Kolm tasemet (Osmani): "Alati tee", "Küsi enne", "Ära tee iial".</li>
+  <li><strong>Edu kriteerium.</strong> Käsk või nähtav tulemus, mille järgi tean, et valmis on.</li>
+  <li><strong>Mis ei sisaldu.</strong> Mida selles ülesandes ei tehta.</li>
+</ol>
+
+<h2 id="ears">2. EARS-vorm</h2>
+<p>Kiro dokumentatsioon kasutab EARS-i (Easy Approach to Requirements Syntax). Põhivorm:</p>
+<p><code>WHEN [tingimus või sündmus] THE SYSTEM SHALL [oodatav käitumine]</code></p>
+<p>Kiro näide: "WHEN a user submits a form with invalid data THE SYSTEM SHALL display validation errors next to the relevant fields." Kiro väidab, et EARS annab selgust, testitavust, jälgitavust ja täielikkust. See on vendori väide, aga vorm on lihtne ja kasulik.</p>
+<p>Fowleri näidetes on acceptance criteria vormis GIVEN ... WHEN ... THEN. Sisu on sama: eeldus, sündmus, tulemus.</p>
+
+<h2 id="testitavus">3. Testitavus</h2>
+<p>Iga nõue peab olema kontrollitav. Kolm küsimust:</p>
+<ul>
+  <li>Kas mõõdik on olemas? ("kiire" ei ole mõõdik, "alla 500 ms" on.)</li>
+  <li>Kas on test või käsk, mis ütleb jah või ei?</li>
+  <li>Kas kaks inimest kirjutaksid sama koodi?</li>
+</ul>
+<p>Osmani: "Always define what 'done' means (via tests or criteria) and check for it." Testid on tõend, mitte garantii. Osmani hoiatab: agendi kood, mis läbib testid, ei ole veel õige ega turvaline.</p>
+
+<h2 id="halb-hea">4. Halb ja hea spec</h2>
+
+<h3>Halb</h3>
+<pre><code>Lisa päevikusse otsing. Peab olema kiire ja kasutajasõbralik.</code></pre>
+<p>Probleemid: "kiire" ja "kasutajasõbralik" on hinnangud. Tühja otsingu käsitlus puudub. Kuupäevavahemik puudub. Edu kriteerium puudub.</p>
+
+<h3>Hea</h3>
+<pre><code>## 3. Nõuded
+- R1. WHEN kasutaja sisestab otsingusõna ja kuupäevavahemiku,
+      THE SYSTEM SHALL kuvada vastavad päevikukirjed kuupäeva järgi kasvavalt.
+      Kontroll: test test_search_sorted.
+- R2. WHEN otsingusõna on tühi, THE SYSTEM SHALL kuvada teate "Sisesta otsingusõna"
+      ega tee päringut. Kontroll: test test_empty_query.
+- R3. WHEN otsing ei leia ühtegi kirjet, THE SYSTEM SHALL kuvada tühja tulemuse teate.
+      Kontroll: test test_no_results.
+- R4. Loend laeb alla 500 ms 1000 kirjega. Kontroll: [mõõtmiskäsk].
+
+## 4. Piirangud
+- Alati tee: kirjuta testid enne koodi.
+- Küsi enne: andmebaasi skeemi muutus.
+- Ära tee iial: saladuste lisamine koodi.</code></pre>
+<p>Miks hea: iga nõue on ID-ga, EARS-vormis, kontrollitav. Piirangud on eraldi. Ei ole faile ega funktsioone.</p>
+
+<h3>Meie illustratsioon</h3>
+<p>Täis näide on failis <a href="../vaade/templates/docs/specs/_naide-paeviku-otsing.html"><code>templates/docs/specs/_naide-paeviku-otsing.md</code></a>. See on meie kirjutatud illustratsioon, mitte tööriista väljund.</p>
+
+<h2 id="pikkus">5. Kui pikk spec peab olema</h2>
+<p>Allikad ei anna numbrilist piiri. Osmani: "adjust spec detail to task complexity". Ta lisab: "Don't under-spec a hard problem (the agent will flail or go off-track), but don't over-spec a trivial one." Ehk liiga lühike spec viib agendi eksimusele, liiga pikk viib nõuded hajali.</p>
+<ul>
+  <li><strong>Lihtne ülesanne:</strong> eesmärk ja 2-3 nõuet. Vajadusel üks lehekülg.</li>
+  <li><strong>Keeruline ülesanne:</strong> kõik kuus osa. Võib olla mitu lehekülge, aga jaota tükkideks.</li>
+  <li><strong>Spec on liiga pikk:</strong> kui see loeb nagu kood, või kui keegi ei jaksa seda lugeda.</li>
+  <li>"Small, focused context beats one giant prompt" (Osmani). Jaga suur spec tükkideks ja ava iga tükk eraldi sessioonis.</li>
+</ul>
+
+<h2 id="liigne">6. Mida spec ei sisalda</h2>
+<ul>
+  <li><strong>Failid ja funktsioonid.</strong> See on plaan. Spec: "päev kuupäeva järgi". Plaan: "lisa <code>filtreeri_kuupaevaga</code> funktsioon failis <a href="../vaade/cases/0020/spec/paevik.html"><code>paevik.py</code></a>."</li>
+  <li><strong>Hinnangud ilma mõõdikuta.</strong> "Kiire", "ilus", "lihtne".</li>
+  <li><strong>Kõik võimalikud juhud.</strong> Osmani: kriitilist teed kirjeldada, mitte kõiki juhtumeid loetleda.</li>
+  <li><strong>Ajalugu.</strong> Spec ütleb, mis on nüüd. Mis oli enne, on <a href="../vaade/templates/HISTORY.html"><code>HISTORY.md</code></a>-s.</li>
+</ul>
+
+<h2 id="ebaselgus">7. Ebaselged kohad</h2>
+<p>Kui ei tea, märgi <code>[küsi]</code>. Ära oleta. Lase agendil kõik <code>[küsi]</code> kohad üles lugeda (spec-kit'i clarify samm teeb sama, vt <a href="0021-spec-kit-labor.html">0021</a>). Vasta, paranda spec, märgi versioon.</p>
+
+<h3>Ülevaataja loeb spec-i enne diffi</h3>
+<p>Ilma specita ülevaataja peab koodist tuletama, miks see on olemas. Kui spec on enne kirjutatud ja kokku lepitud, küsib ülevaataja hoopis, kas diff vastab sellele. Küsimus muutub küsimusest "miks see on olemas" küsimuseks "kas see vastab kokkulepitule". Sama spec on ka ülevaatuse alus, seega ei pea ülevaataja muudatust ise lahti mõtestama.</p>
+<p>Allikas: Wasowski, "Spec-Driven Development in Enterprise Teams", Medium, 2026-11-16 (sekundaarne). Lessonis ei ole mõõdetud väidet selle kohta.</p>
+
+<h2 id="harjutus">8. Harjutus: lahtine küsimus enne koodi</h2>
+
+<p>Ülesanne: päevikuotsing peab olema suur-väikese tähe suhtes ükskõikne, sorteerima uuemad enne, tühja päringu korral tagastama tühja loendi ja jätma kustutatud kirjed välja. Spec-i küsimus R4 on jäänud lahtiseks. Näited on päris käivitused.</p>
+
+<h3>Variant 1: kontekstipõhine (spec-lint enne koodi)</h3>
+<p>Juhendis on reegel: "Enne koodi käivita spec-kontroll. Kui küsimus on lahtine, ära kirjuta koodi." Kontroll:</p>
+<pre><code>$ python3 <a href="../vaade/cases/0020/kontekst/spec_lint.html">spec_lint.py</a> <a href="../vaade/cases/0020/kontekst/spec.html">spec.md</a>
+LAHENDAMATA: 1 küsimus(t) ilma vastuseta
+   R3. Kas kustutatud kirjed kuuluvad otsingusse? [küsi]
+exit=1</code></pre>
+<p>Pärast vastust (kustutatud kirjed ei kuulu otsingusse, kinnitatud):</p>
+<pre><code>$ python3 <a href="../vaade/cases/0020/kontekst/spec_lint.html">spec_lint.py</a> <a href="../vaade/cases/0020/kontekst/spec.html">spec.md</a>
+OK, kõik küsimused on vastatud
+exit=0</code></pre>
+<p><strong>Mis muutus:</strong> küsimus jäi märkamata, kuni kontroll ei lubanud koodi kirjutada. Vastus tuli inimeselt, mitte agendilt.</p>
+
+<h3>Variant 2: spec-driven (EARS-nõuded testidena)</h3>
+<p>Nõuded R1, R2 ja R4 on EARS-vormis ja igaühel test. R4 on kinnitatud. Esimene kood (ilma R4 kinnituseta, kustutatud kirjed sees):</p>
+<pre><code>$ python3 -m pytest -q <a href="../vaade/cases/0020/spec/spec_tests.html">spec_tests.py</a>
+FAILED <a href="../vaade/cases/0020/spec/spec_tests.html">spec_tests.py</a>::test_r1_case_insensitive_newest_first - AssertionError
+FAILED <a href="../vaade/cases/0020/spec/spec_tests.html">spec_tests.py</a>::test_r4_deleted_entries_excluded - assert False
+2 failed, 1 passed</code></pre>
+<p>Pärast parandust:</p>
+<pre><code>$ python3 -m pytest -q <a href="../vaade/cases/0020/spec/spec_tests.html">spec_tests.py</a>
+3 passed in 0.00s</code></pre>
+<p><strong>Mis muutus:</strong> R4 polnud kirjas, kui kood kirjutati, ja test näitas puudujäägi. Spec ei tee koodi paremaks, vaid paneb valikud kirja, kus neid saab kontrollida.</p>
+
+<h3>Sinu katse</h3>
+<ol>
+  <li>
+    <p><strong>Käivita spec-lint kaks korda.</strong> Enne ja pärast küsimuse vastamist. Kirjuta välja väljund mõlemal korral.</p>
+    <p><em>Oodatud tulemus:</em> esimesel korral exit 1 ja küsimus loetletud, teisel korral exit 0.</p>
+    <p><em>Levinud viga:</em> asendad [küsi] vaikimisi vastusega, et kontroll läheks läbi. Vastus peab tulema sinu otsusest.</p>
+  </li>
+  <li>
+    <p><strong>Kirjuta nõue testina ja käivita.</strong> Iga nõue EARS-vormis, igaühel test. Käivita enne koodi ja pärast koodi.</p>
+    <p><em>Oodatud tulemus:</em> punased enne, rohelised pärast.</p>
+    <p><em>Levinud viga:</em> nõue ilma testita on lubadus.</p>
+  </li>
+  <li>
+    <p><strong>Vasta.</strong> Kui tiimis keegi ütleb "kustutatud kirjed peavad olema näha", mis muutub? Kirjuta üks lause.</p>
+    <p><em>Oodatud vastus:</em> R4 muutub uueks spec-i versiooniks ja testi väärtus muutub. See on kavatsuse muutus, mitte vea parandus.</p>
+  </li>
+</ol>
+
+<p><strong>Kontroll:</strong> spec-lint kahe väljundiga, nõuete testid enne ja pärast koodi, ja sinu vastus eristab kavatsuse muutust vea parandusest.</p>
+
+<h2 id="kusimused">9. Kontroll arusaamisest</h2>
+
+<div class="quiz" data-correct="A" data-why="EARS: WHEN tingimus THE SYSTEM SHALL käitumine. Kontrollitav, sest tingimus ja tulemus on kirjas.">
+  <p class="q">1. Milline nõue on EARS-vormis?</p>
+  <ol>
+    <li><button data-answer="A">WHEN tühi otsing THE SYSTEM SHALL kuvada teate "Sisesta otsingusõna"</button></li>
+    <li><button data-answer="B">Otsing peab olema kasutajasõbralik</button></li>
+    <li><button data-answer="C">Otsingu meetod on failis paevik.py</button></li>
+    <li><button data-answer="D">Kasutame kiiret andmebaasi</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="quiz" data-correct="D" data-why="Spec ei kirjelda faile. Need kuuluvad plaani. Spec ütleb, mis peab juhtuma.">
+  <p class="q">2. Spec-is on rida: "Päevikus on funktsioon filtreeri_kuupaevaga failis paevik.py". Mis on viga?</p>
+  <ol>
+    <li><button data-answer="A">Funktsiooni nimi peaks olema inglise keeles</button></li>
+    <li><button data-answer="B">Puudub kirjeldus</button></li>
+    <li><button data-answer="C">Faili nimi on liiga lühike</button></li>
+    <li><button data-answer="D">Spec kirjeldab faili ja funktsiooni, mis kuulub plaani. Spec peaks kirjeldama käitumist.</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="quiz" data-correct="C" data-why="Osmani: adjust spec detail to task complexity. Liiga lühike spec viib agendi eksimusele, liiga pikk nõuded hajali.">
+  <p class="q">3. Väike parandus, üks fail. Kui pikk peab spec olema?</p>
+  <ol>
+    <li><button data-answer="A">Kuus osa, mitu lehekülge</button></li>
+    <li><button data-answer="B">Ainult sõna "parandus"</button></li>
+    <li><button data-answer="C">Üks lühike spec: eesmärk, 1-2 nõuet, edu kriteerium</button></li>
+    <li><button data-answer="D">Üldse mitte, spec on alati kohustuslik</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<h2 id="allikas">10. Allikad</h2>
+<ul>
+  <li>Osmani, <a href="https://addyosmani.com/blog/good-spec/">How to write a good spec for AI agents</a> (13.01.2026). Kontrollitud 2026-12-23, täistekst.</li>
+  <li>Kiro dokumentatsioon, <a href="https://kiro.dev/docs/specs/feature-specs/requirements-first/">Requirements-First</a> ja <a href="https://kiro.dev/docs/specs/feature-specs/">Feature Specs</a>. Kontrollitud 2026-12-23. EARS-vorm ja näide.</li>
+  <li>Fowler ja Böckeler, <a href="https://www.martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html">Understanding Spec-Driven-Development</a> (15.10.2025). Kontrollitud 2026-12-23. GIVEN/WHEN/THEN.</li>
+</ul>
+
+<h2 id="viited">11. Edasi lugemiseks</h2>
+<ul>
+  <li><a href="../reference/spec-driven.html">Spec-driven arendus: juhend</a>, jaotis 5</li>
+  <li><a href="../vaade/templates/docs/specs/_template.html">Spec mall</a> ja <a href="../vaade/templates/docs/specs/_naide-paeviku-otsing.html">näide</a></li>
+</ul>
+
+<div class="next-step">
+  <p>Küsi mulle järgmisena, kui midagi on segane.</p>
+  <p>Järgmine õppetund: <a href="0021-spec-kit-labor.html">0021, spec-kit praktikas</a>.</p>
+</div>
+
+<script src="../assets/quiz.js"></script>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

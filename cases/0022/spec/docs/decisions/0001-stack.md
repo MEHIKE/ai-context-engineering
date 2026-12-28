@@ -1,0 +1,4 @@
+- Otsus: pytest.
+- Põhjus: meeskond kasutab.
+- Alternatiiv: unittest.
+- Hind: vähem mugav.

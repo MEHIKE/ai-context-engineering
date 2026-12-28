@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0015. Arendusvoog ja sisseviimine</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+
+<h1>Arendusvoog ja sisseviimine</h1>
+<p class="lede">Umbes 25 minutit. Pärast seda oskad käivitada ühe ülesande tsükli, tuua uue lähenemise projekti väikese pilootiga ja valida tööprojekti ning koduprojekti jaoks õige tööriista.</p>
+<p class="allikas">Viimati uuendatud: 2026-12-27, versioon 12.</p>
+
+<div class="callout">
+  <strong>Üks lause, mida pead meeles pidama</strong>
+  Iga ülesanne läbib sama tsükli, uus lähenemine tuuakse projekti pilootidega, ja tööprojektis on ainult Copilot.
+</div>
+
+<h2 id="tsukkel">1. Ülesande tsükkel</h2>
+<p>Iga ülesanne: uus sessioon, spec, plaan verify-sammudega, uus sessioon ehitamiseks, üks samm korraga, eraldi ülevaatus, logi. Best practices: spec võib tulla intervjuust, ja ehitus algab puhtast sessioonist. Vt <a href="../reference/arendusvoog.html">arendusvoog</a>, jaotis 3.</p>
+
+<h2 id="sisseviimine">2. Sisseviimine olemasolevasse projekti</h2>
+<p>Enne muudatust vasta kolmele küsimusele: mis tööriist on lubatud, kas on verify-käsk, kes projekti kasutab. Mõõdikud (baseline) kirjuta enne esimest muudatust. Juhend hoia alla 200 rea: Claude memory järgi "Longer files consume more context and reduce adherence." Kaks pilooti: ainult lugemine, siis väike muudatus. Laienda ainult korduva probleemi järgi. Lugemiseks: <a href="../reference/sisseviimine.html">sisseviimine</a> ja <a href="../reference/projekti-struktuur.html">projekti struktuur</a>.</p>
+
+<h2 id="kaks">3. Kaks maailma: tööprojekt ja koduprojekt</h2>
+<p>Tööprojekt, kus lubatud on ainult Copilot: agendid elavad <code>.github/agents/</code> all, juhend on <a href="../vaade/templates/AGENTS.html">AGENTS.md</a>, ja <code>.claude/</code> kausta ega <a href="../vaade/templates/CLAUDE.html">CLAUDE.md</a>-d ei ole. Koduprojekt: <a href="../vaade/templates/CLAUDE.html">CLAUDE.md</a>, <code>.claude/agents/</code>, <code>.claude/rules/</code>. Need ei segune, ja agendi faili ei kopeerita ühest teise.</p>
+
+<h2 id="juhtimine">4. Paralleel ja juhtimine</h2>
+<p>Kui tööriistal on sisseehitatud juhtimine (Copilot /fleet, Claude agent teams), kasuta seda. Lead-muster on vajalik ainult siis, kui tööriistal endal ei ole sisseehitatud juhtimist. Claude agent teams on katsetuslik (vajab <code>CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1</code>) ja <code>/fleet</code> lisab kulu. Failireeglid kirjuta prompti: iga fail ühele omanikule ja verify-värav iga muudatuse järel. Teammate'id võivad suhelda, aga ei pea. Mudel: alusta odavaga, tõsta vajadusel. Lead ei pea olema opus. Lugemiseks: <a href="../reference/lead-ja-juhtimine.html">lead ja juhtimine</a> ning <a href="../reference/arendusvoog.html">arendusvoog</a>, jaotis 5. Lähemalt õppetund <a href="0016-lead-ja-failid.html">0016</a>.</p>
+
+<h2 id="harjutus">5. Harjutus: mall täidetud, pilooti kirjas</h2>
+
+<p>Ülesanne: kopeeri kursuse mall projekti ja pane see tööle väikese pilootiga. Kontrollskript loeb <a href="../vaade/templates/CLAUDE.html"><code>CLAUDE.md</code></a> ja loeb täitmata kohti (<code>[TÄIDA]</code>). Failid on näited.</p>
+
+<h3>Variant 1: kontekstipõhine (kopeeritud mall, täidetud juhend)</h3>
+<p>Algseis: kursuse mall on kopeeritud ja täitmata:</p>
+<pre><code>$ python3 <a href="../vaade/cases/0015/pilot_check.html">pilot_check.py</a> <a href="../vaade/cases/0015/kontekst/CLAUDE.html">CLAUDE.md</a>
+TÄIDA kohti alles: 6
+FAIL: täitmata kohad
+exit=1</code></pre>
+<p>Pärast täitmist, ainult sellega, mida pilootülesanne vajab:</p>
+<pre><code>$ python3 <a href="../vaade/cases/0015/pilot_check.html">pilot_check.py</a> <a href="../vaade/cases/0015/kontekst/CLAUDE.html">CLAUDE.md</a>
+TÄIDA kohti alles: 0
+OK: kõik kohad täidetud
+exit=0</code></pre>
+<p><strong>Mis muutus:</strong> juhend on täidetud ja mõned read on välja jäetud, sest need pole veel vajalikud. Kontroll teab, et kohti ei ole puudu, mitte, et väärtused on õiged. Pilootülesanne näitab, kas need on õiged.</p>
+
+<h3>Variant 2: spec-driven (pilooti tulemus kirjas)</h3>
+<p>Juhend on täidetud, ja selle lõpus on HISTORY kirje pilootülesandest: baseline, tulemus ja tagasivõtmise proov.</p>
+<pre><code>$ python3 <a href="../vaade/cases/0015/pilot_check.html">pilot_check.py</a> <a href="../vaade/cases/0015/spec/CLAUDE.html">CLAUDE.md</a>
+TÄIDA kohti alles: 0
+OK: kõik kohad täidetud
+exit=0
+$ grep -c "^2026-12-25" <a href="../vaade/cases/0015/spec/CLAUDE.html">CLAUDE.md</a>
+1</code></pre>
+<p><strong>Mis muutus:</strong> kontroll ütleb, et juhend on täidetud, ja HISTORY rida ütleb, mis pilootides juhtus. Ilma selleta ei tea keegi hiljem, miks juhend selline on.</p>
+
+<h3>Sinu katse</h3>
+<ol>
+  <li>
+    <p><strong>Käivita kontroll kopeeritud mallil.</strong> Kopeeri <a href="../vaade/templates/CLAUDE.html"><code>templates/CLAUDE.md</code></a> oma kausta ja käivita kontroll. Kirjuta välja täitmata kohtade arv.</p>
+    <p><em>Oodatud tulemus:</em> FAIL koos arvuga. Kursuse mallis on mitu <code>[TÄIDA]</code> kohta.</p>
+    <p><em>Levinud viga:</em> arvad, et kui fail on olemas, on juhend valmis.</p>
+  </li>
+  <li>
+    <p><strong>Täida ja tee pilootülesanne.</strong> Täida juhend oma projekti väärtustega ja tee üks ülesanne (näiteks lisa test). Käivita kontroll uuesti ja kirjuta HISTORY kirje.</p>
+    <p><em>Oodatud tulemus:</em> OK ja HISTORY kirjes on baseline ja pilootide tulemus.</p>
+    <p><em>Levinud viga:</em> täidad juhendi, aga pilootülesannet ei tee. Siis ei tea sa, kas juhend töötab.</p>
+  </li>
+  <li>
+    <p><strong>Vasta.</strong> Mis on sinu tagasivõtmise proov? Kirjuta üks lause, mis näitab, mida eemaldasid ja mida <code>git status</code> näitas.</p>
+    <p><em>Oodatud vastus:</em> eemaldasid <a href="../vaade/templates/CLAUDE.html"><code>CLAUDE.md</code></a> ja <code>.claude/</code> kausta koopias, <code>git status</code> näitas ainult nende kustutamist. Kui näitas midagi muud, oli pilootides muudatus, mida sa ei teadnud.</p>
+  </li>
+</ol>
+
+<p><strong>Kontroll:</strong> kontrolli väljund algseisu ja täidetud juhendi kohta, HISTORY kirje ja sinu vastus tagasivõtmise proovi kohta.</p>
+
+<h2 id="kusimused">6. Kontroll arusaamisest</h2>
+
+<div class="quiz" data-correct="B" data-why="Tööprojektis Claude ei ole lubatud. Copilot agendid elavad .github/agents/ all, ilma .claude/ kaustata.">
+  <p class="q">1. Tööprojektis on lubatud ainult Copilot. Kuhu lähevad sinu agendid?</p>
+  <ol>
+    <li><button data-answer="A">.claude/agents/ ja CLAUDE.md</button></li>
+    <li><button data-answer="B">.github/agents/, ilma .claude/ kaustata</button></li>
+    <li><button data-answer="C">Ühte faili, mida loevad mõlemad tööriistad</button></li>
+    <li><button data-answer="D">Isiklikku ~/.claude/ kausta</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="quiz" data-correct="C" data-why="Dokumentatsioon: sama faili samaaegne muutmine viib ülekirjutamiseni. Copilot /fleet-is lukustust ei ole, seega omanik on lahendus.">
+  <p class="q">2. Kaks agenti peab muutma sama faili. Mis on õige?</p>
+  <ol>
+    <li><button data-answer="A">Lasen mõlemal muuta, viimane kirjutab üle</button></li>
+    <li><button data-answer="B">Teammate'id lukustavad faili automaatselt</button></li>
+    <li><button data-answer="C">Iga fail kuulub ühele agendile, teine ei muuda seda</button></li>
+    <li><button data-answer="D">Küsin inimeselt iga muudatuse kohta</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="quiz" data-correct="D" data-why="Claude agendi model väli ja Copilot agendi model väli lubavad mudeli valida. Kallim mudel ainult siis, kui odav ei tööta.">
+  <p class="q">3. Milline mudelireegel sobib?</p>
+  <ol>
+    <li><button data-answer="A">Alusta kalleimaga, et kvaliteet oleks kindel</button></li>
+    <li><button data-answer="B">Mudelit ei saa agendi kohta valida</button></li>
+    <li><button data-answer="C">Kasuta alati opus-t</button></li>
+    <li><button data-answer="D">Alusta odavaga, tõsta vajadusel; lead ei pea olema kallis</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<h2 id="allikas">7. Allikad</h2>
+<ul>
+  <li><a href="https://code.claude.com/docs/en/best-practices">Claude Code: best practices</a>. Kontrollitud 2026-12-23, täistekst.</li>
+  <li><a href="https://code.claude.com/docs/en/memory">Claude Code: memory</a>. Kontrollitud 2026-12-23, täistekst.</li>
+  <li><a href="https://code.claude.com/docs/en/sub-agents">Claude Code: sub-agents</a>. Kontrollitud 2026-12-23. Mudel ja tööriistad verbatim; efort ja foreground kokkuvõttena.</li>
+  <li><a href="https://code.claude.com/docs/en/agent-teams">Claude Code: agent teams</a>. Kontrollitud 2026-12-23, katsetuslik.</li>
+  <li><a href="https://docs.github.com/en/copilot/reference/custom-instructions-support">Copilot custom instructions support</a>. Kontrollitud 2026-12-23.</li>
+  <li><a href="https://docs.github.com/en/copilot/concepts/agents/copilot-cli/fleet">Copilot CLI: /fleet</a> ja <a href="https://blog.github.com/ai-and-ml/github-copilot/run-multiple-agents-at-once-with-fleet-in-copilot-cli/">GitHub blog: /fleet</a>. Kontrollitud 2026-12-23.</li>
+</ul>
+
+<h2 id="viited">8. Edasi lugemiseks</h2>
+<ul>
+  <li><a href="../reference/arendusvoog.html">Arendusvoog algusest jätkuni</a></li>
+  <li><a href="../reference/sisseviimine.html">Sisseviimine olemasolevasse projekti</a></li>
+  <li><a href="../reference/projekti-struktuur.html">Projekti struktuur</a></li>
+  <li><a href="../lessons/0006-rollid-ja-load.html">0006, rollid ja load</a></li>
+  <li><a href="../reference/arendusvoog.html">Arendusvoog: ajastatud rutiinid (jaotis 9) ja PR-i haldus (jaotis 10)</a></li>
+</ul>
+
+<div class="next-step">
+  <p>Küsi mulle järgmisena, kui midagi on segane.</p>
+  <p>Kui oled harjutuse läbinud, kirjuta selle tulemus oma projekti <a href="../vaade/templates/HISTORY.html"><code>HISTORY.md</code></a>-sse.</p>
+  <p>Järgmine õppetund: <a href="0016-lead-ja-failid.html">0016, lead ja failid</a>.</p>
+</div>
+
+<script src="../assets/quiz.js"></script>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

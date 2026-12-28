@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cases/0005/react/spec/orderService.test.ts</title>
+<link rel="stylesheet" href="../../../../../assets/style.css">
+<script src="../../../../../assets/kujundus.js"></script>
+</head>
+<body>
+<!-- Genereeritud tools/md_vaade.py abil. Ära muuda käsitsi. -->
+<p class="allikas"><a href="../../../../../index.html">Avaleht</a> · <a href="../../../../index.html">Vaadatavad failid</a> · allikas: <code>cases/0005/react/spec/orderService.test.ts</code></p>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" aria-selected="true" data-tab="vaade">Vaade</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="toor">Toorsisu</button>
+</div>
+<main id="vaade">
+<h1>cases/0005/react/spec/orderService.test.ts</h1>
+<pre><code class="language-typescript">import { describe, it, expect } from &quot;vitest&quot;;
+import { cancel, type Mailer, type Order } from &quot;./orderService&quot;;
+
+function fakeMailer(): Mailer {
+  const sent: number[] = [];
+  return { sent, send: (orderId) =&gt; { sent.push(orderId); } };
+}
+
+describe(&quot;tellimuse tühistamine (spec)&quot;, () =&gt; {
+  it(&quot;R1: sets status and sends one email&quot;, () =&gt; {
+    const mailer = fakeMailer();
+    const order: Order = { id: 1, status: &quot;NEW&quot; };
+    cancel(order, mailer);
+    expect(order.status).toBe(&quot;CANCELLED&quot;);
+    expect(mailer.sent).toEqual([1]);
+  });
+
+  it(&quot;R2: second cancel sends no email&quot;, () =&gt; {
+    const mailer = fakeMailer();
+    const order: Order = { id: 7, status: &quot;PAID&quot; };
+    cancel(order, mailer);
+    cancel(order, mailer);
+    expect(mailer.sent).toEqual([7]);
+  });
+
+  it(&quot;R3: shipped order cannot be cancelled&quot;, () =&gt; {
+    const mailer = fakeMailer();
+    const order: Order = { id: 9, status: &quot;SHIPPED&quot; };
+    expect(() =&gt; cancel(order, mailer)).toThrow();
+  });
+});
+
+</code></pre>
+</main>
+<pre id="toor" hidden>import { describe, it, expect } from &quot;vitest&quot;;
+import { cancel, type Mailer, type Order } from &quot;./orderService&quot;;
+
+function fakeMailer(): Mailer {
+  const sent: number[] = [];
+  return { sent, send: (orderId) =&gt; { sent.push(orderId); } };
+}
+
+describe(&quot;tellimuse tühistamine (spec)&quot;, () =&gt; {
+  it(&quot;R1: sets status and sends one email&quot;, () =&gt; {
+    const mailer = fakeMailer();
+    const order: Order = { id: 1, status: &quot;NEW&quot; };
+    cancel(order, mailer);
+    expect(order.status).toBe(&quot;CANCELLED&quot;);
+    expect(mailer.sent).toEqual([1]);
+  });
+
+  it(&quot;R2: second cancel sends no email&quot;, () =&gt; {
+    const mailer = fakeMailer();
+    const order: Order = { id: 7, status: &quot;PAID&quot; };
+    cancel(order, mailer);
+    cancel(order, mailer);
+    expect(mailer.sent).toEqual([7]);
+  });
+
+  it(&quot;R3: shipped order cannot be cancelled&quot;, () =&gt; {
+    const mailer = fakeMailer();
+    const order: Order = { id: 9, status: &quot;SHIPPED&quot; };
+    expect(() =&gt; cancel(order, mailer)).toThrow();
+  });
+});
+</pre>
+<script>
+document.querySelectorAll('[data-tab]').forEach(function (nupp) {
+  nupp.addEventListener('click', function () {
+    document.querySelectorAll('[data-tab]').forEach(function (n) {
+      n.setAttribute('aria-selected', n === nupp ? 'true' : 'false');
+    });
+    document.getElementById('vaade').hidden = nupp.dataset.tab !== 'vaade';
+    document.getElementById('toor').hidden = nupp.dataset.tab !== 'toor';
+  });
+});
+</script>
+<script src="../../../../../assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sõnastik: AI-arenduse terminid</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+
+<h1>Sõnastik</h1>
+<p class="lede">Terminid, mida kõik õppetunnid kasutavad. Igal kirjel on allikas ja kontrollikuupäev. Kui termin muutub, muuda seda siin ja õppetundides ei muuda.</p>
+<p class="allikas">Viimati uuendatud: 2026-12-27, versioon 8.</p>
+
+<table>
+  <tr><th>Termin</th><th>Tähendus</th><th>Allikas, kontrollitud</th></tr>
+
+  <tr id="context-window"><td><strong>context window</strong></td>
+    <td>Kõik, mida mudel sel hetkel näeb: süsteemi prompt, juhendifailid, loetud failid, tööriistade väljundid ja vestlus. Tööriistade definitsioonid ja mudeli vastus loevad samuti.</td>
+    <td>Claude Platform, Context windows, 2026-12-23</td></tr>
+
+  <tr id="context-rot"><td><strong>konteksti lagunemine (context rot)</strong></td>
+    <td>Kui kontekstis olevate tokenite arv kasvab, langevad mudeli täpsus ja meenutamine. Rohkem konteksti ei tähenda automaatselt paremat tulemust.</td>
+    <td>Claude Platform, Context windows, 2026-12-23</td></tr>
+
+  <tr id="compaction"><td><strong>compaction</strong></td>
+    <td>Vana vestluse kokkuvõtmine, et ruumi vabaneks. Claude: server-side compaction. Copilot CLI: taustal umbes 80% juures. Kui täitub umbes 95%, ootab CLI lühidalt kokkuvõtte valmimist. Lävi sõltub kliendist.</td>
+    <td>Claude Platform, Context windows (2026-12-23). Copilot CLI: Managing context in Copilot CLI (2026-12-23), 80% ja 95%, HTTP 200.</td></tr>
+
+  <tr id="subagent"><td><strong>subagent</strong></td>
+    <td>Eraldi kontekstiga agent, mis tagastab peamisele agendile ainult kokkuvõtte. Säästab peakonteksti, maksab tokeneid.</td>
+    <td>Claude Code best practices, 2026-12-23</td></tr>
+
+  <tr id="frontmatter"><td><strong>frontmatter</strong></td>
+    <td>YAML-plokk faili alguses, kolme kriipsu vahel. Agendil määrab nime, kirjelduse, tööriistad ja mudeli. Luba elab siin.</td>
+    <td>Copilot custom agents configuration, 2026-12-23</td></tr>
+
+  <tr id="tools-list"><td><strong>tools-nimekiri</strong></td>
+    <td>Frontmatteri <code>tools</code> rida. See on luba. Kui rida puudub, on Copilot agendil kõik tööriistad. Tühi nimekiri <code>tools: []</code> keelab kõik.</td>
+    <td>Copilot custom agents configuration, 2026-12-23</td></tr>
+
+  <tr id="claude-md"><td><strong><a href="../vaade/templates/CLAUDE.html">CLAUDE.md</a></strong></td>
+    <td>Claude Code juhendifail. Asukohad: kasutaja <code>~/.claude/CLAUDE.md</code>, projekt <a href="../vaade/templates/CLAUDE.html"><code>./CLAUDE.md</code></a>, kohalik <code>./CLAUDE.local.md</code>. Laetakse igas sessioonis.</td>
+    <td>Claude Code memory, 2026-12-23</td></tr>
+
+  <tr id="copilot-instructions"><td><strong><a href="../vaade/templates/copilot-instructions.html">copilot-instructions.md</a></strong></td>
+    <td>Repo-laiune juhend Copilotile: <code>.github/<a href="../vaade/templates/copilot-instructions.html">copilot-instructions.md</a></code>.</td>
+    <td>Copilot custom instructions support, 2026-12-23</td></tr>
+
+  <tr id="path-specific"><td><strong>path-specific instructions</strong></td>
+    <td>Juhend ainult teatud failidele: <code>.github/instructions/**/*.instructions.md</code>, päises <code>applyTo</code> muster. GitHub.com Chat seda ei loe.</td>
+    <td>Copilot custom instructions support, 2026-12-23</td></tr>
+
+  <tr id="agents-md"><td><strong><a href="../vaade/templates/AGENTS.html">AGENTS.md</a>, <a href="../vaade/templates/CLAUDE.html">CLAUDE.md</a>, GEMINI.md</strong></td>
+    <td>Agendi juhendifailid. Copilot loeb neid mõnes keskkonnas. Claude loeb <a href="../vaade/templates/AGENTS.html"><code>AGENTS.md</code></a>-i ainult siis, kui <a href="../vaade/templates/CLAUDE.html">CLAUDE.md</a> puudub või <a href="../vaade/templates/CLAUDE.html">CLAUDE.md</a> impordib selle (<code>@<a href="../vaade/templates/AGENTS.html">AGENTS.md</a></code>).</td>
+    <td>Copilot custom instructions support; Claude Code memory, 2026-12-23</td></tr>
+
+  <tr id="custom-agent"><td><strong>custom agent</strong></td>
+    <td>Fail <code>.github/agents/NIMI.agent.md</code> (või <code>NIMI.md</code>): frontmatter (kirjeldus kohustuslik; nimi, tööriistad, mudel valikulised) ja juhend kehas. Kehas on kuni 30 000 tähemärki.</td>
+    <td>Copilot custom agents configuration, 2026-12-23</td></tr>
+
+  <tr id="skill"><td><strong>skill</strong></td>
+    <td>Korduv protseduur kaustas <a href="../vaade/templates/claude/skills/naide/SKILL.html"><code>SKILL.md</code></a>. Laetakse vajadusel, mitte igas sessioonis.</td>
+    <td>Claude Code memory (skills soovitus), 2026-12-23</td></tr>
+
+  <tr id="sync"><td><strong>sync</strong></td>
+    <td>Skript, mis kopeerib ja teisendab agendid ühest allikast teistesse repodesse. Kursuse näide: <code>templates/claude/agents/</code> → <code>templates/github/agents/</code>.</td>
+    <td>Kursuse näide</td></tr>
+
+  <tr id="drift"><td><strong>drift</strong></td>
+    <td>Koopiate lahknemine allikast. Leitakse kontrolliga, mitte mälu järgi.</td>
+    <td>Kursuse näide</td></tr>
+
+  <tr id="permission-rule"><td><strong>permission rule</strong></td>
+    <td>Reegel kujul <code>Tool</code> või <code>Tool(spetsifikaator)</code>, mis lubab, keelab või küsib. Näide: <code>Bash(npm run test)</code>.</td>
+    <td>Claude Code permissions, 2026-12-23</td></tr>
+
+  <tr id="plan-mode"><td><strong>plan mode</strong></td>
+    <td>Claude permission mode <code>plan</code>: loe ja uuri enne muudatusi. Copilot CLI-s: <code>/plan</code> või Shift+Tab, plaan salvestub <a href="../vaade/templates/docs/plans/_template.html"><code>plan.md</code></a>-sse ja ootab kinnitust (CLI best practices, 2026-12-23).</td>
+    <td>Claude Code permissions, 2026-12-23</td></tr>
+
+  <tr id="fresh-session"><td><strong>fresh session</strong></td>
+    <td>Uus vestlus ilma varasema ajaloota. Algab kirjeldusest või spetsifikatsioonifailist.</td>
+    <td>Claude Code best practices, 2026-12-23</td></tr>
+
+  <tr id="verify-step"><td><strong>verify-samm</strong></td>
+    <td>Plaani samm, mis tõestab, et eelmine samm töötas. Tavaliselt käsk, mis tagastab pass või fail.</td>
+    <td>Claude Code best practices (verification), 2026-12-23</td></tr>
+
+  <tr id="fusion"><td><strong>Copilot Fusion</strong></td>
+    <td>Copilot valib mudelid ja tegevused ülesande järgi. Tasemed: standard, high, max. CLI: <code>--model fusion --fusion-tier standard</code>.</td>
+    <td>Copilot supported models, 2026-12-23</td></tr>
+
+  <tr id="ai-credits"><td><strong>AI credits</strong></td>
+    <td>Copilot kulu arvestusühik. Suurem kontekst ja kõrgem reasoning tõstavad tarbimist.</td>
+    <td>Copilot supported models, 2026-12-23</td></tr>
+
+  <tr id="prompt-injection"><td><strong>prompt injection</strong></td>
+    <td>Ründaja peidab käsu sisendisse (issue, veebileht, tööriista vastus), mida mudel tõlgendab juhisena. OWASP LLM01:2026. Ei ole ühtegi usaldusväärset ennetusmehhanismi.</td>
+    <td>OWASP LLM01:2026, 2026-12-23</td></tr>
+
+  <tr id="excessive-agency"><td><strong>excessive agency</strong></td>
+    <td>Agent saab teha kahjulikke tegevusi liigsete tööriistade, õiguste või autonoomia tõttu. OWASP LLM03:2026. Ennetus: minimaalsed tööriistad ja õigused, inimkinnitus kõrge mõjuga tegevustele.</td>
+    <td>OWASP LLM03:2026, 2026-12-23</td></tr>
+
+  <tr id="rule-of-two"><td><strong>Rule of Two</strong></td>
+    <td>Agendile ei anta korraga kolme: ebausaldusväärset sisendit, tundlikku andmet ja olekumuutmise või väliste tegevuste võimet. Kui kaks on lubatud, kolmas nõuab inimkinnitust.</td>
+    <td>OWASP LLM01:2026 mitigation 8, kokkuvõttes. Kontrolli täpset sõnastust.</td></tr>
+
+  <tr id="assisted-mode"><td><strong>assisted (režiim)</strong></td>
+    <td>Copilot CLI režiim, kus mudel kiidab heaks taotlused, mida peab ohutuks. Ei garanteeri ohutust.</td>
+    <td>Copilot responsible-use, 2026-12-23</td></tr>
+
+  <tr id="agents-guidance"><td><strong>guidance, not enforcement</strong></td>
+    <td>Juhend (<a href="../vaade/templates/AGENTS.html">AGENTS.md</a>, <a href="../vaade/templates/CLAUDE.html">CLAUDE.md</a>) on soovitus. Jõustamine kuulub CI-sse, branch protection'isse ja sandboxitud käivitusse.</td>
+    <td>AAIF five runs, 2026-07-22</td></tr>
+
+  <tr id="dora"><td><strong>DORA mõõdikud</strong></td>
+    <td>Viis mõõdikut tarkvara tarnimise jõudluse mõõtmiseks: deployment frequency, change lead time, failed deployment recovery time, change fail rate, deployment rework rate.</td>
+    <td>dora.dev, guides/dora-metrics-four-keys (lehe uuendus 2026-01-05), kontrollitud 2026-12-23</td></tr>
+
+  <tr id="owasp-agentic"><td><strong>OWASP Agentic Top 10</strong></td>
+    <td>Kümme agentide riski, ASI01 kuni ASI10. ASI02 Tool Misuse and Exploitation: vähima õiguse profiil tööriista kohta, inimkinnitus kõrge mõjuga tegevustele, pre-execution plaan või dry-run diff.</td>
+    <td>OWASP Top 10 for Agentic Applications 2026, nimekiri loetud 2026-12-23</td></tr>
+
+  <tr id="harness"><td><strong>harness</strong></td>
+    <td>Failid ja reeglid, mis hoiavad pikka tööd sessioonide vahel koos: init.sh, progressifail, feature-nimekiri, git-ajalugu.</td>
+    <td>Anthropic, effective harnesses for long-running agents, 2025-11-26, loetud 2026-12-23</td></tr>
+
+  <tr id="initializer"><td><strong>initializer (agent)</strong></td>
+    <td>Pika ülesande esimene sessioon. Loob init.sh-i, progressifaili, feature-nimekirja ja esialgse git-committi.</td>
+    <td>Anthropic, 2025-11-26, loetud 2026-12-23</td></tr>
+
+  <tr id="progress-file"><td><strong>progressifail</strong></td>
+    <td>Logi, mida agendid on teinud. Järgmine sessioon loeb selle enne tööd. Näide: claude-progress.txt.</td>
+    <td>Anthropic, 2025-11-26, loetud 2026-12-23</td></tr>
+
+  <tr id="feature-list"><td><strong>feature-nimekiri</strong></td>
+    <td>JSON-fail nõuetega. Igaühel väli passes. Agent tohib muuta ainult seda staatust, mitte teste.</td>
+    <td>Anthropic, 2025-11-26, loetud 2026-12-23</td></tr>
+  <tr id="guide"><td><strong>guide (feedforward)</strong></td>
+    <td>Kontroll, mis suunab agenti enne tegevust: juhendid, skillid, eeskujud ja spec. Suurendab tõenäosust, et esimene katse on õige, aga ei garanteeri seda.</td>
+    <td>Böckeler, "Harness engineering for coding agent users", martinfowler.com, 2026-04-02, loetud 2026-12-27</td></tr>
+
+  <tr id="sensor"><td><strong>sensor (feedback)</strong></td>
+    <td>Kontroll, mis vaatab agendi tulemust pärast tegevust ja aitab parandada: testid, linterid, build või hook, mis blokeerib kirjutamise.</td>
+    <td>Böckeler, "Harness engineering for coding agent users", martinfowler.com, 2026-04-02, loetud 2026-12-27</td></tr>
+
+  <tr id="control-type"><td><strong>computational ja inferential kontroll</strong></td>
+    <td>Computational on deterministlik ja kiire (testid, linterid, hook). Inferential on semantiline, näiteks AI-review või LLM kui kohtunik: kallim ja mittedeterministlik. Hook on computational sensor (kursuse seos, mitte Böckeleri sõnastus).</td>
+    <td>Böckeler, "Harness engineering for coding agent users", martinfowler.com, 2026-04-02, loetud 2026-12-27</td></tr>
+
+</table>
+
+<div class="next-step">
+  <p>Tagasi <a href="cross-tool-config-map.html">tööriistade kaardile</a>.</p>
+</div>
+
+<script src="../assets/nav.js"></script>
+</body>
+</html>

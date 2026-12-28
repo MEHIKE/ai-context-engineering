@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pilet: BUG-7 (NÄIDE)</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+<script src="../../../../assets/kujundus.js"></script>
+</head>
+<body>
+<!-- Genereeritud tools/md_vaade.py abil. Ära muuda käsitsi. -->
+<p class="allikas"><a href="../../../../index.html">Avaleht</a> · <a href="../../../index.html">Vaadatavad failid</a> · allikas: <code>templates/docs/tickets/_naide-bugi.md</code></p>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" aria-selected="true" data-tab="vaade">Vaade</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="toor">Toorsisu</button>
+</div>
+<main id="vaade">
+<h1>Pilet: BUG-7 (NÄIDE)</h1>
+<p>Versioon: 1. Allikas: kopeeritud käsitsi vabas vormis. Kopeeritud: 2026-12-24. Sünteetiline näide.</p>
+<p>Kokkuvõte: päevikukirjed tulevad valesti järjekorras.</p>
+<p>Kirjeldus: kui kirjed lisatakse kuupäeva järjekorrast väljas, kuvatakse need lisamise järjekorras. Oodatud on kuupäeva järgi kasvav järjekord.</p>
+<p>AC:</p>
+<ol>
+<li>Kirjed tagastatakse kuupäeva järgi kasvavalt.</li>
+<li>Sama kuupäeva kirjed säilitavad lisamise järjekorra.</li>
+</ol>
+<p>Kommentaar (2026-12-20): "Ilmub ainult siis, kui kirjed lisatakse tagurpidi."</p>
+</main>
+<pre id="toor" hidden># Pilet: BUG-7 (NÄIDE)
+
+Versioon: 1. Allikas: kopeeritud käsitsi vabas vormis. Kopeeritud: 2026-12-24. Sünteetiline näide.
+
+Kokkuvõte: päevikukirjed tulevad valesti järjekorras.
+
+Kirjeldus: kui kirjed lisatakse kuupäeva järjekorrast väljas, kuvatakse need lisamise järjekorras. Oodatud on kuupäeva järgi kasvav järjekord.
+
+AC:
+
+1. Kirjed tagastatakse kuupäeva järgi kasvavalt.
+2. Sama kuupäeva kirjed säilitavad lisamise järjekorra.
+
+Kommentaar (2026-12-20): &quot;Ilmub ainult siis, kui kirjed lisatakse tagurpidi.&quot;
+</pre>
+<script>
+document.querySelectorAll('[data-tab]').forEach(function (nupp) {
+  nupp.addEventListener('click', function () {
+    document.querySelectorAll('[data-tab]').forEach(function (n) {
+      n.setAttribute('aria-selected', n === nupp ? 'true' : 'false');
+    });
+    document.getElementById('vaade').hidden = nupp.dataset.tab !== 'vaade';
+    document.getElementById('toor').hidden = nupp.dataset.tab !== 'toor';
+  });
+});
+</script>
+<script src="../../../../assets/nav.js"></script>
+</body>
+</html>

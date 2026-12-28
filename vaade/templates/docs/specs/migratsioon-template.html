@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Migratsioon: [TÄIDA: lühike nimi]</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+<script src="../../../../assets/kujundus.js"></script>
+</head>
+<body>
+<!-- Genereeritud tools/md_vaade.py abil. Ära muuda käsitsi. -->
+<p class="allikas"><a href="../../../../index.html">Avaleht</a> · <a href="../../../index.html">Vaadatavad failid</a> · allikas: <code>templates/docs/specs/migratsioon-template.md</code></p>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" aria-selected="true" data-tab="vaade">Vaade</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="toor">Toorsisu</button>
+</div>
+<main id="vaade">
+<h1>Migratsioon: [TÄIDA: lühike nimi]</h1>
+<p>Staatus: [TÄIDA: Draft | Kinnitatud] | Omanik: [TÄIDA] | Versioon: [TÄIDA: 1]</p>
+<h2>Eesmärk</h2>
+<p>[TÄIDA: mis on lõppseis, mõõdetav. Näide: "Rakendus töötab Java 25 ja Spring Boot 4.x peal, kõik testid on rohelised."]</p>
+<h2>Mitte-eesmärgid</h2>
+<ul>
+<li>[TÄIDA: näiteks "uusi funktsioone ei lisata", "andmebaasi skeemi ei muudeta"]</li>
+</ul>
+<h2>Stack</h2>
+<p>Viide: [TÄIDA: docs/stack/...md]. Vanad ja uued versioonid on tabelis.</p>
+<h2>Faasid</h2>
+<table>
+<thead>
+<tr>
+<th>Faas</th>
+<th>Sisu</th>
+<th>AC</th>
+<th>Verify-käsk</th>
+<th>Omanik</th>
+<th>Staatus</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 Baseline</td>
+<td>Build ja testid rohelised praeguse JDK-ga</td>
+<td>R0</td>
+<td>[TÄIDA]</td>
+<td>[TÄIDA]</td>
+<td>[ ]</td>
+</tr>
+<tr>
+<td>1 Characterization</td>
+<td>Praeguse käitumise lukustamine</td>
+<td>R1</td>
+<td>[TÄIDA]</td>
+<td>[TÄIDA]</td>
+<td>[ ]</td>
+</tr>
+<tr>
+<td>2 Java tõus</td>
+<td>[TÄIDA: 8 -&gt; 17 -&gt; 21 -&gt; 25]</td>
+<td>R2</td>
+<td>[TÄIDA]</td>
+<td>[TÄIDA]</td>
+<td>[ ]</td>
+</tr>
+<tr>
+<td>3 Raamistik</td>
+<td>[TÄIDA: Spring Boot kiht]</td>
+<td>R3</td>
+<td>[TÄIDA]</td>
+<td>[TÄIDA]</td>
+<td>[ ]</td>
+</tr>
+<tr>
+<td>4 Moodulid</td>
+<td>[TÄIDA: moodulite nimed, üks korraga]</td>
+<td>R4</td>
+<td>[TÄIDA]</td>
+<td>[TÄIDA]</td>
+<td>[ ]</td>
+</tr>
+<tr>
+<td>5 Lõpp</td>
+<td>Vanad teegid eemaldatud, CI roheline</td>
+<td>R5</td>
+<td>[TÄIDA]</td>
+<td>[TÄIDA]</td>
+<td>[ ]</td>
+</tr>
+</tbody>
+</table>
+<h2>Acceptance criteria</h2>
+<ul>
+<li>R0: [TÄIDA: build ja testid lõpevad väljumiskoodiga 0 praeguse JDK-ga]</li>
+<li>R1: [TÄIDA: characterization testid katavad endpointid X, Y, Z]</li>
+<li>R2: [TÄIDA: build ja testid lõpevad väljumiskoodiga 0 uue JDK-ga; testide arv ei vähene]</li>
+<li>R3: [TÄIDA: Spring Boot versioon on build-failis fikseeritud]</li>
+<li>R4: [TÄIDA: moodul M töötab uue kihi peal, vana kood on eemaldatud]</li>
+<li>R5: [TÄIDA: koodis ei ole javax.* importe; CI roheline]</li>
+</ul>
+<p>Iga AC-l on verify-käsk tabelis. "Valmis" tähendab: verify roheline, AC kaetud, reviewer APPROVE.</p>
+<h2>Piirangud</h2>
+<ul>
+<li>Alati tee: käivita verify pärast iga muudatust.</li>
+<li>Küsi enne: uue teegi lisamist, API muutmist, versioonihüpet.</li>
+<li>Ära tee iial: testi eemaldamist või keelamist, et verify rohelineks saada.</li>
+</ul>
+<h2>Riskid</h2>
+<ul>
+<li>[TÄIDA: näiteks "teek X ei toeta Java 25-t", "Testcontainers vajab Dockerit"]</li>
+</ul>
+<h2>Otsused (ADR)</h2>
+<ul>
+<li>[TÄIDA: docs/decisions/0001-stack.md]</li>
+<li>[TÄIDA: docs/decisions/0002-java-tous.md]</li>
+</ul>
+<h2>Muudatuste logi</h2>
+<table>
+<thead>
+<tr>
+<th>Versioon</th>
+<th>Kuupäev</th>
+<th>Mis muutus</th>
+<th>Miks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>[TÄIDA]</td>
+<td>Esimene versioon</td>
+<td>[TÄIDA]</td>
+</tr>
+</tbody>
+</table>
+</main>
+<pre id="toor" hidden># Migratsioon: [TÄIDA: lühike nimi]
+
+Staatus: [TÄIDA: Draft | Kinnitatud] | Omanik: [TÄIDA] | Versioon: [TÄIDA: 1]
+
+## Eesmärk
+
+[TÄIDA: mis on lõppseis, mõõdetav. Näide: &quot;Rakendus töötab Java 25 ja Spring Boot 4.x peal, kõik testid on rohelised.&quot;]
+
+## Mitte-eesmärgid
+
+- [TÄIDA: näiteks &quot;uusi funktsioone ei lisata&quot;, &quot;andmebaasi skeemi ei muudeta&quot;]
+
+## Stack
+
+Viide: [TÄIDA: docs/stack/...md]. Vanad ja uued versioonid on tabelis.
+
+## Faasid
+
+| Faas | Sisu | AC | Verify-käsk | Omanik | Staatus |
+|------|------|----|-------------|--------|---------|
+| 0 Baseline | Build ja testid rohelised praeguse JDK-ga | R0 | [TÄIDA] | [TÄIDA] | [ ] |
+| 1 Characterization | Praeguse käitumise lukustamine | R1 | [TÄIDA] | [TÄIDA] | [ ] |
+| 2 Java tõus | [TÄIDA: 8 -&gt; 17 -&gt; 21 -&gt; 25] | R2 | [TÄIDA] | [TÄIDA] | [ ] |
+| 3 Raamistik | [TÄIDA: Spring Boot kiht] | R3 | [TÄIDA] | [TÄIDA] | [ ] |
+| 4 Moodulid | [TÄIDA: moodulite nimed, üks korraga] | R4 | [TÄIDA] | [TÄIDA] | [ ] |
+| 5 Lõpp | Vanad teegid eemaldatud, CI roheline | R5 | [TÄIDA] | [TÄIDA] | [ ] |
+
+## Acceptance criteria
+
+- R0: [TÄIDA: build ja testid lõpevad väljumiskoodiga 0 praeguse JDK-ga]
+- R1: [TÄIDA: characterization testid katavad endpointid X, Y, Z]
+- R2: [TÄIDA: build ja testid lõpevad väljumiskoodiga 0 uue JDK-ga; testide arv ei vähene]
+- R3: [TÄIDA: Spring Boot versioon on build-failis fikseeritud]
+- R4: [TÄIDA: moodul M töötab uue kihi peal, vana kood on eemaldatud]
+- R5: [TÄIDA: koodis ei ole javax.* importe; CI roheline]
+
+Iga AC-l on verify-käsk tabelis. &quot;Valmis&quot; tähendab: verify roheline, AC kaetud, reviewer APPROVE.
+
+## Piirangud
+
+- Alati tee: käivita verify pärast iga muudatust.
+- Küsi enne: uue teegi lisamist, API muutmist, versioonihüpet.
+- Ära tee iial: testi eemaldamist või keelamist, et verify rohelineks saada.
+
+## Riskid
+
+- [TÄIDA: näiteks &quot;teek X ei toeta Java 25-t&quot;, &quot;Testcontainers vajab Dockerit&quot;]
+
+## Otsused (ADR)
+
+- [TÄIDA: docs/decisions/0001-stack.md]
+- [TÄIDA: docs/decisions/0002-java-tous.md]
+
+## Muudatuste logi
+
+| Versioon | Kuupäev | Mis muutus | Miks |
+|----------|---------|------------|------|
+| 1 | [TÄIDA] | Esimene versioon | [TÄIDA] |
+</pre>
+<script>
+document.querySelectorAll('[data-tab]').forEach(function (nupp) {
+  nupp.addEventListener('click', function () {
+    document.querySelectorAll('[data-tab]').forEach(function (n) {
+      n.setAttribute('aria-selected', n === nupp ? 'true' : 'false');
+    });
+    document.getElementById('vaade').hidden = nupp.dataset.tab !== 'vaade';
+    document.getElementById('toor').hidden = nupp.dataset.tab !== 'toor';
+  });
+});
+</script>
+<script src="../../../../assets/nav.js"></script>
+</body>
+</html>

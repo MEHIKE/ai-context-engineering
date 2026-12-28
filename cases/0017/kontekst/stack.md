@@ -1,0 +1,4 @@
+- Keel: Python 3.12.
+- Testid: pytest.
+- Väline raamistik: ei ole (ADR-iga lubatud).
+- Verify: python3 -m pytest -q

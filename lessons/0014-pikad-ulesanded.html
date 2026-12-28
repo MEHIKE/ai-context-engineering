@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0014. Pikad ülesanded: harness, progressifail ja üks samm korraga</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+
+<h1>Pikad ülesanded: harness, progressifail ja üks samm korraga</h1>
+<p class="lede">Umbes 20 minutit. Pärast seda oskad jaotada pika ülesande sammudeks, mida agent saab sessioonide vahel edasi viia, ja tead, miks üks samm korraga ning kontrollitav tulemus on kohustuslikud.</p>
+<p class="allikas">Viimati uuendatud: 2026-12-27, versioon 13.</p>
+
+<div class="callout">
+  <strong>Üks lause, mida pead meeles pidama</strong>
+  Pikk ülesanne ei ole üks prompt. See on fail, mis ütleb, mis on tehtud ja mis on järgmine, ning testid, mis ütlevad, kas see töötab.
+</div>
+
+<h2 id="miks">1. Miks pikad ülesanded lagunevad</h2>
+<p>Anthropic'i inseneriblogi postituses (Justin Young, 26. november 2025) on kirjas, et agent kipub tegema liiga palju korraga. Lahendus oli lihtne: järgmine iteratsioon tegi ainult ühe feature'i. Postitus nimetab seda "critical to addressing the agent's tendency to do too much at once".</p>
+<p>Uus sessioon ei tea automaatselt, mis eelmises tehti. Seega on küsimus, kust agent teab, kus pooleli jäi. Vastus: failid repos.</p>
+
+<h2 id="harness">2. Harness: neli asja, mis elavad repos</h2>
+<p>Anthropic'i näites tegi esimene sessioon, nn initializer, neli asja: init.sh skripti keskkonna käivitamiseks, progressifaili <a href="../vaade/cases/0014/kontekst/claude-progress.html"><code>claude-progress.txt</code></a> logiga, esialgse git-committi ja feature-nimekirja.</p>
+<table>
+  <tr><th>Asi</th><th>Mida hoiab</th><th>Kes muudab</th></tr>
+  <tr><td><a href="../vaade/cases/genereeritud/harness/init.html"><code>init.sh</code></a></td><td>kuidas keskkond käivitada</td><td>esimene sessioon</td></tr>
+  <tr><td>progressifail</td><td>logi, mida agendid on teinud</td><td>iga sessioon</td></tr>
+  <tr><td>feature-nimekiri (JSON)</td><td>nõuded, igaühel väli <code>passes</code></td><td>algul initializer, pärast ainult <code>passes</code></td></tr>
+  <tr><td>git-ajalugu</td><td>mis muutus ja millal</td><td>iga valmis feature</td></tr>
+</table>
+<p>Need on tavalised repo failid. Meie sõnas on harness need neli asja ja reeglid, mis hoiavad tööd sessioonide vahel koos.</p>
+<p>Initializer genereerib failid (näiteks <a href="../vaade/cases/genereeritud/harness/init.html"><code>init.sh</code></a>), ja need ei ole igas repos samad. Sisu sõltub stackist ja agendist. Näide on kaustas <code>cases/genereeritud/harness/</code>, põhjus on <a href="../vaade/cases/genereeritud/README.html">genereeritud/README</a>-s.</p>
+
+<h2 id="algus">3. Sessiooni algus</h2>
+<p>Anthropic'i rutiin: käivita <code>pwd</code>, loe git-logi ja progressifail, loe feature-nimekiri ja vali kõrgeima prioriteediga tegemata feature. Alles siis muuda midagi.</p>
+<p>Sama rutiini saab panna Copilot-agendi juhendisse (<a href="../vaade/templates/copilot-instructions.html"><code>copilot-instructions.md</code></a> või <a href="../vaade/templates/AGENTS.html"><code>AGENTS.md</code></a>). See on juhend, mitte jõustus (vt <a href="0013-juhend-on-hupotees.html">0013</a>).</p>
+
+<h2 id="passes">4. Feature-nimekiri ja passes</h2>
+<p>Feature'id algavad staatusega "failing". Agendile antakse reegel: muuda ainult <code>passes</code>-staatust. Anthropic lisab, et testide eemaldamine või muutmine on lubamatu, sest siis võib puuduv või vigane funktsioon jääda märkamata.</p>
+<p>Postitus ütleb, et see on reegel, mille agendile antakse. Kas harness seda tehniliselt blokeerib, ei ole postituses kirjas. Seega on see juhend. Jõustamine kuulub CI-sse ja branch protection'isse.</p>
+
+<h2 id="test">5. Testimine nagu kasutaja</h2>
+<p>Anthropic'i näites anti agendile brauseri automatiseerimise tööriist ja nõuti, et ta testib nii, nagu inimene teeks. Postituse sõnul tööriistad "dramatically improved performance". Piirang: agent ei näinud brauseri natiivseid hoiatusaknaid Puppeteer MCP kaudu.</p>
+<p>Sinu projektis võib tööriist olla teine. Nõue on sama: enne <code>passes</code>-märgi panemist käivita kontroll, mis näitab tulemust.</p>
+
+<h2 id="lahtine">6. Mida postitus lahti jätab</h2>
+<p>Postitus ise jätab lahti, kas üks agent või mitu agenti sobib pikale tööle paremini. Ainus arv on näide claude.ai klooni kohta: "over 200 features". See ei ole mõõdetud tulemus.</p>
+
+<h2 id="harjutus">7. Harjutus: pikk ülesanne ükshaaval</h2>
+
+<p>Ülesanne: lisa tellimuste loendile otsing nime järgi, kuupäevafilter (vahemik kaasaarvatud), lehekülgede jaotus ja otsingu ja filtri koos kasutamine. Jagasime selle neljaks featureks, F1 kuni F4, igaühel oma test. Testid on näited.</p>
+
+<h3>Variant 1: kontekstipõhine (progressifail, üks feature korraga)</h3>
+<p>Juhendis on reegel: "Alusta sessiooni progressifailist. Tee ainult üks feature. Märgi feature valmis ainult pärast rohelist testi." Agent teeb F1 kuni F4 ükshaaval. F2 esimene katse on punane:</p>
+<pre><code>$ python3 -m pytest -q <a href="../vaade/cases/0014/kontekst/test_f2.html">test_f2.py</a>
+E       assert [1] == [1, 2]
+E       Right contains one more item: 2
+1 failed</code></pre>
+<p>Parandus (vahemik kaasaarvatud) ja uus käivitus:</p>
+<pre><code>$ python3 -m pytest -q <a href="../vaade/cases/0014/kontekst/test_f2.html">test_f2.py</a>
+1 passed in 0.00s</code></pre>
+<p>Progressifail pärast F2 valmimist:</p>
+<pre><code>2026-12-25 14:25  F2 valmis: test_f2 roheline (vahemik kaasaarvatud). Järgmine: F3.</code></pre>
+<p><strong>Mis muutus:</strong> iga feature sai oma rohelise testi ja oma rea progressifailis. F2 punane tuli välja enne F3 alustamist, mitte pärast kõike. Juhend ei kontrolli ise, kas agent tegi ainult ühe feature'i. Selle kontrolliks on variant 2.</p>
+
+<h3>Variant 2: spec-driven (feature-list ja runner)</h3>
+<p>Feature-list sisaldab igale featureile verify-käsku ja väljal <code>passes</code>. Runner käivitab iga verify ja kirjutab tulemuse. Esimene käivitus enne F2 ja F3 parandust:</p>
+<pre><code>$ python3 <a href="../vaade/cases/0014/spec/run_features.html">run_features.py</a>
+F1  passes=true   otsing nime järgi
+F2  passes=false  kuupäevafilter, vahemik kaasaarvatud
+F3  passes=false  lehekülgede jaotus
+F4  passes=true   otsing ja filter koos</code></pre>
+<p>Pärast parandust:</p>
+<pre><code>$ python3 <a href="../vaade/cases/0014/spec/run_features.html">run_features.py</a>
+F1  passes=true   otsing nime järgi
+F2  passes=true   kuupäevafilter, vahemik kaasaarvatud
+F3  passes=true   lehekülgede jaotus
+F4  passes=true   otsing ja filter koos</code></pre>
+<p><strong>Mis muutus:</strong> F4 on roheline ka enne F2 parandust. Kombineeritud test ei tõesta, et kuupäevafilter töötab. Runner näitab seda, mis on tõestatud, ja <code>passes</code> väärtust ei muudeta käsitsi.</p>
+
+<h3>Sinu katse</h3>
+<ol>
+  <li>
+    <p><strong>Käivita runner oma featuridega.</strong> Kopeeri testid ja feature-list oma ülesande järgi. Käivita runner enne ja pärast ühte featuri parandust.</p>
+    <p><em>Oodatud tulemus:</em> üks feature on punane, kuni sa seda parandad. Kui kõik on punased või kõik rohelised, on jaotus liiga suur või liiga väike.</p>
+    <p><em>Levinud viga:</em> käivitad ainult kombineeritud testi ja arvad, et kõik on korras. Iga feature on oma test.</p>
+  </li>
+  <li>
+    <p><strong>Tee variant 1 ükshaaval.</strong> Alusta esimesest featurest, märgi progressifaili, järgmine feature. Iga featuriga kirjuta progressifaili uus rida ja muuda <code>passes</code> ainult siis, kui runner on rohelise näidanud.</p>
+    <p><em>Oodatud tulemus:</em> progressifailis on rida iga valmis feature kohta, igaühel rohelise testi nimi.</p>
+    <p><em>Levinud viga:</em> kirjutad progressifaili ilma testi käivitamata. See on "valmis" väide, mitte tõend.</p>
+  </li>
+  <li>
+    <p><strong>Vasta.</strong> Miks kombineeritud test ei tõesta kuupäevafiltrit? Mis test seda näeks? Kirjuta üks lause.</p>
+    <p><em>Oodatud vastus:</em> kombineeritud testis ei ole 31. jaanuari kirjet, mis sobiks otsinguga, seega vahemiku lõpp ei muuda tulemust. Test, mis seda näeb, on kuupäevafiltri test, kus on tellimus vahemiku lõpus.</p>
+  </li>
+</ol>
+
+<p><strong>Kontroll:</strong> runneri väljund enne ja pärast parandust, progressifailis rida iga featuri kohta ja sinu vastus eristab kombineeritud testi ja featuri testi.</p>
+
+<h2 id="kontroll">8. Kontroll arusaamisest</h2>
+
+<div class="quiz" data-correct="B" data-why="Anthropic: agendi kalduvus teha liiga palju korraga. Üks feature korraga vähendas seda.">
+  <p class="q">1. Mis on pika ülesande peamine oht, kui agent töötab ilma reegliteta?</p>
+  <ol>
+    <li><button data-answer="A">Ta ei kasuta git-i</button></li>
+    <li><button data-answer="B">Ta teeb liiga palju korraga ja jätab töö poolikuks</button></li>
+    <li><button data-answer="C">Ta kirjutab liiga palju kommentaare</button></li>
+    <li><button data-answer="D">Ta ei loe kunagi README-d</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="quiz" data-correct="D" data-why="Anthropic: agent muudab ainult passes-staatust. Testide kustutamine või muutmine on lubamatu.">
+  <p class="q">2. Feature-nimekirjas on väli passes. Mida agent tohib selle failiga teha?</p>
+  <ol>
+    <li><button data-answer="A">Lisada uusi feature'eid</button></li>
+    <li><button data-answer="B">Kustutada testid, mis takistavad</button></li>
+    <li><button data-answer="C">Muuta kirjeldusi, kui need on valed</button></li>
+    <li><button data-answer="D">Muuta ainult passes-staatust</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="quiz" data-correct="A" data-why="Anthropic: esimene samm on olukorra kontroll, pwd ja progressifail. Uue töö alustamine tuleb pärast.">
+  <p class="q">3. Uus sessioon algab. Mis on esimene samm?</p>
+  <ol>
+    <li><button data-answer="A">Käivita pwd ja loe git-logi ning progressifail</button></li>
+    <li><button data-answer="B">Alusta kohe suurima feature'iga</button></li>
+    <li><button data-answer="C">Kustuta vana progressifail</button></li>
+    <li><button data-answer="D">Küsi kasutajalt, mida teha, ilma faile lugemata</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="callout"><strong>Mis on harness</strong>
+Kursuses on harness kogu kood mudeli ümber: tsükkel, tööriistad, promptid ja load. Anthropic kasutab sama terminit: Claude Agent SDK on "general-purpose agent harness" (effective harnesses postitus, 2025-11-26). See postitus ei anna eraldi definitsiooni, seega kursuse sõnastus on meie oma.
+</div>
+
+<div class="callout"><strong>Märkus: ebaõnnestunud katsed on ka olek</strong>
+Pikas ülesandes kirjuta edenemisfaili ka see, mis ei töötanud, ja miks. Muidu järgmine sessioon proovib sama uuesti. Anthropicu pikale tööle pühendatud postitus (2026-03-23) käsitleb seda kui olulist osa edenemisest.
+</div>
+
+<h2 id="allikas">9. Allikad</h2>
+<ul>
+  <li><a href="https://www.anthropic.com/research/long-running-claude">Anthropic: long-running Claude for scientific computing</a>. Üldised soovitused pikale tööle. 2026-03-23, kontrollitud 2026-12-26.</li>
+  <li><a href="https://anthropic.com/engineering/effective-harnesses-for-long-running-agents">Anthropic: effective harnesses for long-running agents</a>. Claude Agent SDK kui "general-purpose agent harness". 2025-11-26, kontrollitud 2026-12-26.</li>
+  <li><a href="https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents">Anthropic: Effective harnesses for long-running agents</a>, Justin Young, 26. november 2025. Loetud 2026-12-23. Soovitatav esmane lugemine.</li>
+  <li>AAIF "guidance, not enforcement" ja juhendi jõustamine: <a href="0013-juhend-on-hupotees.html">0013</a>.</li>
+</ul>
+
+<h2 id="viited">10. Edasi lugemiseks</h2>
+<ul>
+  <li><a href="../reference/long-task-harness.html">Pikad ülesanded: harness, kaart</a></li>
+  <li><a href="../reference/glossary.html#harness">Sõnastik: harness</a></li>
+</ul>
+
+<p>Seotud: <a href="../reference/arendusvoog.html">arendusvoog</a> (järgmine ülesanne, uus sessioon) ja <a href="../reference/sisseviimine.html">sisseviimine</a>.</p>
+
+<div class="next-step">
+  <p>Küsi mulle järgmisena, kui midagi on segane.</p>
+  <p>Järgmine õppetund: <a href="0015-arendusvoog-ja-sisseviimine.html">0015, arendusvoog ja sisseviimine</a>.</p>
+</div>
+
+<script src="../assets/quiz.js"></script>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

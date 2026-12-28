@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>templates/tools/lead-preflight.sh</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/kujundus.js"></script>
+</head>
+<body>
+<!-- Genereeritud tools/md_vaade.py abil. Ära muuda käsitsi. -->
+<p class="allikas"><a href="../../../index.html">Avaleht</a> · <a href="../../index.html">Vaadatavad failid</a> · allikas: <code>templates/tools/lead-preflight.sh</code></p>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" aria-selected="true" data-tab="vaade">Vaade</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="toor">Toorsisu</button>
+</div>
+<main id="vaade">
+<h1>templates/tools/lead-preflight.sh</h1>
+<pre><code class="language-bash">#!/usr/bin/env bash
+# Kontrollib lead'i eeldusi enne esimest tööd. Ei muuda midagi.
+#
+# Kasutamine (repo juurest):
+#   tools/lead-preflight.sh <a href="../docs/plans/_template.html">docs/plans/AAAA-KK-PP-pilet.md</a> [--copilot]
+#
+# Koodid: 0 = kõik olemas, 1 = midagi puudu (loetletud), 2 = vale kasutus.
+
+set -uo pipefail
+
+if [ &quot;$#&quot; -lt 1 ]; then
+  echo &quot;Kasutus: $0 plaan.md [--copilot]&quot; &gt;&amp;2
+  exit 2
+fi
+
+plan=&quot;$1&quot;
+copilot=0
+[ &quot;${2:-}&quot; = &quot;--copilot&quot; ] &amp;&amp; copilot=1
+puudu=0
+
+ok()   { echo &quot;OK      $1&quot;; }
+miss() { echo &quot;PUUDU   $1&quot;; puudu=1; }
+
+for f in <a href="../docs/lead/LEAD.html">docs/lead/LEAD.md</a> <a href="../tasks/todo.html">tasks/todo.md</a> <a href="../docs/stack/_template.html">docs/stack.md</a> tools/check-owners.sh; do
+  if [ -f &quot;$f&quot; ]; then ok &quot;$f&quot;; else miss &quot;$f&quot;; fi
+done
+
+if [ -f <a href="../docs/handover.html">docs/handover.md</a> ]; then ok &quot;<a href="../docs/handover.html">docs/handover.md</a>&quot;; else echo &quot;LOOB    <a href="../docs/handover.html">docs/handover.md</a> (lead loob töö alguses, ei peata)&quot;; fi
+
+if [ -f <a href="../CLAUDE.html">CLAUDE.md</a> ] || [ -f <a href="../AGENTS.html">AGENTS.md</a> ]; then
+  ok &quot;<a href="../CLAUDE.html">CLAUDE.md</a> või <a href="../AGENTS.html">AGENTS.md</a>&quot;
+else
+  miss &quot;<a href="../CLAUDE.html">CLAUDE.md</a> või <a href="../AGENTS.html">AGENTS.md</a>&quot;
+fi
+
+if [ -f &quot;$plan&quot; ]; then
+  ok &quot;$plan&quot;
+else
+  miss &quot;$plan&quot;
+fi
+
+if git rev-parse --is-inside-work-tree &gt;/dev/null 2&gt;&amp;1; then
+  untracked=$(git status --porcelain | grep '^??' || true)
+  if [ -n &quot;$untracked&quot; ]; then
+    echo &quot;HOIATUS kohalikud untracked failid (lisa .gitignore või hoia repo-st väljas):&quot;
+    echo &quot;$untracked&quot; | sed 's/^/          /'
+  fi
+else
+  miss &quot;git repo&quot;
+fi
+
+# Agendifailid: ainult need, mida plaan nimetab omanikuna (omanike tabel või 'omanik:' rida)
+if [ -f &quot;$plan&quot; ]; then
+  owners=$(grep -iE 'omanik|^\|' &quot;$plan&quot; | grep -owE 'analyst|architect|backend|frontend|implementer|optimizer|reviewer|security|sql|tester' | sort -u || true)
+  for a in $(echo reviewer $owners | tr ' ' '\n' | sort -u); do
+    if [ &quot;$copilot&quot; -eq 1 ]; then f=&quot;.github/agents/$a.agent.md&quot;; else f=&quot;.claude/agents/$a.md&quot;; fi
+    if [ -f &quot;$f&quot; ]; then ok &quot;agent $a ($f)&quot;; else miss &quot;agent $a ($f)&quot;; fi
+  done
+fi
+
+if [ &quot;$puudu&quot; -eq 0 ]; then
+  echo &quot;OK: eeldused on olemas.&quot;
+else
+  echo &quot;PEATU: puudu on eeldusi. Teata kasutajale kõik puudujäänud ja ära alusta.&quot;
+fi
+exit &quot;$puudu&quot;
+
+</code></pre>
+</main>
+<pre id="toor" hidden>#!/usr/bin/env bash
+# Kontrollib lead&#x27;i eeldusi enne esimest tööd. Ei muuda midagi.
+#
+# Kasutamine (repo juurest):
+#   tools/lead-preflight.sh docs/plans/AAAA-KK-PP-pilet.md [--copilot]
+#
+# Koodid: 0 = kõik olemas, 1 = midagi puudu (loetletud), 2 = vale kasutus.
+
+set -uo pipefail
+
+if [ &quot;$#&quot; -lt 1 ]; then
+  echo &quot;Kasutus: $0 plaan.md [--copilot]&quot; &gt;&amp;2
+  exit 2
+fi
+
+plan=&quot;$1&quot;
+copilot=0
+[ &quot;${2:-}&quot; = &quot;--copilot&quot; ] &amp;&amp; copilot=1
+puudu=0
+
+ok()   { echo &quot;OK      $1&quot;; }
+miss() { echo &quot;PUUDU   $1&quot;; puudu=1; }
+
+for f in docs/lead/LEAD.md tasks/todo.md docs/stack.md tools/check-owners.sh; do
+  if [ -f &quot;$f&quot; ]; then ok &quot;$f&quot;; else miss &quot;$f&quot;; fi
+done
+
+if [ -f docs/handover.md ]; then ok &quot;docs/handover.md&quot;; else echo &quot;LOOB    docs/handover.md (lead loob töö alguses, ei peata)&quot;; fi
+
+if [ -f CLAUDE.md ] || [ -f AGENTS.md ]; then
+  ok &quot;CLAUDE.md või AGENTS.md&quot;
+else
+  miss &quot;CLAUDE.md või AGENTS.md&quot;
+fi
+
+if [ -f &quot;$plan&quot; ]; then
+  ok &quot;$plan&quot;
+else
+  miss &quot;$plan&quot;
+fi
+
+if git rev-parse --is-inside-work-tree &gt;/dev/null 2&gt;&amp;1; then
+  untracked=$(git status --porcelain | grep &#x27;^??&#x27; || true)
+  if [ -n &quot;$untracked&quot; ]; then
+    echo &quot;HOIATUS kohalikud untracked failid (lisa .gitignore või hoia repo-st väljas):&quot;
+    echo &quot;$untracked&quot; | sed &#x27;s/^/          /&#x27;
+  fi
+else
+  miss &quot;git repo&quot;
+fi
+
+# Agendifailid: ainult need, mida plaan nimetab omanikuna (omanike tabel või &#x27;omanik:&#x27; rida)
+if [ -f &quot;$plan&quot; ]; then
+  owners=$(grep -iE &#x27;omanik|^\|&#x27; &quot;$plan&quot; | grep -owE &#x27;analyst|architect|backend|frontend|implementer|optimizer|reviewer|security|sql|tester&#x27; | sort -u || true)
+  for a in $(echo reviewer $owners | tr &#x27; &#x27; &#x27;\n&#x27; | sort -u); do
+    if [ &quot;$copilot&quot; -eq 1 ]; then f=&quot;.github/agents/$a.agent.md&quot;; else f=&quot;.claude/agents/$a.md&quot;; fi
+    if [ -f &quot;$f&quot; ]; then ok &quot;agent $a ($f)&quot;; else miss &quot;agent $a ($f)&quot;; fi
+  done
+fi
+
+if [ &quot;$puudu&quot; -eq 0 ]; then
+  echo &quot;OK: eeldused on olemas.&quot;
+else
+  echo &quot;PEATU: puudu on eeldusi. Teata kasutajale kõik puudujäänud ja ära alusta.&quot;
+fi
+exit &quot;$puudu&quot;
+</pre>
+<script>
+document.querySelectorAll('[data-tab]').forEach(function (nupp) {
+  nupp.addEventListener('click', function () {
+    document.querySelectorAll('[data-tab]').forEach(function (n) {
+      n.setAttribute('aria-selected', n === nupp ? 'true' : 'false');
+    });
+    document.getElementById('vaade').hidden = nupp.dataset.tab !== 'vaade';
+    document.getElementById('toor').hidden = nupp.dataset.tab !== 'toor';
+  });
+});
+</script>
+<script src="../../../assets/nav.js"></script>
+</body>
+</html>

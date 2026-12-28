@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pikad ülesanded: harness</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+
+<h1>Pikad ülesanded: harness</h1>
+<p class="lede">Pika ülesande harness: failid repos, sessiooni algus ja reeglid, mis hoiavad tööd sessioonide vahel.</p>
+<p class="allikas">Viimati uuendatud: 2026-12-27, versioon 4.</p>
+<p class="allikas">Allikas: Anthropic, "Effective harnesses for long-running agents" (26. november 2025), loetud 2026-12-23.</p>
+<p>Kaart on meie kokkuvõte allikast, mitte allika tekst.</p>
+
+<h2>Failid repos</h2>
+<table>
+  <tr><th>Fail</th><th>Mida hoiab</th><th>Kes muudab</th></tr>
+  <tr><td><a href="../vaade/cases/genereeritud/harness/init.html"><code>init.sh</code></a></td><td>keskkonna käivitamine</td><td>initializer, esimene sessioon</td></tr>
+  <tr><td>progressifail (<a href="../vaade/cases/0014/kontekst/claude-progress.html"><code>claude-progress.txt</code></a>)</td><td>logi, mida agendid on teinud</td><td>iga sessioon</td></tr>
+  <tr><td>feature-nimekiri (JSON)</td><td>nõuded; igaühel väli <code>passes</code>, algul <code>false</code></td><td>initializer loob, pärast ainult <code>passes</code></td></tr>
+  <tr><td>git-ajalugu</td><td>mis muutus ja millal</td><td>iga valmis feature</td></tr>
+</table>
+
+<h2>Sessiooni algus</h2>
+<ol>
+  <li>Käivita <code>pwd</code>, et näha töökataloogi.</li>
+  <li>Loe git-logi ja progressifail.</li>
+  <li>Loe feature-nimekiri ja vali kõrgeima prioriteediga tegemata feature.</li>
+  <li>Alles siis muuda midagi.</li>
+</ol>
+
+<h2>Reeglid</h2>
+<ul>
+  <li>Üks feature korraga.</li>
+  <li>Feature-nimekirjas muuda ainult <code>passes</code>-staatust.</li>
+  <li>Teste ei eemaldata ega muudeta.</li>
+  <li>Enne <code>passes</code>-märgi panemist käivita kontroll, mis näitab tulemust, eelistatult nii nagu kasutaja (brauser või end-to-end).</li>
+  <li>Pärast valmis featuret: commit ja progressifaili kirje.</li>
+</ul>
+
+<h2>Juhend või jõustus</h2>
+<p>Need reeglid on juhendis. Juhend ei jõustu iseenesest (AAIF: "guidance, not enforcement"). Jõustamine: CI, branch protection ja sandboxitud käivitus. Vt <a href="../lessons/0013-juhend-on-hupotees.html">0013</a>.</p>
+
+<h2>Lahtised küsimused</h2>
+<p>Allikas ei anna vastust, kas üks agent või mitu agenti sobib pikale tööle paremini. Anthropic'i näites on ainus arv "over 200 features" claude.ai klooni kohta, see ei ole mõõdetud tulemus.</p>
+
+<div class="next-step">
+  <p>Tagasi <a href="../lessons/0014-pikad-ulesanded.html">õppetunni 0014</a> juurde. Sõnastik: <a href="glossary.html#harness">harness</a>, <a href="glossary.html#progress-file">progressifail</a>.</p>
+</div>
+
+<script src="../assets/nav.js"></script>
+</body>
+</html>

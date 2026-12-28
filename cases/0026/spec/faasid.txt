@@ -1,0 +1,5 @@
+Baseline | testid rohelised | AC R1 | mvn -q verify
+Characterization | golden fail olemas | AC R1 | pytest -q tests/golden
+Java 17 | kompileerub 17 vastu | AC R2 | mvn -q verify
+Raamistiku kiht | starter lisatud | AC R3 | mvn dependency:tree | grep starter
+Moduul X | vana ja uus kõrvuti | AC R4 | pytest -q tests/moduleX

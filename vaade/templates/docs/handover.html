@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Üleandmine</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/kujundus.js"></script>
+</head>
+<body>
+<!-- Genereeritud tools/md_vaade.py abil. Ära muuda käsitsi. -->
+<p class="allikas"><a href="../../../index.html">Avaleht</a> · <a href="../../index.html">Vaadatavad failid</a> · allikas: <code>templates/docs/handover.md</code></p>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" aria-selected="true" data-tab="vaade">Vaade</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="toor">Toorsisu</button>
+</div>
+<main id="vaade">
+<h1>Üleandmine</h1>
+<p>Viimati uuendatud: [KUUPÄEV]</p>
+<p>Kirjuta iga töö lõpus üle. Vana seis on Gitis (eelmise töö commit).</p>
+<h2>Kuidas käivitada</h2>
+<ol>
+<li>[TÄIDA] paigaldus</li>
+<li>[TÄIDA] käivitus</li>
+<li>[TÄIDA] testid</li>
+</ol>
+<h2>Mis on kontrollitud</h2>
+<ul>
+<li>[TÄIDA] mis töötab ja millise käsuga</li>
+</ul>
+<h2>Mis on lahti</h2>
+<ul>
+<li>[TÄIDA] teadaolevad probleemid ja ootel otsused</li>
+</ul>
+<h2>Kus on mis</h2>
+<ul>
+<li>Praegune töö: <a href="../tasks/todo.html"><code>tasks/todo.md</code></a></li>
+<li>Tehtud töö: <a href="../HISTORY.html"><code>HISTORY.md</code></a></li>
+<li>Plaanid: <code>docs/plans/</code></li>
+<li>Juhend: <a href="../AGENTS.html"><code>AGENTS.md</code></a></li>
+</ul>
+<h2>Järgmine samm</h2>
+<ul>
+<li>[TÄIDA] üks konkreetne tegevus</li>
+</ul>
+<!-- Versioon: 1.0, 2026-12-24 -->
+</main>
+<pre id="toor" hidden># Üleandmine
+
+Viimati uuendatud: [KUUPÄEV]
+
+Kirjuta iga töö lõpus üle. Vana seis on Gitis (eelmise töö commit).
+
+## Kuidas käivitada
+1. [TÄIDA] paigaldus
+2. [TÄIDA] käivitus
+3. [TÄIDA] testid
+
+## Mis on kontrollitud
+- [TÄIDA] mis töötab ja millise käsuga
+
+## Mis on lahti
+- [TÄIDA] teadaolevad probleemid ja ootel otsused
+
+## Kus on mis
+- Praegune töö: `tasks/todo.md`
+- Tehtud töö: `HISTORY.md`
+- Plaanid: `docs/plans/`
+- Juhend: `AGENTS.md`
+
+## Järgmine samm
+- [TÄIDA] üks konkreetne tegevus
+
+&lt;!-- Versioon: 1.0, 2026-12-24 --&gt;
+</pre>
+<script>
+document.querySelectorAll('[data-tab]').forEach(function (nupp) {
+  nupp.addEventListener('click', function () {
+    document.querySelectorAll('[data-tab]').forEach(function (n) {
+      n.setAttribute('aria-selected', n === nupp ? 'true' : 'false');
+    });
+    document.getElementById('vaade').hidden = nupp.dataset.tab !== 'vaade';
+    document.getElementById('toor').hidden = nupp.dataset.tab !== 'toor';
+  });
+});
+</script>
+<script src="../../../assets/nav.js"></script>
+</body>
+</html>

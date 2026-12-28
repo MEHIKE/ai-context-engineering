@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Copilot juhised: [TÄIDA projekti nimi]</title>
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/kujundus.js"></script>
+</head>
+<body>
+<!-- Genereeritud tools/md_vaade.py abil. Ära muuda käsitsi. -->
+<p class="allikas"><a href="../../index.html">Avaleht</a> · <a href="../index.html">Vaadatavad failid</a> · allikas: <code>templates/copilot-instructions.md</code></p>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" aria-selected="true" data-tab="vaade">Vaade</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="toor">Toorsisu</button>
+</div>
+<main id="vaade">
+<h1>Copilot juhised: [TÄIDA projekti nimi]</h1>
+<!-- Versioon: 1.1, 2026-12-25 -->
+
+<p>Need juhised laaditakse igas Copilot vestluses ja agendis. Kirjuta lühikesi, iseseisvaid lauseid. Ära kirjuta ülesandespetsiifilist juttu. Ära viita välistele juhenditele (nt "järgi styleguide.md"), kirjuta reegel ise.</p>
+<h2>Projekt</h2>
+<ul>
+<li>[TÄIDA] Mis see on, üks lause.</li>
+<li>[TÄIDA] Keeled, raamistikud ja versioonid, ainult need, mis on vaieldavad.</li>
+<li>[TÄIDA] Arhitektuur: kolm kuni viis lauset põhikihtidest ja nende suhtlusest.</li>
+</ul>
+<h2>Ehitus ja testid</h2>
+<p>Käivita need enne muudatuse lõpetamist. Alati:</p>
+<ul>
+<li>Paigaldus: <code>[TÄIDA]</code></li>
+<li>Ehitus: <code>[TÄIDA]</code></li>
+<li>Kõik testid: <code>[TÄIDA]</code></li>
+<li>Üks test: <code>[TÄIDA]</code></li>
+<li>Lint ja vormindus: <code>[TÄIDA]</code></li>
+</ul>
+<h2>Kataloogid</h2>
+<ul>
+<li>[TÄIDA] <code>kaust/</code>: mis seal on.</li>
+<li>[TÄIDA] Failid, mida ei muudeta käsitsi (genereeritud, migratsioonid): <code>[TÄIDA]</code>.</li>
+</ul>
+<h2>Kodeerimisreeglid</h2>
+<ul>
+<li>[TÄIDA] Reegel ja põhjus, üks rida. Alati kirjuta reegel käskiva vormina.</li>
+<li>[TÄIDA] Vana muster, mida uus kood ei tohi kopeerida, ja miks.</li>
+</ul>
+<h2>Töö piir</h2>
+<ul>
+<li>Muuda ainult seda, mida palutakse. Muu märgatud töö lisa vastuse lõppu loendina.</li>
+<li>
+<p>Näita käskude väljundit. Kui miski ebaõnnestus, ütle, mis ebaõnnestus.</p>
+</li>
+<li>
+<p>Ülevaataja (<code>reviewer</code>) käivitatakse alati puhtas kontekstis, uue alamagendina või eraldi sessioonina, ja soovitavalt erineva mudeliga kui implementer.</p>
+</li>
+</ul>
+<h2>Piirangud</h2>
+<ul>
+<li>Saladused ei kuulu siia. Need on <code>.env</code>-is, mida ei commit'ita.</li>
+<li>Ära lisa ega uuenda sõltuvusi ilma küsimata. Enne versioonimuutust käivita ehitus ja testid ning kontrolli ühilduvust failis <a href="docs/stack/_template.html"><code>docs/stack.md</code></a>.</li>
+<li>Turvaalert (Dependabot, Trivy) on eraldi muudatus, ära paranda seda koos muu tööga. Alertide läbivaatuseks kasuta skilli <code>dependency-review</code>.</li>
+<li>[TÄIDA] Mida ei tohi teha ilma küsimata, näiteks push, deploy või kustutamine.</li>
+</ul>
+</main>
+<pre id="toor" hidden># Copilot juhised: [TÄIDA projekti nimi]
+&lt;!-- Versioon: 1.1, 2026-12-25 --&gt;
+
+Need juhised laaditakse igas Copilot vestluses ja agendis. Kirjuta lühikesi, iseseisvaid lauseid. Ära kirjuta ülesandespetsiifilist juttu. Ära viita välistele juhenditele (nt &quot;järgi styleguide.md&quot;), kirjuta reegel ise.
+
+## Projekt
+- [TÄIDA] Mis see on, üks lause.
+- [TÄIDA] Keeled, raamistikud ja versioonid, ainult need, mis on vaieldavad.
+- [TÄIDA] Arhitektuur: kolm kuni viis lauset põhikihtidest ja nende suhtlusest.
+
+## Ehitus ja testid
+Käivita need enne muudatuse lõpetamist. Alati:
+
+- Paigaldus: `[TÄIDA]`
+- Ehitus: `[TÄIDA]`
+- Kõik testid: `[TÄIDA]`
+- Üks test: `[TÄIDA]`
+- Lint ja vormindus: `[TÄIDA]`
+
+## Kataloogid
+- [TÄIDA] `kaust/`: mis seal on.
+- [TÄIDA] Failid, mida ei muudeta käsitsi (genereeritud, migratsioonid): `[TÄIDA]`.
+
+## Kodeerimisreeglid
+- [TÄIDA] Reegel ja põhjus, üks rida. Alati kirjuta reegel käskiva vormina.
+- [TÄIDA] Vana muster, mida uus kood ei tohi kopeerida, ja miks.
+
+## Töö piir
+- Muuda ainult seda, mida palutakse. Muu märgatud töö lisa vastuse lõppu loendina.
+- Näita käskude väljundit. Kui miski ebaõnnestus, ütle, mis ebaõnnestus.
+
+- Ülevaataja (`reviewer`) käivitatakse alati puhtas kontekstis, uue alamagendina või eraldi sessioonina, ja soovitavalt erineva mudeliga kui implementer.
+
+## Piirangud
+- Saladused ei kuulu siia. Need on `.env`-is, mida ei commit&#x27;ita.
+- Ära lisa ega uuenda sõltuvusi ilma küsimata. Enne versioonimuutust käivita ehitus ja testid ning kontrolli ühilduvust failis `docs/stack.md`.
+- Turvaalert (Dependabot, Trivy) on eraldi muudatus, ära paranda seda koos muu tööga. Alertide läbivaatuseks kasuta skilli `dependency-review`.
+- [TÄIDA] Mida ei tohi teha ilma küsimata, näiteks push, deploy või kustutamine.
+</pre>
+<script>
+document.querySelectorAll('[data-tab]').forEach(function (nupp) {
+  nupp.addEventListener('click', function () {
+    document.querySelectorAll('[data-tab]').forEach(function (n) {
+      n.setAttribute('aria-selected', n === nupp ? 'true' : 'false');
+    });
+    document.getElementById('vaade').hidden = nupp.dataset.tab !== 'vaade';
+    document.getElementById('toor').hidden = nupp.dataset.tab !== 'toor';
+  });
+});
+</script>
+<script src="../../assets/nav.js"></script>
+</body>
+</html>

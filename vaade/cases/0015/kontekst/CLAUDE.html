@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CLAUDE.md</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+<script src="../../../../assets/kujundus.js"></script>
+</head>
+<body>
+<!-- Genereeritud tools/md_vaade.py abil. Ära muuda käsitsi. -->
+<p class="allikas"><a href="../../../../index.html">Avaleht</a> · <a href="../../../index.html">Vaadatavad failid</a> · allikas: <code>cases/0015/kontekst/CLAUDE.md</code></p>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" aria-selected="true" data-tab="vaade">Vaade</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="toor">Toorsisu</button>
+</div>
+<main id="vaade">
+<h1><a href="CLAUDE.html">CLAUDE.md</a></h1>
+<h2>Projekt</h2>
+<ul>
+<li>Väike Python harjutusrepo: arvutused ja nende testid. Python 3.12, pytest.</li>
+</ul>
+<h2>Käsud</h2>
+<ul>
+<li>Paigaldus: pip install -r requirements.txt</li>
+<li>Kõik testid: pytest -q</li>
+<li>Lint ja vormindus: ruff check .</li>
+</ul>
+<h2>Reeglid</h2>
+<ul>
+<li>Ära muuda testifaile, kui ülesanne seda ei nõua.</li>
+</ul>
+</main>
+<pre id="toor" hidden># CLAUDE.md
+## Projekt
+- Väike Python harjutusrepo: arvutused ja nende testid. Python 3.12, pytest.
+## Käsud
+- Paigaldus: pip install -r requirements.txt
+- Kõik testid: pytest -q
+- Lint ja vormindus: ruff check .
+## Reeglid
+- Ära muuda testifaile, kui ülesanne seda ei nõua.
+</pre>
+<script>
+document.querySelectorAll('[data-tab]').forEach(function (nupp) {
+  nupp.addEventListener('click', function () {
+    document.querySelectorAll('[data-tab]').forEach(function (n) {
+      n.setAttribute('aria-selected', n === nupp ? 'true' : 'false');
+    });
+    document.getElementById('vaade').hidden = nupp.dataset.tab !== 'vaade';
+    document.getElementById('toor').hidden = nupp.dataset.tab !== 'toor';
+  });
+});
+</script>
+<script src="../../../../assets/nav.js"></script>
+</body>
+</html>

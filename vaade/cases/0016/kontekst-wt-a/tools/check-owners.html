@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cases/0016/kontekst-wt-a/tools/check-owners.sh</title>
+<link rel="stylesheet" href="../../../../../assets/style.css">
+<script src="../../../../../assets/kujundus.js"></script>
+</head>
+<body>
+<!-- Genereeritud tools/md_vaade.py abil. Ära muuda käsitsi. -->
+<p class="allikas"><a href="../../../../../index.html">Avaleht</a> · <a href="../../../../index.html">Vaadatavad failid</a> · allikas: <code>cases/0016/kontekst-wt-a/tools/check-owners.sh</code></p>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" aria-selected="true" data-tab="vaade">Vaade</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="toor">Toorsisu</button>
+</div>
+<main id="vaade">
+<h1>cases/0016/kontekst-wt-a/tools/check-owners.sh</h1>
+<pre><code class="language-bash">#!/usr/bin/env bash
+# Kontrollib, et agent muutis ainult talle antud faile.
+#
+# Kasutamine (repo juurest):
+#   tools/check-owners.sh fail1 [fail2 ...]
+#
+# Lubatud on ainult loetletud failid. Kui git status näitab muud muudatust,
+# kirjutab skript selle välja ja lõpetab koodiga 1. Uus kataloog loetakse
+# ühe kirjena (näiteks &quot;?? uus/&quot;), seega lisa kataloog loetellu sellisel kujul.
+# Koodid: 0 = kõik lubatud, 1 = lubamatu muudatus, 2 = vale kasutus.
+
+set -euo pipefail
+
+if [ &quot;$#&quot; -eq 0 ]; then
+  echo &quot;Kasutus: $0 fail1 [fail2 ...]&quot; &gt;&amp;2
+  exit 2
+fi
+
+if ! git rev-parse --is-inside-work-tree &gt;/dev/null 2&gt;&amp;1; then
+  echo &quot;Viga: see kaust ei ole git repo&quot; &gt;&amp;2
+  exit 2
+fi
+
+lubatud=(&quot;$@&quot;)
+probleeme=0
+
+while IFS= read -r rida; do
+  [ -z &quot;$rida&quot; ] &amp;&amp; continue
+  fail=&quot;${rida:3}&quot;
+  ok=0
+  for l in &quot;${lubatud[@]}&quot;; do
+    if [ &quot;$fail&quot; = &quot;$l&quot; ]; then
+      ok=1
+      break
+    fi
+  done
+  if [ &quot;$ok&quot; -eq 0 ]; then
+    echo &quot;LUBAMATU muudatus: $fail&quot;
+    probleeme=1
+  fi
+done &lt; &lt;(git status --porcelain)
+
+if [ &quot;$probleeme&quot; -eq 0 ]; then
+  echo &quot;OK: kõik muudatused on lubatud failid.&quot;
+fi
+exit &quot;$probleeme&quot;
+
+</code></pre>
+</main>
+<pre id="toor" hidden>#!/usr/bin/env bash
+# Kontrollib, et agent muutis ainult talle antud faile.
+#
+# Kasutamine (repo juurest):
+#   tools/check-owners.sh fail1 [fail2 ...]
+#
+# Lubatud on ainult loetletud failid. Kui git status näitab muud muudatust,
+# kirjutab skript selle välja ja lõpetab koodiga 1. Uus kataloog loetakse
+# ühe kirjena (näiteks &quot;?? uus/&quot;), seega lisa kataloog loetellu sellisel kujul.
+# Koodid: 0 = kõik lubatud, 1 = lubamatu muudatus, 2 = vale kasutus.
+
+set -euo pipefail
+
+if [ &quot;$#&quot; -eq 0 ]; then
+  echo &quot;Kasutus: $0 fail1 [fail2 ...]&quot; &gt;&amp;2
+  exit 2
+fi
+
+if ! git rev-parse --is-inside-work-tree &gt;/dev/null 2&gt;&amp;1; then
+  echo &quot;Viga: see kaust ei ole git repo&quot; &gt;&amp;2
+  exit 2
+fi
+
+lubatud=(&quot;$@&quot;)
+probleeme=0
+
+while IFS= read -r rida; do
+  [ -z &quot;$rida&quot; ] &amp;&amp; continue
+  fail=&quot;${rida:3}&quot;
+  ok=0
+  for l in &quot;${lubatud[@]}&quot;; do
+    if [ &quot;$fail&quot; = &quot;$l&quot; ]; then
+      ok=1
+      break
+    fi
+  done
+  if [ &quot;$ok&quot; -eq 0 ]; then
+    echo &quot;LUBAMATU muudatus: $fail&quot;
+    probleeme=1
+  fi
+done &lt; &lt;(git status --porcelain)
+
+if [ &quot;$probleeme&quot; -eq 0 ]; then
+  echo &quot;OK: kõik muudatused on lubatud failid.&quot;
+fi
+exit &quot;$probleeme&quot;
+</pre>
+<script>
+document.querySelectorAll('[data-tab]').forEach(function (nupp) {
+  nupp.addEventListener('click', function () {
+    document.querySelectorAll('[data-tab]').forEach(function (n) {
+      n.setAttribute('aria-selected', n === nupp ? 'true' : 'false');
+    });
+    document.getElementById('vaade').hidden = nupp.dataset.tab !== 'vaade';
+    document.getElementById('toor').hidden = nupp.dataset.tab !== 'toor';
+  });
+});
+</script>
+<script src="../../../../../assets/nav.js"></script>
+</body>
+</html>

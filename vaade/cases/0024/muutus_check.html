@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cases/0024/muutus_check.sh</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/kujundus.js"></script>
+</head>
+<body>
+<!-- Genereeritud tools/md_vaade.py abil. Ära muuda käsitsi. -->
+<p class="allikas"><a href="../../../index.html">Avaleht</a> · <a href="../../index.html">Vaadatavad failid</a> · allikas: <code>cases/0024/muutus_check.sh</code></p>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" aria-selected="true" data-tab="vaade">Vaade</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="toor">Toorsisu</button>
+</div>
+<main id="vaade">
+<h1>cases/0024/muutus_check.sh</h1>
+<pre><code class="language-bash">#!/bin/bash
+grep -q &quot;^Muudatus: kavatsus&quot; &quot;$1&quot; &amp;&amp; echo &quot;OK: kavatsuse muutus, versioon $(grep ^Versioon &quot;$1&quot; | cut -d' ' -f2)&quot; &amp;&amp; exit 0
+grep -q &quot;^Muudatus: parandus&quot; &quot;$1&quot; &amp;&amp; echo &quot;OK: vea parandus, spec ei muutu&quot; &amp;&amp; exit 0
+echo &quot;FAIL: muutus ei ole liigitatud (kavatsus või parandus)&quot;; exit 1
+
+</code></pre>
+</main>
+<pre id="toor" hidden>#!/bin/bash
+grep -q &quot;^Muudatus: kavatsus&quot; &quot;$1&quot; &amp;&amp; echo &quot;OK: kavatsuse muutus, versioon $(grep ^Versioon &quot;$1&quot; | cut -d&#x27; &#x27; -f2)&quot; &amp;&amp; exit 0
+grep -q &quot;^Muudatus: parandus&quot; &quot;$1&quot; &amp;&amp; echo &quot;OK: vea parandus, spec ei muutu&quot; &amp;&amp; exit 0
+echo &quot;FAIL: muutus ei ole liigitatud (kavatsus või parandus)&quot;; exit 1
+</pre>
+<script>
+document.querySelectorAll('[data-tab]').forEach(function (nupp) {
+  nupp.addEventListener('click', function () {
+    document.querySelectorAll('[data-tab]').forEach(function (n) {
+      n.setAttribute('aria-selected', n === nupp ? 'true' : 'false');
+    });
+    document.getElementById('vaade').hidden = nupp.dataset.tab !== 'vaade';
+    document.getElementById('toor').hidden = nupp.dataset.tab !== 'toor';
+  });
+});
+</script>
+<script src="../../../assets/nav.js"></script>
+</body>
+</html>

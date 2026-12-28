@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Load ja permissions</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+
+<h1>Load ja permissions</h1>
+<p class="lede">Kuidas Claude Code ja Copilot CLI lubavad või keelavad tööriistu ja kuidas saladusi kaitsta.</p>
+<p class="allikas">Viimati uuendatud: 2026-12-26, versioon 2.</p>
+<p class="allikas">Kontrollitud 2026-12-23: Claude Code permissions ja settings, Copilot CLI allowing tools, configure-copilot-cli, best practices ja responsible-use leht.</p>
+<p>Osa Claude permissions lehest on lugemata (kokkuvõte).</p>
+
+<h2>Claude Code: seadete failid</h2>
+<table>
+  <tr><th>Kiht</th><th>Asukoht</th><th>Ulatus</th></tr>
+  <tr><td>Managed</td><td>organisatsiooni haldatud (IT)</td><td>kõik, ei saa üle kirjutada</td></tr>
+  <tr><td>Käsurea</td><td><code>--settings</code> ühe sessiooni jaoks</td><td>ainult selles sessioonis</td></tr>
+  <tr><td>Local</td><td><code>.claude/settings.local.json</code></td><td>sina, ainult selles projektis; git ignoreerib</td></tr>
+  <tr><td>Project</td><td><code>.claude/settings.json</code></td><td>kõik, kes kausta kloonivad; commit-itakse</td></tr>
+  <tr><td>User</td><td><code>~/.claude/settings.json</code></td><td>sina, kõigis projektides</td></tr>
+</table>
+<p>Järjekord, kui sama võti on mitmes kohas: managed, käsurea, local, project, user. Allow-nimekirjad liidetakse. Projekti allow-reeglid jõustuvad alles pärast kausta usaldamist. Allikas: code.claude.com/docs/en/settings, 2026-12-23.</p>
+
+<h2>Claude Code: režiimid</h2>
+<table>
+  <tr><th>Režiim</th><th>Mida teeb</th></tr>
+  <tr><td><code>default</code></td><td>küsib enne enamikku muudatusi, käske ja võrgupäringuid</td></tr>
+  <tr><td><code>acceptEdits</code></td><td>võtab failimuudatused ja tavalised failisüsteemi käsud automaatselt</td></tr>
+  <tr><td><code>plan</code></td><td>loeb faile ja uurib, enne kui midagi muudab</td></tr>
+  <tr><td><code>auto</code></td><td>töötab ilma tavaliste küsimusteta, taustaklassifikaator kontrollib, et tegevus vastab päringule</td></tr>
+  <tr><td><code>dontAsk</code></td><td>keeldub automaatselt igast tegevusest, mis muidu küsiks</td></tr>
+  <tr><td><code>bypassPermissions</code></td><td>jätab küsimused vahele. Kasuta ainult isoleeritud keskkonnas.</td></tr>
+</table>
+
+<h2>Claude Code: reeglid</h2>
+<p>Kuju: <code>Tool</code> või <code>Tool(spetsifikaator)</code>. Näited: <code>Bash(npm run test)</code>, <code>Bash(git push *)</code>, <code>Read(./.env)</code>.</p>
+<p><strong>Hindamise järjekord: deny, siis ask, siis allow.</strong> Esimene vaste määrab tulemuse. Allow-reegel ei saa teha erandit deny-reeglist.</p>
+<p>Hoiatus: <code>Bash(git *)</code> lubab kõik git-käsud. Bash-reegel ei ole võrgupiir: kui Bash on lubatud, saab Claude kasutada ka <code>curl</code>-i. Jõustamiseks kasuta sandboxing-ut.</p>
+
+<h2>Copilot CLI: load</h2>
+<table>
+  <tr><th>Mis</th><th>Kuidas</th><th>Märkus</th></tr>
+  <tr><td>Lubamine lipuga</td><td><code>--allow-tool 'shell(git:*)'</code>, <code>--deny-tool 'shell(git push)'</code></td><td>CLI best practices toob näiteks <code>shell(git:*)</code> ja <code>write</code></td></tr>
+  <tr><td>Kõik lubatud</td><td><code>--allow-all-tools</code>, <code>/permissions allow-all</code></td><td>ärge kasutage kontrollimata repos</td></tr>
+  <tr><td>Režiimid</td><td><code>/permissions manual</code>, <code>/permissions assisted</code>, <code>/permissions show</code></td><td>best practices</td></tr>
+  <tr><td>Assisted</td><td>mudel kiidab heaks taotlused, mida peab ohutuks</td><td>"Model review does not guarantee that an action is safe." (responsible-use)</td></tr>
+  <tr><td>Autopilot</td><td>keeldub taotlustest, mis vajaksid järelevalveta kinnitust</td><td>responsible-use</td></tr>
+  <tr><td>Lähtekataloog</td><td>vaikimisi praegune kataloog, selle alamkataloogid ja süsteemi temp-kataloog. Responsible-use mainib ainult käivituskataloogi.</td><td>configure-copilot-cli; responsible-use</td></tr>
+  <tr><td>Teede kontroll</td><td><code>--allow-all-paths</code> lülitab välja; <code>--disallow-temp-dir</code> keelab temp-kataloogi; shell-käskude teed tuvastatakse heuristiliselt</td><td>configure-copilot-cli</td></tr>
+  <tr><td>Deny</td><td>võidab allow-d, ka <code>--allow-all</code> ja salvestatud lubade korral</td><td>allowing tools</td></tr>
+  <tr><td>Käsurea load</td><td>ainult selles sessioonis; ei kirjutu <code>permissions-config.json</code>-i</td><td>allowing tools</td></tr>
+  <tr><td>Salvestatud load</td><td><code>~/.copilot/permissions-config.json</code>, kehtib repo juurele või töökataloogile</td><td>allowing tools</td></tr>
+  <tr><td>allowedUrls</td><td><code>~/.copilot/settings.json</code>; käsk <code>copilot config allowedUrls github.com</code></td><td>allowing tools</td></tr>
+  <tr><td>Lähtestamine</td><td><code>/reset-allowed-tools</code>: tühistab sessiooni load, kustutab salvestatud load selle asukoha jaoks, viib režiimi manuaalseks</td><td>allowing tools</td></tr>
+</table>
+<p>Mitte-interaktiivses režiimis (<code>-p</code>) ei saa CLI küsida, seega keeldub ta tööriistadest, mida ükski reegel ei luba. Kinnitatud <code>copilot --help</code> väljundiga.</p>
+
+<h2>Saladused</h2>
+<ul>
+  <li>Juhendifailid on commit-itud ja loetavad kõigile. Ära pane sinna võtmeid, paroole ega tokeneid.</li>
+  <li>Näitereegel: saladused elavad ainult <code>.env</code>-is ja <code>frontend/.env.local</code>-is, mida ei commit-ita (<a href="../vaade/templates/CLAUDE.html"><code>CLAUDE.md</code></a>).</li>
+</ul>
+
+<div class="next-step">
+  <p>Tagasi <a href="../lessons/0009-load-ja-saladused.html">õppetunni 0009</a> juurde. Turvakaart: <a href="ai-security-checklist.html">AI turvakaart</a>.</p>
+</div>
+
+<script src="../assets/nav.js"></script>
+</body>
+</html>

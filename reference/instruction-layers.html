@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Juhendite kihid</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+
+<h1>Juhendite kihid</h1>
+<p class="lede">Kus juhend elab ja millist keskkonda see mõjutab. Kontrollitud 2026-12-23 Copilot custom instructions support ja Claude Code memory lehtede järgi. <a href="glossary.html">Sõnastik</a>.</p>
+<p class="allikas">Viimati uuendatud: 2026-12-26, versioon 8.</p>
+
+<h2 id="copilot-keskkonnad">Copilot: millised keskkonnad loevad mida</h2>
+<table>
+  <tr><th>Keskkond</th><th>Repo-laiune<br><a href="../vaade/templates/copilot-instructions.html"><code>copilot-instructions.md</code></a></th><th>Path-specific<br><code>*.instructions.md</code></th><th>Agendi juhend<br><a href="../vaade/templates/AGENTS.html"><code>AGENTS.md</code></a> / <a href="../vaade/templates/CLAUDE.html"><code>CLAUDE.md</code></a> / <code>GEMINI.md</code></th><th>Isiklik</th><th>Organisatsioon</th></tr>
+  <tr><td>GitHub.com Copilot Chat</td><td>jah</td><td>ei</td><td>ei</td><td>jah</td><td>jah</td></tr>
+  <tr><td>GitHub.com cloud agent</td><td>jah</td><td>jah</td><td>jah</td><td>ei</td><td>jah</td></tr>
+  <tr><td>GitHub.com code review</td><td>jah</td><td>jah</td><td>jah (+ <code>REVIEW.md</code>)</td><td>ei</td><td>jah</td></tr>
+  <tr><td>VS Code Chat</td><td>jah</td><td>jah</td><td>ainult <a href="../vaade/templates/AGENTS.html"><code>AGENTS.md</code></a></td><td>pole lehel</td><td>pole lehel</td></tr>
+  <tr><td>VS Code cloud agent</td><td>jah</td><td>jah</td><td>jah</td><td>pole lehel</td><td>pole lehel</td></tr>
+  <tr><td>Visual Studio Chat</td><td>jah</td><td>jah</td><td>ei</td><td>pole lehel</td><td>pole lehel</td></tr>
+  <tr><td>JetBrains Chat</td><td>jah</td><td>jah</td><td>ei</td><td>jah</td><td>pole lehel</td></tr>
+  <tr><td>Eclipse Chat</td><td>jah</td><td>ei</td><td>ei</td><td>pole lehel</td><td>pole lehel</td></tr>
+  <tr><td>Xcode Chat</td><td>jah</td><td>jah</td><td>ei</td><td>pole lehel</td><td>pole lehel</td></tr>
+  <tr><td>Copilot CLI</td><td>jah</td><td>jah</td><td>jah</td><td>jah (<code>~/.copilot/copilot-instructions.md</code>, <code>~/.copilot/instructions/**/*.instructions.md</code>)</td><td>ei</td></tr>
+</table>
+<p>"Pole lehel" tähendab, et leht seda keskkonda ei kirjelda. See ei tähenda, et keskkond ei lae.</p>
+
+<h2 id="copilot-jarjekord">Copilot: järjekord</h2>
+<ul>
+  <li><strong>GitHub.com Chat</strong> (allikas: concepts-leht): 1. isiklik, 2. repo (path-specific, siis repo-wide, siis agendi juhend), 3. organisatsioon.</li>
+  <li><strong>Copilot CLI</strong>: leht ei anna üldist järjekorda. Juhised ühendatakse. Leht soovitab vältida vastuolulisi juhiseid.</li>
+  <li>Leht ütleb ka: Copilot ei pruugi juhiseid igal kasutuskorral täpselt samamoodi järgida.</li>
+</ul>
+
+<h2 id="claude-kihid">Claude Code: kihid</h2>
+<p>Laadimise järjekord on laiemast kitsamani. Kõik leitud failid liidetakse konteksti, need ei tühista üksteist. Kitsam fail loetakse viimasena. Kui kaks reeglit on vastuolus, võib Claude valida ükskõik kumma.</p>
+<table>
+  <tr><th>Kiht</th><th>Asukoht</th><th>Ulatus</th></tr>
+  <tr><td>Managed policy</td><td>macOS <code>/Library/Application Support/ClaudeCode/CLAUDE.md</code>, Linux <code>/etc/claude-code/CLAUDE.md</code></td><td>organisatsioon, IT</td></tr>
+  <tr><td>Kasutaja</td><td><code>~/.claude/CLAUDE.md</code></td><td>isiklikud eelistused, kõik projektid</td></tr>
+  <tr><td>Projekt</td><td><a href="../vaade/templates/CLAUDE.html"><code>./CLAUDE.md</code></a> või <code>./.claude/CLAUDE.md</code></td><td>meeskonna jagatud, commit</td></tr>
+  <tr><td>Kohalik</td><td><code>./CLAUDE.local.md</code></td><td>isiklik ja projektispetsiifiline, lisa <code>.gitignore</code>-i</td></tr>
+  <tr><td>Reeglid</td><td><code>.claude/rules/*.md</code>, <code>~/.claude/rules/</code></td><td>kas kogu projekt või path-filter</td></tr>
+  <tr><td><a href="../vaade/templates/AGENTS.html">AGENTS.md</a></td><td>vaikimisi ainult siis, kui töökaustas ja ülemkaustades <a href="../vaade/templates/CLAUDE.html">CLAUDE.md</a> puudub (või <a href="../vaade/templates/CLAUDE.html">CLAUDE.md</a> impordib selle reaga <code>@<a href="../vaade/templates/AGENTS.html">AGENTS.md</a></code>)</td><td>agendi juhend</td></tr>
+</table>
+<p>Impordid: <code>@path/to/file</code>. Maksimaalne sügavus neli sammu. Imporditud fail laetakse koos failiga, mis teda imporditi, seega import ei vähenda kulu.</p>
+
+<h2 id="kontroll">Kontroll: kas fail laeti</h2>
+<ul>
+  <li>Claude: käivita uues sessioonis <code>/context all</code> ja vaata jaotist <strong>Memory files</strong>.</li>
+  <li>Copilot: käsk <code>copilot instruction list</code> näitab laaditud juhendeid. Kohalik kontroll (2026-12-23): <code>.github/<a href="../vaade/templates/copilot-instructions.html">copilot-instructions.md</a></code>, <a href="../vaade/templates/AGENTS.html"><code>AGENTS.md</code></a>, <a href="../vaade/templates/CLAUDE.html"><code>CLAUDE.md</code></a> ja <code>.claude/rules/coding.md</code> (kursuse näidis: <a href="../vaade/templates/claude/rules/coding.html"><code>templates/claude/rules/coding.md</code></a>).</li>
+  <li>Copilot CLI sessioonis: käsk <code>/instructions</code> näitab sama nimekirja.</li>
+</ul>
+
+<h2 id="otsus">Kuhu rida panna</h2>
+<table>
+  <tr><th>Reegel kehtib</th><th>Pane</th></tr>
+  <tr><td>Kogu repo, kõigile keskkondadele</td><td>Copilot: <a href="../vaade/templates/copilot-instructions.html"><code>copilot-instructions.md</code></a>. Claude: projekti <a href="../vaade/templates/CLAUDE.html"><code>CLAUDE.md</code></a>.</td></tr>
+  <tr><td>Ainult teatud failidele</td><td>Copilot: <code>.github/instructions/*.instructions.md</code> koos <code>applyTo</code>-ga. Claude: <code>.claude/rules/</code> koos <code>paths</code>-iga.</td></tr>
+  <tr><td>Ainult sinu isiklik eelistus</td><td>Claude: <code>~/.claude/CLAUDE.md</code>. Copilot: <code>~/.copilot/copilot-instructions.md</code> (CLI).</td></tr>
+  <tr><td>Ainult sinu eelistus ühes projektis</td><td>Claude: <code>./CLAUDE.local.md</code>. Copilot: sama projekt, isiklik kiht.</td></tr>
+</table>
+
+<div class="next-step">
+  <p>Järgmine: <a href="instructions-checklist.html">juhendi kontrollnimekiri</a>. Õppetund: <a href="../lessons/0002-juhendite-kihid.html">0002</a>.</p>
+</div>
+
+<script src="../assets/nav.js"></script>
+</body>
+</html>

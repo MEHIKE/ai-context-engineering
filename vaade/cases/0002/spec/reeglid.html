@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cases/0002/spec/reeglid.txt</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+<script src="../../../../assets/kujundus.js"></script>
+</head>
+<body>
+<!-- Genereeritud tools/md_vaade.py abil. Ära muuda käsitsi. -->
+<p class="allikas"><a href="../../../../index.html">Avaleht</a> · <a href="../../../index.html">Vaadatavad failid</a> · allikas: <code>cases/0002/spec/reeglid.txt</code></p>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" aria-selected="true" data-tab="vaade">Vaade</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="toor">Toorsisu</button>
+</div>
+<main id="vaade">
+<h1>cases/0002/spec/reeglid.txt</h1>
+<pre><code class="language-text">R1 vasta eesti keeles | kasutaja | koht=~/.claude/CLAUDE.md
+R2 enne lõppu käivita make test | repo | koht=<a href="CLAUDE.html">CLAUDE.md</a>
+R3 API vastused on JSON | src/api | koht=<a href=".github/instructions/api.instructions.html">.github/instructions/api.instructions.md</a>
+
+</code></pre>
+</main>
+<pre id="toor" hidden>R1 vasta eesti keeles | kasutaja | koht=~/.claude/CLAUDE.md
+R2 enne lõppu käivita make test | repo | koht=CLAUDE.md
+R3 API vastused on JSON | src/api | koht=.github/instructions/api.instructions.md
+</pre>
+<script>
+document.querySelectorAll('[data-tab]').forEach(function (nupp) {
+  nupp.addEventListener('click', function () {
+    document.querySelectorAll('[data-tab]').forEach(function (n) {
+      n.setAttribute('aria-selected', n === nupp ? 'true' : 'false');
+    });
+    document.getElementById('vaade').hidden = nupp.dataset.tab !== 'vaade';
+    document.getElementById('toor').hidden = nupp.dataset.tab !== 'toor';
+  });
+});
+</script>
+<script src="../../../../assets/nav.js"></script>
+</body>
+</html>

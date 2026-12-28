@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cases/0011/drift_check.sh</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/kujundus.js"></script>
+</head>
+<body>
+<!-- Genereeritud tools/md_vaade.py abil. Ära muuda käsitsi. -->
+<p class="allikas"><a href="../../../index.html">Avaleht</a> · <a href="../../index.html">Vaadatavad failid</a> · allikas: <code>cases/0011/drift_check.sh</code></p>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" aria-selected="true" data-tab="vaade">Vaade</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="toor">Toorsisu</button>
+</div>
+<main id="vaade">
+<h1>cases/0011/drift_check.sh</h1>
+<pre><code class="language-bash">#!/bin/bash
+cd &quot;$1&quot; || exit 2
+a=$(ls claude/agents | sed 's/\.md$//' | sort); g=$(ls github/agents | sed 's/\.agent\.md$//' | sort)
+echo &quot;arvud: claude=$(echo &quot;$a&quot; | wc -l | tr -d ' ') github=$(echo &quot;$g&quot; | wc -l | tr -d ' ')&quot;
+if [ &quot;$a&quot; = &quot;$g&quot; ]; then echo &quot;OK: nimed ühtivad&quot;; exit 0; else echo &quot;DRIFT: nimed erinevad&quot;; diff &lt;(echo &quot;$a&quot;) &lt;(echo &quot;$g&quot;); exit 1; fi
+
+</code></pre>
+</main>
+<pre id="toor" hidden>#!/bin/bash
+cd &quot;$1&quot; || exit 2
+a=$(ls claude/agents | sed &#x27;s/\.md$//&#x27; | sort); g=$(ls github/agents | sed &#x27;s/\.agent\.md$//&#x27; | sort)
+echo &quot;arvud: claude=$(echo &quot;$a&quot; | wc -l | tr -d &#x27; &#x27;) github=$(echo &quot;$g&quot; | wc -l | tr -d &#x27; &#x27;)&quot;
+if [ &quot;$a&quot; = &quot;$g&quot; ]; then echo &quot;OK: nimed ühtivad&quot;; exit 0; else echo &quot;DRIFT: nimed erinevad&quot;; diff &lt;(echo &quot;$a&quot;) &lt;(echo &quot;$g&quot;); exit 1; fi
+</pre>
+<script>
+document.querySelectorAll('[data-tab]').forEach(function (nupp) {
+  nupp.addEventListener('click', function () {
+    document.querySelectorAll('[data-tab]').forEach(function (n) {
+      n.setAttribute('aria-selected', n === nupp ? 'true' : 'false');
+    });
+    document.getElementById('vaade').hidden = nupp.dataset.tab !== 'vaade';
+    document.getElementById('toor').hidden = nupp.dataset.tab !== 'toor';
+  });
+});
+</script>
+<script src="../../../assets/nav.js"></script>
+</body>
+</html>

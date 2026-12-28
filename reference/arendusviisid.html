@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arendusviisid: plussid, miinused ja millal mida</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+
+<h1>Arendusviisid: plussid, miinused ja millal mida</h1>
+<p class="lede">Kolm viisi AI-ga arendada: prompt-põhine, kontekstipõhine ja spec-driven. Kõigil on oma koht. Vali viis ülesande suuruse ja eluea järgi.</p>
+<p class="allikas">Allikad: Thoughtworks, Liu Shangqi (04.12.2025); Fowler ja Böckeler (15.10.2025); arXiv:2602.00180 (30.01.2026); Osmani (13.01.2026). Kõik on <a href="../vaade/RESOURCES.html"><code>RESOURCES.md</code></a>-s. Kontekstipõhine voog on kursuse oma kogemus, mitte mõõdetud tulemus.</p>
+<p class="allikas">Viimati uuendatud: 2026-12-24, versioon 1.</p>
+
+<div class="callout">
+  <strong>Üks lause, mida pead meeles pidama</strong>
+  Mida rohkem ülesanne kestab ja mida rohkem inimesi seda kasutab, seda rohkem vajab see plaani, juhendit ja spec-i.
+</div>
+
+<h2>1. Kolm viisi</h2>
+<table>
+  <tr><th>Viis</th><th>Mis see on</th><th>Algus</th><th>Peamine artefakt</th><th>Kontroll</th></tr>
+  <tr><td>Prompt-põhine (vibe coding)</td><td>Kirjeldad soovi vestluses ja vaatad tulemust</td><td>Prompt ja kohe kood</td><td>Vestlus</td><td>Inimene vaatab koodi pärast</td></tr>
+  <tr><td>Kontekstipõhine (meie voog)</td><td>Plaan, juhend ja skillid enne tööd</td><td>Plaan, juhend, skillid</td><td>Plaan, <a href="../vaade/templates/CLAUDE.html">CLAUDE.md</a> või <a href="../vaade/templates/AGENTS.html">AGENTS.md</a>, skillid</td><td>Verify-käsk, reviewer</td></tr>
+  <tr><td>Spec-driven</td><td>Spec enne koodi, siis plaan ja ülesanded</td><td>Spec, plaan, ülesanded</td><td>Spec, plaan, ülesanded</td><td>Spec vs kood, testid, ülevaatus igal etapil</td></tr>
+</table>
+
+<h2>2. Plussid ja miinused</h2>
+<table>
+  <tr><th>Viis</th><th>Plussid</th><th>Miinused</th></tr>
+  <tr><td>Prompt-põhine</td><td>Kiire alguses. Sobib visandile, prototüübile ja lühikesele uurimusele.</td><td>Kontekst jääb vestlusse ja kaob. Ebaselgus jääb koodi sisse. Thoughtworks: "too fast, spontaneous and haphazard", tulemuseks "unmaintainable, defective, one-off code".</td></tr>
+  <tr><td>Kontekstipõhine</td><td>Korduv ja kontrollitav. Reeglid ja verify on kirjas. Sobib igapäevaseks tööks.</td><td>Juhend kasvab ja vananeb, hooldus on käsitsi. Nõudeid ei pruugi kirjutada üles, kui plaan on lühike.</td></tr>
+  <tr><td>Spec-driven</td><td>Ebaselgus väheneb enne koodi. Nõuded on testitavad (EARS). Spec on ühine tõe-allikas inimesele ja agendile.</td><td>Üleformaliseerimine ja dokumendid. Fowler: "I'd rather review code than all these markdown files." Väikese töö jaoks liiga kallis. Olemasoleva koodiga raskem. Tõendid on nõrgad.</td></tr>
+</table>
+
+<h2>3. Millal mida</h2>
+<table>
+  <tr><th>Olukord</th><th>Soovitus</th><th>Miks</th></tr>
+  <tr><td>Visand, lühike uurimus, üksik skript</td><td>Prompt-põhine</td><td>Tulemust ei hoita alles. Plaan oleks lisatöö.</td></tr>
+  <tr><td>Väike parandus, üks fail</td><td>Kontekstipõhine (plaan ja verify)</td><td>Spec oleks lisatöö.</td></tr>
+  <tr><td>Keskmine muudatus, mitu faili</td><td>Kontekstipõhine, plaan kirjalikult</td><td>Plaan katab suurema osa vajadusest.</td></tr>
+  <tr><td>Uus funktsioon, selge eesmärk</td><td>Spec-driven, lühike spec</td><td>Spec vähendab ebaselgust enne koodi.</td></tr>
+  <tr><td>Suur mitme osaga funktsioon</td><td>Spec-driven, spec hoitakse elus</td><td>Pikaealisele süsteemile vajalik (arXiv: "sweet spot").</td></tr>
+  <tr><td>Ebaselge eesmärk</td><td>Uuri enne, spec-i veel mitte</td><td>Kiro ise: spec-driven "not ideal" uurimuslikuks kodeerimiseks.</td></tr>
+  <tr><td>Bugi</td><td>Bugi kirjeldus ja test, mitte täis spec</td><td>Kiro bugfix-vorm on eraldi.</td></tr>
+  <tr><td>Olemasolev kood (brownfield)</td><td>Kontekstipõhine; spec-kit vaata õppetunnist <a href="../lessons/0023-spec-kit-olemasoleval-koodil.html">0023</a></td><td>Fowler: kolmest proovitud tööriistast kahe puhul oli olemasoleva koodi sisseviimine rohkem tööd.</td></tr>
+</table>
+
+<h2>4. Kombineerimine</h2>
+<p>Kolm viisi ei välista üksteist. Üks projekt võib kasutada neid kõiki:</p>
+<ul>
+  <li>Prototüüp prompt-põhiselt. Kui see jääb alles, kirjuta selle ümber kontekstipõhiseks.</li>
+  <li>Igapäevane töö kontekstipõhiselt.</li>
+  <li>Suur funktsioon spec-driven viisil.</li>
+</ul>
+<p>Prompt-põhine kood, mis jääb alles ilma plaanita, muutub hooldamatuks.</p>
+
+<h2>Edasi</h2>
+<ul>
+  <li><a href="spec-driven.html">Spec-driven arendus: juhend</a>: täpsem võrdlus, tasemed ja tööriistad.</li>
+  <li><a href="ticket-plan.html">Pileti plaanimustand ja lahendus (Jira)</a>: kuidas pilet saab plaaniks ja koodiks.</li>
+  <li><a href="../lessons/0027-pilet-plaaniks.html">0027, pilet plaaniks</a>: õppetund.</li>
+  <li><a href="../lessons/0028-voordlus-ja-otsus.html">0028, võrdlus, eelised ja otsus</a>: õppetund.</li>
+</ul>
+
+<script src="../assets/nav.js"></script>
+</body>
+</html>

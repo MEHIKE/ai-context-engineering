@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cases/0005/java/spec/src/test/java/tellimus/OrderServiceTest.java</title>
+<link rel="stylesheet" href="../../../../../../../../../assets/style.css">
+<script src="../../../../../../../../../assets/kujundus.js"></script>
+</head>
+<body>
+<!-- Genereeritud tools/md_vaade.py abil. Ära muuda käsitsi. -->
+<p class="allikas"><a href="../../../../../../../../../index.html">Avaleht</a> · <a href="../../../../../../../../index.html">Vaadatavad failid</a> · allikas: <code>cases/0005/java/spec/src/test/java/tellimus/OrderServiceTest.java</code></p>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" aria-selected="true" data-tab="vaade">Vaade</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="toor">Toorsisu</button>
+</div>
+<main id="vaade">
+<h1>cases/0005/java/spec/src/test/java/tellimus/OrderServiceTest.java</h1>
+<pre><code class="language-java">package tellimus;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+class OrderServiceTest {
+
+    @Test
+    void r1CancelSetsStatusAndSendsOneEmail() {
+        FakeMailer m = new FakeMailer();
+        OrderService s = new OrderService(m);
+        Order o = new Order(1, &quot;NEW&quot;);
+        s.cancel(o);
+        assertEquals(&quot;CANCELLED&quot;, o.getStatus());
+        assertEquals(List.of(1), m.sent);
+    }
+
+    @Test
+    void r2SecondCancelNoEmail() {
+        FakeMailer m = new FakeMailer();
+        OrderService s = new OrderService(m);
+        Order o = new Order(7, &quot;PAID&quot;);
+        s.cancel(o);
+        s.cancel(o);
+        assertEquals(List.of(7), m.sent);
+    }
+
+    @Test
+    void r3ShippedCannotBeCancelled() {
+        FakeMailer m = new FakeMailer();
+        OrderService s = new OrderService(m);
+        Order o = new Order(9, &quot;SHIPPED&quot;);
+        assertThrows(IllegalArgumentException.class, () -&gt; s.cancel(o));
+    }
+}
+
+</code></pre>
+</main>
+<pre id="toor" hidden>package tellimus;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+class OrderServiceTest {
+
+    @Test
+    void r1CancelSetsStatusAndSendsOneEmail() {
+        FakeMailer m = new FakeMailer();
+        OrderService s = new OrderService(m);
+        Order o = new Order(1, &quot;NEW&quot;);
+        s.cancel(o);
+        assertEquals(&quot;CANCELLED&quot;, o.getStatus());
+        assertEquals(List.of(1), m.sent);
+    }
+
+    @Test
+    void r2SecondCancelNoEmail() {
+        FakeMailer m = new FakeMailer();
+        OrderService s = new OrderService(m);
+        Order o = new Order(7, &quot;PAID&quot;);
+        s.cancel(o);
+        s.cancel(o);
+        assertEquals(List.of(7), m.sent);
+    }
+
+    @Test
+    void r3ShippedCannotBeCancelled() {
+        FakeMailer m = new FakeMailer();
+        OrderService s = new OrderService(m);
+        Order o = new Order(9, &quot;SHIPPED&quot;);
+        assertThrows(IllegalArgumentException.class, () -&gt; s.cancel(o));
+    }
+}
+</pre>
+<script>
+document.querySelectorAll('[data-tab]').forEach(function (nupp) {
+  nupp.addEventListener('click', function () {
+    document.querySelectorAll('[data-tab]').forEach(function (n) {
+      n.setAttribute('aria-selected', n === nupp ? 'true' : 'false');
+    });
+    document.getElementById('vaade').hidden = nupp.dataset.tab !== 'vaade';
+    document.getElementById('toor').hidden = nupp.dataset.tab !== 'toor';
+  });
+});
+</script>
+<script src="../../../../../../../../../assets/nav.js"></script>
+</body>
+</html>

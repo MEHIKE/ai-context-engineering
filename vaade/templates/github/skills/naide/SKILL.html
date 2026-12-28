@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>naide</title>
+<link rel="stylesheet" href="../../../../../assets/style.css">
+<script src="../../../../../assets/kujundus.js"></script>
+</head>
+<body>
+<!-- Genereeritud tools/md_vaade.py abil. Ära muuda käsitsi. -->
+<p class="allikas"><a href="../../../../../index.html">Avaleht</a> · <a href="../../../../index.html">Vaadatavad failid</a> · allikas: <code>templates/github/skills/naide/SKILL.md</code></p>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" aria-selected="true" data-tab="vaade">Vaade</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="toor">Toorsisu</button>
+</div>
+<main id="vaade">
+<pre><code class="language-yaml">name: naide
+description: &quot;Näiteskill <a href="SKILL.html">SKILL.md</a> struktuuri näitamiseks. Ei muuda projekti faile ega käivita käske. Vaata, kuidas frontmatter, juhend ja versioon on üles ehitatud, ja kopeeri struktuur, mitte sisu.&quot;
+</code></pre>
+<h1>naide</h1>
+<p>Näiteskill. Ära kopeeri sisu. Kopeeri struktuur, kui teed oma skilli.</p>
+<p>Käivitamine: "Kasuta skilli naide" (Copilot). Skill ei muuda faile ega käivita käske.</p>
+<p>Sammud:</p>
+<ol>
+<li>Vaata frontmatteris kaks välja. <code>name</code> on skilli nimi ja on tavaliselt sama, mis kausta nimi. <code>description</code> ütleb, millal skill laadida.</li>
+<li>Vasta ühe lausega, et näiteskill töötab. Muud ei tee.</li>
+<li>Lõpeta versiooniga.</li>
+</ol>
+<p>Reeglid:</p>
+<ul>
+<li>Üks skill, üks ülesanne. Pikk taust kuulub eraldi faili.</li>
+<li>Hoia <a href="SKILL.html">SKILL.md</a> lühikesena, alla 500 rea.</li>
+<li>Versioon lõpus: <code>&lt;!-- Versioon: N, KUUPÄEV --&gt;</code>.</li>
+</ul>
+<!-- Versioon: 1, 2026-12-25 -->
+</main>
+<pre id="toor" hidden>---
+name: naide
+description: &quot;Näiteskill SKILL.md struktuuri näitamiseks. Ei muuda projekti faile ega käivita käske. Vaata, kuidas frontmatter, juhend ja versioon on üles ehitatud, ja kopeeri struktuur, mitte sisu.&quot;
+---
+
+# naide
+
+Näiteskill. Ära kopeeri sisu. Kopeeri struktuur, kui teed oma skilli.
+
+Käivitamine: &quot;Kasuta skilli naide&quot; (Copilot). Skill ei muuda faile ega käivita käske.
+
+Sammud:
+
+1. Vaata frontmatteris kaks välja. `name` on skilli nimi ja on tavaliselt sama, mis kausta nimi. `description` ütleb, millal skill laadida.
+2. Vasta ühe lausega, et näiteskill töötab. Muud ei tee.
+3. Lõpeta versiooniga.
+
+Reeglid:
+
+- Üks skill, üks ülesanne. Pikk taust kuulub eraldi faili.
+- Hoia SKILL.md lühikesena, alla 500 rea.
+- Versioon lõpus: `&lt;!-- Versioon: N, KUUPÄEV --&gt;`.
+
+&lt;!-- Versioon: 1, 2026-12-25 --&gt;
+</pre>
+<script>
+document.querySelectorAll('[data-tab]').forEach(function (nupp) {
+  nupp.addEventListener('click', function () {
+    document.querySelectorAll('[data-tab]').forEach(function (n) {
+      n.setAttribute('aria-selected', n === nupp ? 'true' : 'false');
+    });
+    document.getElementById('vaade').hidden = nupp.dataset.tab !== 'vaade';
+    document.getElementById('toor').hidden = nupp.dataset.tab !== 'toor';
+  });
+});
+</script>
+<script src="../../../../../assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mõõdikud: kas AI aitab</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+
+<h1>Mõõdikud: kas AI aitab</h1>
+<p class="lede">Mida uuringud ja DORA mõõdikud ütlevad AI abi kohta ja kuidas oma mõõtmist kavandada.</p>
+<p class="allikas">Viimati uuendatud: 2026-12-24, versioon 1.</p>
+<p class="allikas">Allikad ja kuupäevad: GitHub Copilot arXiv 2302.06590 (HTML v1), METR 2025-07-10, METR 2026-02-24, dora.dev (uuendatud 2026-01-05). Kõik kontrollitud 2026-12-23.</p>
+
+<h2>Uuringud</h2>
+<table>
+  <tr><th>Uuring</th><th>Ülesanne ja valim</th><th>Tulemus</th><th>Piirang</th></tr>
+  <tr><td>Copilot 2022 (arXiv 2302.06590)</td><td>standardiseeritud HTTP server JS-is; 95 värvatud, 35 lõpetas (HTML v1)</td><td>71,17 vs 160,89 min, kiirem 55,8%, CI [21%, 89%], p = 0,0017</td><td>üks ülesanne; koodikvaliteeti ei uuritud; lõpetamismäär ei ole oluline</td></tr>
+  <tr><td>METR 2025</td><td>246 issue'd suurtes repodes; 16 arendajat</td><td>AI-ga 19% kauem</td><td>"snapshot of early-2025 AI capabilities"</td></tr>
+  <tr><td>METR 2026</td><td>800+ ülesannet; 57 arendajat, 143 repot</td><td>−18% (CI −38% kuni +9%) algses grupis; −4% (CI −15% kuni +9%) uues grupis; märgi tähendus lehel defineerimata</td><td>"unreliable signal"; valiku nihe; tasu langes 150 → 50 $/h</td></tr>
+</table>
+<p>Need kolm tulemust ei ole sama küsimuse vastused. Vt õppetund <a href="../lessons/0012-mootmine.html">0012</a>.</p>
+
+<h2>DORA viis mõõdikut</h2>
+<table>
+  <tr><th>Mõõdik</th><th>Lehe definitsioon (lühendatult)</th></tr>
+  <tr><td>Deployment frequency</td><td>deploymentide arv ajavahemikus või aeg deploymentide vahel</td></tr>
+  <tr><td>Change lead time</td><td>aeg, mis kulub muudatusel committimisest tootmiseni</td></tr>
+  <tr><td>Failed deployment recovery time</td><td>aeg, mis kulub taastumiseks ebaõnnestunud deploymentist, mis nõuab kohest sekkumist</td></tr>
+  <tr><td>Change fail rate</td><td>deploymentide suhe, mis nõuavad pärast deploymenti kohest sekkumist</td></tr>
+  <tr><td>Deployment rework rate</td><td>planeerimata deploymentide suhe, mis tulevad tootmisintsidendist</td></tr>
+</table>
+<p>Leht ei anna valemeid ega võrdlusväärtusi. Ajalugu (dora.dev/insights, loetud 2026-12-23): 2014 neli muutujat, sh MTTR. 2015 läbilaskevõime ja stabiilsuse kaksikus. 2018 lisati kättesaadavus. 2021 töökindlus. 2023 MTTR nimetati ümber failed deployment recovery time'iks. 2024 lisati deployment rework rate, nii saigi viis. Ei ole kirjas, kas mõõdik kehtib meeskonnale, rakendusele või organisatsioonile.</p>
+
+<h2>Mõõtmise kava</h2>
+<table>
+  <tr><th>Enne muudatust</th><th>Pärast muudatust</th></tr>
+  <tr><td>Vali 1-2 mõõdikut ja nende ühik (mis loeb "muudatuseks")</td><td>Mõõda samu mõõdikuid samas ülesannete tüübis</td></tr>
+  <tr><td>Kirjuta, kuidas mõõdetakse</td><td>Kasuta sama mõõtmisviisi</td></tr>
+  <tr><td>Mõõda baasjoont mitu sarnast ülesannet</td><td>Võrdle arvudega, mitte tundega</td></tr>
+</table>
+
+<h2>Hoiatused</h2>
+<ul>
+  <li>Väike valim ei tõesta midagi.</li>
+  <li>Enesehinnang on ebausaldusväärne (METR 2025 ja 2026).</li>
+  <li>Õppimise kõver: METR 2025 kirjeldab efekte pärast mitmesadat tundi.</li>
+  <li>Valik: kes osaleb ja mis ülesanded esitatakse, mõjutab tulemust.</li>
+</ul>
+
+<div class="next-step">
+  <p>Tagasi <a href="../lessons/0012-mootmine.html">õppetunni 0012</a> juurde. Sõnastik: <a href="glossary.html#dora">DORA</a>.</p>
+</div>
+
+<script src="../assets/nav.js"></script>
+</body>
+</html>

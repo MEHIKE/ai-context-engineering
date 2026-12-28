@@ -1,0 +1,3 @@
+- Keel: Python 3.12.
+- Testid: pytest.
+- Verify: python3 -m pytest -q

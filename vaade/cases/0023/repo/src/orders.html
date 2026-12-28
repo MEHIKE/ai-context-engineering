@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cases/0023/repo/src/orders.py</title>
+<link rel="stylesheet" href="../../../../../assets/style.css">
+<script src="../../../../../assets/kujundus.js"></script>
+</head>
+<body>
+<!-- Genereeritud tools/md_vaade.py abil. Ära muuda käsitsi. -->
+<p class="allikas"><a href="../../../../../index.html">Avaleht</a> · <a href="../../../../index.html">Vaadatavad failid</a> · allikas: <code>cases/0023/repo/src/orders.py</code></p>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" aria-selected="true" data-tab="vaade">Vaade</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="toor">Toorsisu</button>
+</div>
+<main id="vaade">
+<h1>cases/0023/repo/src/orders.py</h1>
+<pre><code class="language-python"># Legacy näide (kursuse jaoks). Tellimuste loend, filtrid ja õigused.
+ORDERS = [
+    {&quot;id&quot;: 1, &quot;customer&quot;: &quot;anna&quot;, &quot;status&quot;: &quot;uus&quot;, &quot;total&quot;: 40},
+    {&quot;id&quot;: 2, &quot;customer&quot;: &quot;mari&quot;, &quot;status&quot;: &quot;makstud&quot;, &quot;total&quot;: 75},
+    {&quot;id&quot;: 3, &quot;customer&quot;: &quot;anna&quot;, &quot;status&quot;: &quot;makstud&quot;, &quot;total&quot;: 12},
+]
+
+
+def list_orders(user, status=None, customer=None):
+    &quot;&quot;&quot;Admin näeb kõiki tellimusi, kasutaja ainult enda omi.&quot;&quot;&quot;
+    rows = ORDERS
+    if user[&quot;role&quot;] != &quot;admin&quot;:
+        rows = [o for o in rows if o[&quot;customer&quot;] == user[&quot;name&quot;]]
+    if status is not None:
+        rows = [o for o in rows if o[&quot;status&quot;] == status]
+    if customer is not None:
+        rows = [o for o in rows if o[&quot;customer&quot;] == customer]
+    return rows
+
+</code></pre>
+</main>
+<pre id="toor" hidden># Legacy näide (kursuse jaoks). Tellimuste loend, filtrid ja õigused.
+ORDERS = [
+    {&quot;id&quot;: 1, &quot;customer&quot;: &quot;anna&quot;, &quot;status&quot;: &quot;uus&quot;, &quot;total&quot;: 40},
+    {&quot;id&quot;: 2, &quot;customer&quot;: &quot;mari&quot;, &quot;status&quot;: &quot;makstud&quot;, &quot;total&quot;: 75},
+    {&quot;id&quot;: 3, &quot;customer&quot;: &quot;anna&quot;, &quot;status&quot;: &quot;makstud&quot;, &quot;total&quot;: 12},
+]
+
+
+def list_orders(user, status=None, customer=None):
+    &quot;&quot;&quot;Admin näeb kõiki tellimusi, kasutaja ainult enda omi.&quot;&quot;&quot;
+    rows = ORDERS
+    if user[&quot;role&quot;] != &quot;admin&quot;:
+        rows = [o for o in rows if o[&quot;customer&quot;] == user[&quot;name&quot;]]
+    if status is not None:
+        rows = [o for o in rows if o[&quot;status&quot;] == status]
+    if customer is not None:
+        rows = [o for o in rows if o[&quot;customer&quot;] == customer]
+    return rows
+</pre>
+<script>
+document.querySelectorAll('[data-tab]').forEach(function (nupp) {
+  nupp.addEventListener('click', function () {
+    document.querySelectorAll('[data-tab]').forEach(function (n) {
+      n.setAttribute('aria-selected', n === nupp ? 'true' : 'false');
+    });
+    document.getElementById('vaade').hidden = nupp.dataset.tab !== 'vaade';
+    document.getElementById('toor').hidden = nupp.dataset.tab !== 'toor';
+  });
+});
+</script>
+<script src="../../../../../assets/nav.js"></script>
+</body>
+</html>

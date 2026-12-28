@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0013. Juhend on hüpotees: mõõda ühe tööga</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+
+<h1>Juhend on hüpotees: mõõda ühe tööga</h1>
+<p class="lede">Umbes 20 minutit. Pärast seda oskad teha kahe versiooniga katse oma repos ja tead, miks üks jooks ei tõesta midagi.</p>
+<p class="allikas">Viimati uuendatud: 2026-12-27, versioon 9.</p>
+
+<div class="callout">
+  <strong>Üks lause, mida pead meeles pidama</strong>
+  Juhend võib aidata või kahjustada. Enne kui sellele usud, mõõda sama ülesannet kahe versiooniga.
+</div>
+
+<h2 id="mida-naidatud">1. Mida on näidatud</h2>
+<p>AAIF viie jooksu katses (2026-07-22) võrreldi kahte identset koopiat sama VS Code laienduse repost. Üks koopia sai 12-realise <a href="../vaade/templates/AGENTS.html">AGENTS.md</a> faili, teine ei saanud. Agent oli GitHub Copilot CLI mitte-interaktiivses režiimis. Kumbki tingimus jooksis viis korda. Ebamäärase ülesande puhul lühenes aeg mediaanina 27% ja kulu vähenes 24%. Mitme faili ülesandel oli võit 9-10%. Kahes viiest jooksust ilma juhendita kulus agendil aega repo uurimisele. Kõigil juhendiga jooksudel seda ei olnud.</p>
+<p>Sama katse autor kirjutab, et üks esimene jooksupaar näitas vastupidist suunda. Pärast viit jooksu muutus järeldus. Seepärast on jooksude arv oluline.</p>
+<p>Allikas: <a href="https://aaif.io/blog/measuring-agents-md-what-five-runs-show-that-one-doesn-t">AAIF, five runs, 2026-07-22</a>. Kontrollitud 2026-12-23.</p>
+
+<h2 id="vastuvaide">2. Mida ei ole näidatud</h2>
+<p>AAIF tsiteerib Gloaguen et al. uuringut (neli agenti, SWE-bench Lite ja uus benchmark). Kontekstifailid "did not significantly improve task success overall" ja suurendasid sammude arvu ning kulu. Mudeli genereeritud failidel oli vähene negatiivne mõju, arendaja kirjutatud failidel vähene positiivne. Kui kõik muu dokumentatsioon eemaldati, andsid mudeli genereeritud failid keskmiselt 2,7% parandust.</p>
+<p>Gloaguen et al. arXiv abstraktis (2602.11988, 12. veebruar 2026, loetud 2026-12-23): "providing context files does not generally improve task success rates" ja kulu tõusis "by over 20% on average". See kehtib nii mudeli genereeritud kui arendaja kirjutatud failide puhul. AAIF-i väide väiksema negatiivse ja positiivse mõju kohta abstraktis ei ole.</p>
+<p>Lulla et al. (arXiv 2601.20404, 28. jaanuar 2026, loetud 2026-12-23): 10 repot ja 124 pull requesti. <a href="../vaade/templates/AGENTS.html">AGENTS.md</a>-ga jooksudel oli madalam mediaan käitusaeg (Δ 28,64%) ja vähem väljundtokeneid (Δ 16,58%). Mõõdeti kellaaega ja tokeneid. Abstraktis ei mõõdetud, kas ülesanded õigesti lahendati. Seal on vaid väide "comparable task completion behavior" (sarnane täitmiskäitumine).</p>
+<p>Mõlemast on loetud arXiv abstrakt, mitte täistekst. Täistekst ja ICLR 2026 versioon võivad sõnastust erinevalt kirjeldada. Enne tsiteerimist loe PDF.</p>
+
+<h2 id="jareldus">3. Mida sellest järeldada</h2>
+<p>Efekt sõltub ülesandest, repost, mudelist ja failist. Juhend ei ole universaalne tõde. Sinu repos on ainus koht, kus saab vastuse kätte.</p>
+<p>GitHub blogi (Matt Nigh, 2025-11-19) analüüsis 2500+ agents.md faili, aga selektsiooni kriteeriumid ja hindamise skaala ei ole lehel kirjas. Tema soovitus on samas suunas: "Start simple. Test it. Add detail when your agent makes mistakes." Lehe ainus arvuline väide on, et "Never commit secrets" oli kõige sagedasem kasulik piirang.</p>
+
+<h2 id="harjutus">4. Harjutus: katse oma repos, kaks otsustamisviisi</h2>
+
+<p>Küsimus: aitab juhend (AGENTS.md või copilot-instructions.md) sinu repos? Jooksud on sünteetilised (sama väärtus kõigis variantides), et näha arvutust. Sinu jooksud on päris ja need peavad olema sinu omad.</p>
+
+<h3>Variant 1: kontekstipõhine (viis jooksu igas tingimuses, mediaan)</h3>
+<p>Viis jooksu ilma juhendita (A) ja viis juhendiga (B):</p>
+<pre><code>A ilma juhendita: [9, 12, 11, 15, 10]  mediaan 11  vahemik 9-15
+B juhendiga:      [8, 10, 12, 9, 14]  mediaan 10  vahemik 8-14
+erinevus: (11 - 10) / 11 = 9%
+vahemikud kattuvad: erinevus võib olla müra, otsust ei tehta</code></pre>
+<p><strong>Mis muutus:</strong> mediaan näitab 1 minuti erinevust, aga jaotused kattuvad. Kiire jooks B-s (8 min) on A-s olemas (9 min), ja aeglane A-s (15 min) on B-s lähedal (14 min). Viie jooksuga ei saa öelda, et juhend aitab.</p>
+
+<h3>Variant 2: spec-driven (kriteerium enne katset)</h3>
+<p>Enne katset on kirjas kriteerium: otsus tehakse ainult siis, kui vahemikud ei kattu ja aeg (mediaan) on vähemalt 20% lühem. Sama andmestik: vahemikud 9-15 ja 8-14 kattuvad, seega otsust ei tehta.</p>
+<p><strong>Mis muutus:</strong> kriteerium oli enne katset kirjas, seega ei saa tulemust hiljem ümber tõlgendada. Kui jaotused kattuvad, ütleb kriteerium, et otsust ei ole. See on sama tulemus, mis variandis 1, aga nüüd on see reegel, mitte arvamus.</p>
+
+<h3>Sinu katse</h3>
+<ol>
+  <li>
+    <p><strong>Tee viis jooksu igas tingimuses.</strong> Kasuta ülesannet, mis on kontrollitav (test läbib või mitte). Kirjuta mõõtmisviis enne esimest jooksu (õppetükk 0012). Kirjuta kaks listi.</p>
+    <p><em>Oodatud tulemus:</em> kaks listi viie arvuga. Katkestatud jooks on listis kirjas.</p>
+    <p><em>Levinud viga:</em> katkestad jooksu, mis tundub pikk, ja jätad selle listist välja. See muudab mediaani.</p>
+  </li>
+  <li>
+    <p><strong>Arvuta käsitsi.</strong> Järjesta mõlemad listid. Mediaan on keskmine arv järjestatud listis (viie arvu puhul kolmas). Erinevus on (A mediaan - B mediaan) / A mediaan. Kontrolli, kas vahemikud (väikseim kuni suurim arv) kattuvad. Tabelarvutus või kalkulaator sobib.</p>
+    <p><em>Oodatud tulemus:</em> mõlema mediaan, erinevus protsendina ja see, kas vahemikud kattuvad. Kui kattuvad, otsust ei ole ja see on ausa tulemus. Kui ei kattu ja aeg on 20% lühem, on kriteerium täidetud.</p>
+    <p><em>Levinud viga:</em> muudad kriteeriumi pärast tulemust. Kriteerium peab olema enne katset.</p>
+  </li>
+  <li>
+    <p><strong>Vasta.</strong> Kui sinu jaotused kattuvad, mis on järgmine samm? Kirjuta üks lause.</p>
+    <p><em>Oodatud vastus:</em> kas teha rohkem jooksu (kui kriteerium lubab) või jätta juhend alles, teadmata, et see aitab, ja kirjutada see HISTORY-sse.</p>
+  </li>
+</ol>
+
+<p><strong>Kontroll:</strong> kaks listi viie jooksuga, sinu käsitsi arvutused (mediaanid, erinevus, kattumine), ja sinu järeldus põhineb kriteeriumil, mitte ühel jooksul.</p>
+
+<h2 id="kusimused">5. Kontroll arusaamisest</h2>
+
+<div class="quiz" data-correct="A" data-why="Ühe jooksu aeg ja kulu on müraline. AAIF: üks esimene paar näitas vastupidist suunda.">
+  <p class="q">1. Miks ei piisa ühest katsest?</p>
+  <ol>
+    <li><button data-answer="A">Üksiku jooksu aeg ja kulu on müraline ja üks võrdlus võib näidata valesti</button></li>
+    <li><button data-answer="B">Copilot ei salvesta ajalugu</button></li>
+    <li><button data-answer="C">Ühte katset ei saa üldse mõõta</button></li>
+    <li><button data-answer="D">Katse peab kasutama kahte eri repot</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="quiz" data-correct="C" data-why="Gloaguen et al. arXiv 2602.11988 abstrakt: kontekstifailid ei paranda edu üldiselt ja tõstavad järeldusaja kulu üle 20%.">
+  <p class="q">2. Gloaguen et al. järgi, mida kontekstifailid tegid?</p>
+  <ol>
+    <li><button data-answer="A">Parandasid edu igas ülesandes oluliselt</button></li>
+    <li><button data-answer="B">Vähendasid alati sammude arvu</button></li>
+    <li><button data-answer="C">Ei parandanud edu üldiselt, kuid suurendasid kulu</button></li>
+    <li><button data-answer="D">Ei mõjutanud mitte midagi</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="quiz" data-correct="B" data-why="AAIF: efekt sõltub ülesandest, ja tulemus põhineb ühel repol ja ühel agendil. See on ettevaatlik järeldus.">
+  <p class="q">3. Mis on AAIF katse põhjal kõige kindlam järeldus?</p>
+  <ol>
+    <li><button data-answer="A">AGENTS.md on alati kasulik</button></li>
+    <li><button data-answer="B">Efekt sõltub ülesandest, ja tulemus põhineb ühel repol ja ühel agendil</button></li>
+    <li><button data-answer="C">Pikk fail on parem kui lühike</button></li>
+    <li><button data-answer="D">Mudel ei vaja juhendit</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<h2 id="allikas">6. Allikad</h2>
+<ul>
+  <li><a href="https://aaif.io/blog/measuring-agents-md-what-five-runs-show-that-one-doesn-t">AAIF: measuring AGENTS.md, five runs</a>, 2026-07-22. Kontrollitud 2026-12-23.</li>
+  <li><a href="https://aaif.io/blog/writing-an-effective-agents-md">AAIF: writing an effective AGENTS.md</a>, 2026-08-13. Kontrollitud 2026-12-23.</li>
+  <li><a href="https://github.blog/ai-and-ml/github-copilot/how-to-write-a-great-agents-md-lessons-from-over-2500-repositories/">GitHub blog: How to write a great agents.md</a>, 2025-11-19. Kontrollitud 2026-12-23.</li>
+  <li><a href="https://agents.md">agents.md</a>. Formaat: tavaline Markdown, lähim fail võidab. Kontrollitud 2026-12-23.</li>
+  <li><a href="https://arxiv.org/abs/2602.11988">Gloaguen et al., Evaluating AGENTS.md</a>, arXiv 2602.11988, 12. veebruar 2026. Abstrakt loetud 2026-12-23, täistekst mitte.</li>
+  <li><a href="https://arxiv.org/abs/2601.20404">Lulla et al., On the Impact of AGENTS.md Files</a>, arXiv 2601.20404, 28. jaanuar 2026 (v2 30. märts 2026). Abstrakt loetud 2026-12-23, täistekst mitte.</li>
+</ul>
+
+<h2 id="viited">7. Edasi lugemiseks</h2>
+<ul>
+  <li><a href="../reference/ab-test-setup.html">Katse kaart: kaks koopiat, viis jooksu</a></li>
+  <li><a href="../reference/instructions-checklist.html">Juhendi kontrollnimekiri</a></li>
+  <li><a href="../reference/glossary.html#copilot-instructions">Sõnastik: copilot-instructions.md</a></li>
+</ul>
+
+<div class="next-step">
+  <p>Küsi mulle järgmisena, kui midagi on segane.</p>
+  <p>Järgmine õppetund: <a href="0014-pikad-ulesanded.html">0014, pikad ülesanded</a>.</p>
+</div>
+
+<script src="../assets/quiz.js"></script>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

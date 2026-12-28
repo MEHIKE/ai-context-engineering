@@ -1,0 +1,3 @@
+Ebaõnnestus: test_cancel_twice_sends_no_second_email näitab kahte kirja.
+Tõene: staatus muutub korrektselt.
+Keelatud: ära muuda staatuse loogikat.

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0023. Spec-kit olemasoleval koodil</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+
+<h1>Spec-kit olemasoleval koodil</h1>
+<p class="lede">Umbes 25 minutit lugemist ja harjutust. Pärast seda oskad lisada spec-kit'i olemasolevasse repo'sse nii, et olemasolev kood ei muutu ootamatult. Tead, mida <code>init</code> lisab ja mida mitte. Oskad valida esimese muudatuse, mis sobib spec-kit'i voogu.</p>
+<p class="allikas">Viimati uuendatud: 2026-12-27, versioon 17.</p>
+
+<div class="callout">
+  <strong>Üks lause, mida pead meeles pidama</strong>
+  Spec-kit ei tuleta olemasolevat käitumist spec-iks. Ta lisab oma failid ja annab voo. Mida olemasolev süsteem teeb, peab ütlema sinu spec ja constitution.
+</div>
+
+<h2 id="mis-muutub">1. Mis init muudab</h2>
+<p>Katsetasime 2026-12-23 versiooniga 1.5.1 väikesel legacy-repo'l: Git, üks baseline commit, viis faili (README, <a href="../vaade/cases/0023/repo/src/orders.html"><code>src/orders.py</code></a>, <a href="../vaade/cases/0023/repo/docs/notes.html"><code>docs/notes.md</code></a>, <code>.github/<a href="../vaade/templates/copilot-instructions.html">copilot-instructions.md</a></code>, <a href="../vaade/cases/0023/repo/tests/test_orders.html"><code>tests/test_orders.py</code></a>). Käsk oli <code>specify init --here --force --integration copilot</code>.</p>
+<table>
+  <tr><th>Mida</th><th>Kas init puudutab</th><th>Meie proov</th></tr>
+  <tr><td><code>.specify/</code> (constitution, mallid, skriptid, manifestid)</td><td>Jah, lisab</td><td>Lisati</td></tr>
+  <tr><td><code>.github/skills/speckit-*/SKILL.md</code> (Copilot)</td><td>Jah, lisab</td><td>Lisati, 9 skilli</td></tr>
+  <tr><td><a href="../vaade/templates/README.html"><code>README.md</code></a>, <code>src/</code>, <code>docs/</code>, <code>.github/<a href="../vaade/templates/copilot-instructions.html">copilot-instructions.md</a></code></td><td>Ei muuda</td><td>Ei muutunud. <code>git diff</code> on tühi</td></tr>
+  <tr><td>Git ajalugu ja haru</td><td>Ei tee commit'i ega haru</td><td>Ei tehtud</td></tr>
+  <tr><td><code>specs/</code></td><td>Ei loo enne esimest <code>/speckit-specify</code> käsku</td><td>Ei tekkinud</td></tr>
+</table>
+<p>Init hoiatab: "Template files will be merged with existing content and may overwrite existing files". Testrepos ei olnud konfliktseid teid (<code>.specify/</code> ega <code>speckit-*</code> kaustu juba ei olnud). Ülekirjutamist seega ei mõõtnud. Kui su repos on need juba olemas, loe enne init'i muudatused üle.</p>
+<p>Dokumentatsioon ütleb: init "does not rewrite your application or infer specifications for existing behavior". Ehk: rakendust ei kirjutata ümber ja olemasolevat käitumist ei tuleta specideks.</p>
+
+<h2 id="baseline">2. Enne init'i: baseline</h2>
+<p>Existing-projects leht soovitab sama. Tee enne init'i ülevaadatav algpunkt, et genereeritud failid oleks eraldi näha.</p>
+<ol>
+  <li>Kontrolli, et <code>git status</code> on puhas. Kui ei ole, commit või stash.</li>
+  <li>Tee haru, nt <code>spec-kit-adoptsioon</code>.</li>
+  <li>Vali agent: <code>--integration copilot</code> või <code>--integration claude</code>.</li>
+</ol>
+<pre><code>cd /kelle/legacy-repo
+git status
+git switch -c spec-kit-adoptsioon</code></pre>
+
+<h2 id="init">3. Init ja kontroll</h2>
+<pre><code>specify init --here --force --integration copilot
+git status --short
+git diff --stat</code></pre>
+<p>Oodatav tulemus (meie proovis): <code>?? .github/skills/</code> ja <code>?? .specify/</code>. Jälgitud failid ei muutu. Kui <code>git diff --stat</code> näitab midagi, peata ja loe, mis muutus. Ära commit'i pimesi.</p>
+<p><code>--force</code> lubab init'i mittetühjas kaustas ja võib konfliktseid teid asendada. Ilma selleta küsib init kinnitust. Seda käitumist dokumentatsioon kirjeldab, meie ei testinud.</p>
+
+<h2 id="constitution">4. Constitution olemasolevast tõest</h2>
+<p>Existing-projects leht ütleb: "Do not invent standards merely to fill the constitution template." Ebareaalsed reeglid lisavad müra. Constitution suunab plaani ja analüüsi, seega valed reeglid viivad valede plaanideni.</p>
+<p>Kasuta põhimõtteid, mis on juba tõesed või mille tiim on kokku leppinud. Allikad: README, arhitektuuriotsused, contribution-juhend, CI konfiguratsioon.</p>
+<table>
+  <tr><th>Halb (kontrollimata)</th><th>Parem (tõene, allikaga)</th></tr>
+  <tr><td>"Kood on puhas ja hästi testitud."</td><td>"Avalik API tagab tagasiühilduvuse. Katkestav muudatus nõuab versioonihüpet." Allikas: API kirjeldus ja versiooni kirjeldus README-s.</td></tr>
+  <tr><td>"Kõik on dokumenteeritud."</td><td>"Teenuste piirid on fikseeritud arhitektuuriotsuses X." Allikas: otsuse fail.</td></tr>
+</table>
+<p><em>Tabel on meie illustratsioon, mitte kellegi reaalne projekt.</em></p>
+
+<h2 id="esimene">5. Esimene funktsioon: piiritletud muudatus</h2>
+<p>Existing-projects leht hoiatab: ära tee kogu olemasoleva süsteemi dokumenteerimist esimeseks funktsiooniks, kui just inventuur ise ei ole tulemus. Parem on üks muudatus, mida saab eraldi üle vaadata.</p>
+<p>Illustratsioon (meie näide, mitte tööriista väljund): tellimuste lehele lisatakse CSV eksport. Filtrid ja õigused jäävad samaks. Olemasolev JSON API vastus ei muutu.</p>
+
+<h2 id="piirid">6. Piirid kirjutad sina</h2>
+<p>Spec-kit'i spec kirjeldab ainult seda, mida sa küsid. Olemasolevat käitumist ta ei kirjuta sisse. Kui piir ei ole sõnastatud, siis ei ole see spec-is. Pane piirid <code>/speckit-specify</code> sisendisse ja spec-i nõuetesse.</p>
+<pre><code>/speckit-specify Lisa tellimuste lehele CSV eksport. Filtrid ja õigused jäävad samaks.
+Olemasolev JSON API vastus ei muutu. Ära muuda ega eemalda ühtegi olemasolevat endpointi.</code></pre>
+<p>Spec-i nõuded EARS-stiilis (illustratsioon):</p>
+<pre><code>R1. WHEN kasutaja vajutab "Ekspordi CSV", THE SYSTEM SHALL laadida alla samad read,
+    mis on filtrite järel lehel nähtavad.
+R2. THE SYSTEM SHALL jätta olemasoleva JSON API vastuse väljad ja staatusekoodid muutmata.
+R3. THE SYSTEM SHALL kontrollida õigusi samamoodi kui praegu.</code></pre>
+<p>R2 on see, mida ilma sõnastamata keegi ei kontrolli. Testitavus (<a href="0020-spec-kirjutamine.html">0020</a>) on siin oluline.</p>
+
+<h2 id="plaan">7. Plaan peab sobima olemasolevaga</h2>
+<p>Existing-projects leht soovitab käia läbi sama järjekorda kui uue funktsiooni puhul, aga plaani sammul kontrollida, et disain kasutab olemasolevat arhitektuuri, sõltuvusi ja testikonventsioone.</p>
+<ol>
+  <li><code>/speckit-clarify</code>: ebamäärased kohad küsimusteks.</li>
+  <li><code>/speckit-plan</code>: kontrolli <a href="../vaade/cases/0021/spec/specs/001-paeviku-otsing/plan.html"><code>plan.md</code></a>-s, et kasutatakse olemasolevaid mooduleid ja mustreid, mitte uut kihti kõrvale.</li>
+  <li><code>/speckit-tasks</code>, siis <code>/speckit-analyze</code> (ainult lugemine).</li>
+  <li><code>/speckit-implement</code>. Vaata koodi ja artefaktide muudatused koos.</li>
+  <li><code>/speckit-converge</code>. Kui converge lisab ülesandeid, korda implement ja converge, kuni valmis.</li>
+</ol>
+<p>Plaani kontrollküsimused: kas uued sõltuvused on vajalikud? Kas testid on samas stiilis, mis olemasolevad? Kas kasutatakse olemasolevaid teenuseid ja ei tehta paralleelset kihti?</p>
+
+<h2 id="riskid">8. Riskid ja piirid</h2>
+<table>
+  <tr><th>Risk</th><th>Mis aitab</th></tr>
+  <tr><td><code>--force</code> asendab konfliktseid teid</td><td>Baseline commit või haru enne init'i. Vaata <code>git diff</code>.</td></tr>
+  <tr><td>Ebareaalsed constitution'i reeglid</td><td>Ainult tõesed või kokkulepitud reeglid. Vt jaotis 4.</td></tr>
+  <tr><td>Kogu süsteemi dokumenteerimine esimeseks funktsiooniks</td><td>Üks piiritletud muudatus. Vt jaotis 5.</td></tr>
+  <tr><td>Olemasolev käitumine puudub specist</td><td>Kirjuta piirid sisendisse ja nõuetesse. Vt jaotis 6.</td></tr>
+  <tr><td>Kogukonna laiendused</td><td>Loe kood enne paigaldamist (vt <a href="0021-spec-kit-labor.html">0021</a>, turvalisus).</td></tr>
+</table>
+
+<h2 id="harjutus">9. Harjutus: init olemasolevasse repo</h2>
+
+<p>Ülesanne: lisa spec-kit olemasolevasse väikesesse repo ilma, et init muudaks olemasolevat koodi. Git-käsud ja constitution'i kontroll on päris. Init on simuleeritud, sest spec-kit'i käsk sõltub versioonist: lisatakse samad kaustad (<code>.specify/</code>, <code>specs/</code>).</p>
+
+<h3>Variant 1: kontekstipõhine (init ja git status)</h3>
+<p>Enne init-i on haru ja commit. Pärast init-i:</p>
+<pre><code>$ git status --short
+?? .specify/</code></pre>
+<p><strong>Mis muutus:</strong> ainult uus kaust. <code>specs/</code> ei ilmu, sest tühi kaust ei ole gitis (see tekib, kui sinna tuleb fail). Kui init muudaks <a href="../vaade/cases/0023/repo/src/orders.html"><code>src/orders.py</code></a>, näeks sa seda siin:</p>
+<pre><code>$ git status --short
+ M <a href="../vaade/cases/0023/repo/src/orders.html">src/orders.py</a>
+?? .specify/</code></pre>
+<p>Siis tuleb muudatus enne jätkamist tagasi võtta (<code>git checkout -- src/orders.py</code>).</p>
+
+<h3>Variant 2: spec-driven (constitution allikatega)</h3>
+<p>Constitution'i põhimõtted on kirjutatud olemasolevast koodist ja igal põhimõttel on allikas. Üks põhimõte on soov ja see on märgitud eraldi:</p>
+<pre><code>- Tellimuste loend filtreerib staatuse ja kliendi järgi (allikas: <a href="../vaade/cases/0023/repo/src/orders.html">src/orders.py</a>, list_orders)
+- Uus sõltuvus ainult küsimisega (allikas: soov, ei ole koodis)</code></pre>
+<pre><code>$ grep -c "allikas:" <a href="../vaade/cases/0023/repo/.specify/memory/constitution.html">.specify/memory/constitution.md</a>
+2
+$ grep -c "soov" <a href="../vaade/cases/0023/repo/.specify/memory/constitution.html">.specify/memory/constitution.md</a>
+1</code></pre>
+<p><strong>Mis muutus:</strong> üks põhimõte on tõde koodist, teine on soov. Soov on kirjas, aga märgitud, et see ei ole praegune olek. Muidu agent loeb soovi tõeks.</p>
+
+<h3>Sinu katse</h3>
+<ol>
+  <li>
+    <p><strong>Tee init haru peal ja vaata git status.</strong> Tee haru, commit, lisa samad kaustad (või käivita init) ja käivita <code>git status --short</code>.</p>
+    <p><em>Oodatud tulemus:</em> ainult uued kaustad. Kui ilmub <code>M</code>, on init muutnud koodi ja see tuleb tagasi võtta enne jätkamist.</p>
+    <p><em>Levinud viga:</em> teed init-i ilma commit-ita. Siis ei saa muudatust tagasi võtta.</p>
+  </li>
+  <li>
+    <p><strong>Kirjuta constitution allikatega.</strong> Iga põhimõtte juurde allikas (fail ja koht). Kui allikat ei ole, märgi "soov".</p>
+    <p><em>Oodatud tulemus:</em> <code>grep -c "allikas:"</code> näitab põhimõtteid, ja soovid on eraldi märgitud.</p>
+    <p><em>Levinud viga:</em> kirjutad põhimõtte, mida kood ei tee, ilma märkimata.</p>
+  </li>
+  <li>
+    <p><strong>Vasta.</strong> Kui sa committid init-i ja koodimuudatuse ühe commit'iga, mis juhtub? Kirjuta üks lause.</p>
+    <p><em>Oodatud vastus:</em> koodimuudatus läheb spec-kit'i commit'iga kaasa ja hiljem ei tea keegi, et see ei olnud plaanis. Eraldi commit teeb muudatuse nähtavaks.</p>
+  </li>
+</ol>
+
+<p><strong>Kontroll:</strong> git status pärast init-i, constitution'i grep-tulemused ja sinu vastus nimetab, miks init ja koodimuudatus peavad olema eraldi.</p>
+
+<h2 id="kusimused">10. Kontroll arusaamisest</h2>
+
+<div class="quiz" data-correct="B" data-why="Existing-projects: salvesta praegune töö ja tee haru, et genereeritud failid oleks eraldi ülevaadatavad. --force võib konfliktseid teid asendada.">
+  <p class="q">1. Repo on pooleli, sul on muutmata failid. Mis on esimene samm enne init'i?</p>
+  <ol>
+    <li><button data-answer="A">Käivita init kohe, git on niikuinii varukoopia</button></li>
+    <li><button data-answer="B">Commit või stash ning haru, et init'i muudatused oleks eraldi ülevaadatavad</button></li>
+    <li><button data-answer="C">Kustuta kõik .github/ failid, et init saaks kirjutada</button></li>
+    <li><button data-answer="D">Ära vaata git diff'i, init ei muuda midagi</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="quiz" data-correct="C" data-why="Existing-projects: 'Do not invent standards merely to fill the constitution template.' Valed reeglid lisavad müra, sest constitution suunab plaani ja analüüsi.">
+  <p class="q">2. Constitution'i täitmisel tahad, et ükski koht ei jääks tühjaks. Mis on õige?</p>
+  <ol>
+    <li><button data-answer="A">Täida kõik template'i kohad, ka siis, kui tõest sisu ei ole</button></li>
+    <li><button data-answer="B">Kopeeri mõni näidis ja muuda nimesid</button></li>
+    <li><button data-answer="C">Kirjuta ainult see, mis on praegu tõene või tiim on kokku leppinud</button></li>
+    <li><button data-answer="D">Jäta constitution tühjaks, see ei mõjuta plaani</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="quiz" data-correct="B" data-why="Existing-projects: kogu süsteemi dokumenteerimine ei ole hea esimene funktsioon. Init ei tuleta olemasolevat käitumist specideks, seega piirid tuleb kirjutada spec-i.">
+  <p class="q">3. Millise esimese spec-i valid olemasoleva koodi jaoks?</p>
+  <ol>
+    <li><button data-answer="A">Dokumenteeri kogu olemasolev süsteem spec-idena</button></li>
+    <li><button data-answer="B">Üks piiritletud muudatus, mille spec kirjeldab ka piire, mis peavad jääma samaks</button></li>
+    <li><button data-answer="C">Lase init tuletada olemasolev käitumine koodist automaatselt</button></li>
+    <li><button data-answer="D">Ühenda kõik backlogi punktid ühte specisse</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<h2 id="allikas">11. Allikad</h2>
+<ul>
+  <li><a href="https://github.github.io/spec-kit/how-to/existing-projects.html">spec-kit existing projects</a>. Kontrollitud 2026-12-23. Sammud, hoiatused, constitution'i reegel.</li>
+  <li><a href="https://github.github.io/spec-kit/upgrade.html">spec-kit upgrade</a>. Kontrollitud 2026-12-23. Init'i ja uuenduse eristus.</li>
+  <li>Meie proov 2026-12-23: <code>uvx --from specify-cli specify</code> versioon 1.5.1, legacy-repo baseline ja init. Tulemused on jaotises 1 ja <a href="0021-spec-kit-labor.html">0021</a> praktilises proovis.</li>
+</ul>
+
+<h2 id="viited">12. Edasi lugemiseks</h2>
+<ul>
+  <li><a href="0021-spec-kit-labor.html">0021, spec-kit praktikas</a></li>
+  <li><a href="../reference/sisseviimine.html">Sisseviimine olemasolevasse projekti</a></li>
+  <li><a href="../reference/spec-driven.html">Spec-driven arendus: juhend</a></li>
+</ul>
+
+<div class="next-step">
+  <p>Küsi mulle järgmisena, kui midagi on segane.</p>
+  <p>Järgmine õppetund: <a href="0024-spec-kit-versioonid-ja-hooldus.html">0024, spec-kit versioonid, muutmine ja hooldus</a>.</p>
+</div>
+
+<script src="../assets/quiz.js"></script>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

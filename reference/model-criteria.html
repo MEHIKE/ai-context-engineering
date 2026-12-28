@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mudeli valiku kriteeriumid</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+
+<h1>Mudeli valiku kriteeriumid</h1>
+<p class="lede">Kuidas valida mudel ülesande järgi ja kust kontrollida, milline mudel on praegu saadaval.</p>
+<p class="allikas">Viimati uuendatud: 2026-12-26, versioon 2.</p>
+<p class="allikas">Kontrollitud 2026-12-23.</p>
+<p>Mudelite nimekiri muutub. Enne mudeli nime kirjutamist ava elav leht: <code>docs.github.com/en/copilot/reference/ai-models/supported-models</code>.</p>
+
+<h2>Käsud (Copilot CLI)</h2>
+<table>
+  <tr><th>Mida</th><th>Käsk</th><th>Märkus</th></tr>
+  <tr><td>Muuda selle sessiooni mudelit</td><td><code>/model</code></td><td>mõjub kohe või praeguse vastuse lõpus</td></tr>
+  <tr><td>Määra vaikemudel</td><td><code>/config model</code></td><td>rakendub praegusesse ja tulevastesse sessioonidesse</td></tr>
+  <tr><td>Ühekordne käivitus</td><td><code>copilot --model NIMI -p "..."</code></td><td>käsurea valik võib vaikemudelist üle sõita</td></tr>
+  <tr><td>Automaatne valik</td><td><code>copilot --model fusion --fusion-tier standard</code></td><td>tasemed: standard, high, max</td></tr>
+</table>
+
+<h2>Kriteeriumid</h2>
+<table>
+  <tr><th>Olukord</th><th>Eelistus</th><th>Põhjus</th></tr>
+  <tr><td>Väike, kiire muudatus</td><td>väiksem või kiirem mudel</td><td>Copilot leht: mõned mudelid "prioritize low latency"</td></tr>
+  <tr><td>Keeruline arutluskäik, arhitektuur</td><td>tugevam mudel</td><td>Copilot leht: teised "are optimized for complex reasoning"</td></tr>
+  <tr><td>Pikk kontekst</td><td>ainult siis, kui vajad</td><td>suurem kontekst ja reasoning tõstavad AI credits tarbimist (Copilot leht)</td></tr>
+  <tr><td>1 miljonit tokenit kontekst</td><td>VS Code või CLI</td><td>Copilot leht: ainult need keskkonnad</td></tr>
+  <tr><td>Agent töötab iseseisvalt</td><td>agendi enda <code>model</code></td><td>ei muuda peamise sessiooni mudelit</td></tr>
+  <tr><td>Igapäevane vaikimisi</td><td>vaikesätted</td><td>leht soovitab vaikimisi konteksti ja reasoning enamiku ülesannete jaoks</td></tr>
+</table>
+
+<h2>Mida mitte teha</h2>
+<ul>
+  <li>Ära nimeta mudelit mälu järgi. Eri ajal on eri nimekirjad.</li>
+  <li>Ära eelda, et "auto" valib alati parima. Kriteerium peab olema sinu oma.</li>
+</ul>
+
+<div class="next-step">
+  <p>Tagasi <a href="../lessons/0007-mudeli-valik.html">õppetunni 0007</a> juurde. Sõnastik: <a href="glossary.html#fusion">Fusion</a>, <a href="glossary.html#ai-credits">AI credits</a>.</p>
+</div>
+
+<h2>Mudelid rollide kaupa</h2>
+<p>Soovitus kokkuhoiu mõttes: implementer <code>haiku</code> koos mõtlemisega <code>xhigh</code>, reviewer <code>sonnet</code>, lead <code>haiku</code>. Reviewer on erinev mudel kui implementer, aga odavam kui <code>opus</code>.</p>
+<p>Opus jäta raskele ülevaatusele, kui sonnet ei piisa. Põhjus kirjuta <a href="../vaade/templates/HISTORY.html"><code>HISTORY.md</code></a>-sse. Projektis muuda mudelit agendi faili väljal <code>model</code> ja jaotises <a href="../vaade/templates/docs/lead/LEAD.html"><code>LEAD.md</code></a> 6. Mudeli ID-sid kursus ei fikseeri.</p>
+
+<script src="../assets/nav.js"></script>
+</body>
+</html>

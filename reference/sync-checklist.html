@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sünkroonimise kontrollnimekiri</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+
+<h1>Sünkroonimise kontrollnimekiri</h1>
+<p class="lede">Kontrollnimekiri agentide ja juhendite sünkroonimiseks. Näited viitavad kursuse mallidele (<code>templates/claude/agents/</code>, <code>templates/github/agents/</code>). Sünkroonimisskripti kursuses ei ole; kontrollnimekiri kehtib sinu enda skripti kohta.</p>
+<p class="allikas">Viimati uuendatud: 2026-12-26, versioon 2.</p>
+
+<h2>Enne käivitamist</h2>
+<ul class="checklist">
+  <li>☐ Muuda allikat, mitte sihtkoopiat. Allikas on Claude kaust (kursuse näites <code>templates/claude/agents/</code>).</li>
+  <li>☐ Sihtkoht on git-repo. Skript keeldub muidu.</li>
+  <li>☐ Copilot-only repo: kasuta <code>--copilot-only</code>, siis <code>.claude/</code> ei looda.</li>
+  <li>☐ Vanad projektid (hooldatakse käsitsi): ära käivita skripti.</li>
+</ul>
+
+<h2>Pärast käivitamist</h2>
+<ul class="checklist">
+  <li>☐ Agendite arv vastab oodatule (kursuse mallis 11).</li>
+  <li>☐ Kõigil agentidel on <code>tools:</code> rida. Kontroll: <code>grep -L '^tools:' .github/agents/*.agent.md | wc -l</code>, peaks olema 0.</li>
+  <li>☐ <code>model:</code> rida on igal agendil oma tööriista järgi valitud. Mudeli ID-d erinevad tööriistade vahel ega kopeeru.</li>
+  <li>☐ Sihtkohas ei ole allika projekti nimesõnu, kui sihtkoht ei ole see projekt. Kontroll: <code>grep -il &lt;projekti-nimi&gt; .github/agents/*</code>.</li>
+  <li>☐ <code>git status</code> näitab ainult uusi või muudetud sünkroonitud faile.</li>
+  <li>☐ Hoiatused on loetud. Skript teatab, millised tööriistad jäid välja.</li>
+</ul>
+
+<h2>Tööriistade teisendus</h2>
+<table>
+  <tr><th>Claude</th><th>Copilot</th><th>Märkus</th></tr>
+  <tr><td><code>Read</code></td><td><code>read</code></td><td></td></tr>
+  <tr><td><code>Grep</code>, <code>Glob</code></td><td><code>search</code></td><td><code>grep</code> ja <code>glob</code> ei ole aliased, Copilot ignoreerib need vaikselt (vt agent-roles)</td></tr>
+  <tr><td><code>Edit</code>, <code>Write</code></td><td><code>edit</code></td><td></td></tr>
+  <tr><td><code>Bash</code></td><td><code>execute</code></td><td></td></tr>
+  <tr><td><code>WebSearch</code>, <code>WebFetch</code></td><td><code>web</code></td><td>parandatud 2026-12-23</td></tr>
+  <tr><td><code>Agent</code></td><td><code>agent</code></td><td>parandatud 2026-12-23</td></tr>
+  <tr><td><code>AskUserQuestion</code></td><td>puudub</td><td>jäetakse välja hoiatusega</td></tr>
+</table>
+
+<h2>Mida skript ei tee</h2>
+<ul>
+  <li>Ei kustuta vanu koopiaid. Pärast agendi eemaldamist Claude poolelt võib vana Copilot fail jääda. Kustuta käsitsi.</li>
+  <li>Ei commit-i midagi.</li>
+</ul>
+
+<div class="next-step">
+  <p>Tagasi <a href="../lessons/0011-uhtlus-projektides.html">õppetunni 0011</a> juurde.</p>
+</div>
+
+<script src="../assets/nav.js"></script>
+</body>
+</html>

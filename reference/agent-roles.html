@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agendirollid ja tööriistad</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+
+<h1>Agendirollid ja tööriistad</h1>
+<p class="lede">Milliseid tööriistu agendi fail võib kasutada ja millised rollid on mallides.</p>
+<p class="allikas">Viimati uuendatud: 2026-12-24, versioon 1.</p>
+<p class="allikas">Kontrollitud 2026-12-23 Copilot custom agents configuration reference'i järgi.</p>
+<p>Tööriistade aliasid on tõstutundetud. Tundmatud nimed jäetakse tähelepanuta.</p>
+
+<h2>Copilot tööriistade aliasid</h2>
+<p>Aliaste täielik tabel ja Claude nimede vasted: <a href="agendi-ja-skilli-formaat.html">agendi- ja skillifail</a>.</p>
+<p>Reegel: <code>tools</code> puudub = kõik tööriistad. <code>tools: []</code> = ükski tööriist. <code>tools: ["*"]</code> = kõik.</p>
+
+<h2>Rollid mallides</h2>
+<table>
+  <tr><th>Roll</th><th>Töö</th><th>Tööriistad</th><th>Märkus</th></tr>
+  <tr><td><a href="../vaade/templates/claude/agents/reviewer.html">reviewer</a> (<a href="../vaade/templates/github/agents/reviewer.agent.html">Copilot</a>)</td><td>loeb ja hindab, ei muuda</td><td><code>read</code>, <code>search</code></td><td>lõpeb <code>APPROVE</code> või <code>CHANGES REQUESTED</code></td></tr>
+  <tr><td><a href="../vaade/templates/claude/agents/tester.html">tester</a> (<a href="../vaade/templates/github/agents/tester.agent.html">Copilot</a>)</td><td>kirjutab ja käivitab testid</td><td><code>read</code>, <code>search</code>, <code>edit</code>, <code>execute</code></td><td>ei muuda production koodi</td></tr>
+  <tr><td><a href="../vaade/templates/claude/agents/architect.html">architect</a> (<a href="../vaade/templates/github/agents/architect.agent.html">Copilot</a>)</td><td>plaanib, ei muuda koodi</td><td><code>read</code>, <code>search</code>, <code>web</code></td><td>tööriistad vastavad Claude poolele</td></tr>
+  <tr><td><a href="../vaade/templates/claude/agents/security.html">security</a> (<a href="../vaade/templates/github/agents/security.agent.html">Copilot</a>)</td><td>kontrollib autentimist ja sisendeid</td><td><code>read</code>, <code>search</code>, <code>execute</code>, <code>web</code></td><td><code>execute</code> lubab käske, seega ei ole see täiesti ainult lugemine</td></tr>
+  <tr><td><a href="../vaade/templates/claude/agents/lead.html">lead</a> (<a href="../vaade/templates/github/agents/lead.agent.html">Copilot</a>)</td><td>planeerib ja delegeerib</td><td><code>agent</code>, <code>read</code>, <code>search</code>, <code>edit</code>, <code>execute</code></td><td><code>agent</code> lubab alamagente käivitada (Claude vaste on <code>Agent</code>). <code>AskUserQuestion</code>-i vastet ei ole</td></tr>
+  <tr><td><a href="../vaade/templates/claude/agents/implementer.html">implementer</a> (<a href="../vaade/templates/github/agents/implementer.agent.html">Copilot</a>)</td><td>muudab ühe piiritletud osa lead'i antud failides</td><td><code>read</code>, <code>search</code>, <code>edit</code>, <code>execute</code></td><td>arendaja roll. Claude versioonis worktree'is</td></tr>
+  <tr><td><a href="../vaade/templates/claude/agents/analyst.html">analyst</a> (<a href="../vaade/templates/github/agents/analyst.agent.html">Copilot</a>)</td><td>muudab soovi nõueteks ja spec'iks</td><td><code>read</code>, <code>search</code>, <code>edit</code></td><td>muudab ainult <code>docs/specs/</code> faile</td></tr>
+  <tr><td><a href="../vaade/templates/claude/agents/backend.html">backend</a> (<a href="../vaade/templates/github/agents/backend.agent.html">Copilot</a>), <a href="../vaade/templates/claude/agents/frontend.html">frontend</a> (<a href="../vaade/templates/github/agents/frontend.agent.html">Copilot</a>)</td><td>muudab ühe piiritletud osa serveri- või kasutajaliidese koodis</td><td><code>read</code>, <code>search</code>, <code>edit</code>, <code>execute</code></td><td>eri kataloog ja verify-käsud. Vt komplektide leht</td></tr>
+  <tr><td><a href="../vaade/templates/claude/agents/sql.html">sql</a> (<a href="../vaade/templates/github/agents/sql.agent.html">Copilot</a>)</td><td>skeemi muudatused ja migratsioonid</td><td><code>read</code>, <code>search</code>, <code>edit</code>, <code>execute</code></td><td>ei rakenda migratsiooni ega käivita kirjutavaid päringuid</td></tr>
+  <tr><td><a href="../vaade/templates/claude/agents/optimizer.html">optimizer</a> (<a href="../vaade/templates/github/agents/optimizer.agent.html">Copilot</a>)</td><td>parandab jõudlust mõõdetud baseline'i järgi</td><td><code>read</code>, <code>search</code>, <code>edit</code>, <code>execute</code></td><td>ilma mõõtmiseta ei muuda</td></tr>
+</table>
+
+<h2>Mudel agendis</h2>
+<p>Agendi <code>model</code> võti ei muuda peamise sessiooni mudelit (Copilot choose-a-model). Kui võti puudub, pärib agent vaikemudeli.</p>
+
+<h2>Piirangud</h2>
+<ul>
+  <li>Keha: kuni 30 000 tähemärki (Copilot custom agents reference).</li>
+  <li>Failinimi on eristamise võti, mitte <code>name</code> väli.</li>
+</ul>
+
+<div class="next-step">
+  <p>Tagasi <a href="../lessons/0006-rollid-ja-load.html">õppetunni 0006</a> juurde. Vaata ka <a href="permissions.html">permissions</a>. Komplektid ja näited: <a href="agentide-komplektid.html">agentide komplektid</a>.</p>
+</div>
+
+<script src="../assets/nav.js"></script>
+</body>
+</html>

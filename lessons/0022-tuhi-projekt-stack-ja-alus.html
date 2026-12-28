@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0022. Tühi projekt spec-kit'iga: stack ja alus</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+
+<h1>Tühi projekt spec-kit'iga: stack ja alus</h1>
+<p class="lede">Umbes 20 minutit lugemist ja harjutust. Pärast seda oskad fikseerida tehnoloogiapinna enne agenti, alustada tühja repo't nii, et agent ei vali stack-i ise, ja tead, milline on esimene verify-käsk.</p>
+<p class="allikas">Viimati uuendatud: 2026-12-27, versioon 17.</p>
+
+<div class="callout">
+  <strong>Üks lause, mida pead meeles pidama</strong>
+  Tehnoloogiavalik kuulub kirja, mitte agendi otsusesse. Enne esimest rida: stack on kirjas, versioonid fikseeritud ja verify-käsk töötab tühjas projektis.
+</div>
+
+<h2 id="miks">1. Miks see on eraldi</h2>
+<p>Katses (<a href="0025-spec-kit-workflow.html">0025</a>, jaotis 10) käivitasime spec-kit'i workflow'd repos, kus koodi ei olnud. Plan valis TypeScript, Fastify, PostgreSQL ja Vitest. Me kinnitasime plaani, ilma et stack oleks olnud meie valik. See on tühja projekti tüüpiline viga: vaikimisi otsustab agent.</p>
+
+<p><strong>Platvorm.</strong> Spec-kit'i käsud (<code>/speckit-*</code>) ja skillid, mida selles õppetükis kasutatakse, on Copilot CLI-s (<code>.github/skills/</code>). Teiste agentide integratsioon on spec-kit'i integrations-lehel (vt 0023).</p>
+<h2 id="stack">2. Stack kirja enne agenti</h2>
+<p>Kopeeri mall <a href="../vaade/templates/docs/stack/_template.html"><code>templates/docs/stack/_template.md</code></a> ja täida kohad. Mall sisaldab keele ja versiooni, raamistiku, andmebaasi, testid, build-i, lint-i, verify-käsu, keelatud valikud ja ADR-i lingi.</p>
+<p>Näide: spec-kit'i workflow katses valis plan TypeScripti, Fastify ja PostgreSQL, sest repos ei olnud koodi (vt <a href="../reference/katsetused.html">katsete register</a>). Kui stack ei ole kirjas, teeb agent sama valiku ise.</p>
+<p>Illustratsioon (meie näide, mitte kellegi reaalne projekt): backend Java 25 LTS ja Spring Boot 4.2, andmebaas PostgreSQL, migratsioonid Flyway, testid JUnit 5 ja Testcontainers. Frontend React ja TypeScript (strict), Vite, Vitest.</p>
+<p>Versioonid, mida oleme kontrollinud (2026-12-23):</p>
+<ul>
+  <li>Java 25 GA 16.09.2025. Oracle toetab seda kuni 09.2028 Oracle No-Fee tingimustel, hiljem kuni vähemalt 09.2033.</li>
+  <li>Spring Boot 4.1.3 nõuab Java 17 või uuemat ja on ühilduv kuni Java 27-ga. Vajab Spring Framework 7.0.11 või uuemat.</li>
+  <li>Spring Boot 4.2.0 on välja antud 19.11.2026. Selle nõuete lehte ei õnnestunud lugeda, seega enne kinnitamist kontrolli miinimum-Java.</li>
+</ul>
+<p>Frontendi soovitused (React, Vite, Vitest) on praktika, mitte meie kontrollitud väide.</p>
+
+<h2 id="constitution">3. Constitution ja ADR</h2>
+<p>Constitution'is on üks rida stack'i kohta, näiteks: "Tehnoloogiapinn on kirjas failis <a href="../vaade/templates/docs/stack/_template.html"><code>docs/stack.md</code></a>. Muutus nõuab ADR-i." Konstitutsiooni genereerib <code>/speckit-constitution</code>, seega lisa rida käsitsi pärast seda, kui skill on selle loonud.</p>
+<p>Iga tehnoloogiline valik, mis võib hiljem muutuda, saab ADR-i <a href="../vaade/templates/docs/decisions/_template.html"><code>docs/decisions/0001-stack.md</code></a>. Üks lehekülg: otsus, põhjus, alternatiivid, hind. ADR-i ei pea kirjutama iga väikese valiku kohta. Kirjuta see, mida on raske tagasi võtta.</p>
+
+<h3>Püsireeglid ja ülesande spec</h3>
+<p>Püsireeglid (steering) kehtivad igas ülesandes: stack, konventsioonid, turvareeglid. Ülesande spec kehtib ainult selle ühe ülesande jaoks. Kui need segada, kirjutatakse reeglid iga spec-i sisse või kaovad ülesannete vahel. Lessonis 0002 kirjeldatud kihid ja projekti struktuuri jaotis 8 on sama mõte: püsireeglid eraldi failis, ülesanne eraldi.</p>
+<p>Allikas: Wasowski, "Spec-Driven Development in Enterprise Teams", Medium, 2026-11-16 (sekundaarne, õppetund 6).</p>
+
+<h2 id="verify">4. Esimene verify enne esimest funktsiooni</h2>
+<p>Enne esimest funktsiooni käivita build ja testid tühjas projektis. Üks lihtne test piisab, et näha, kas kogu ahel töötab. Kui build või test ei ole roheline, ei alusta funktsiooniga.</p>
+<pre><code># näide: sinu projekti verify-käsud (asenda oma käsuga)
+mvn -q verify         # Java (Maven)
+./gradlew check       # Java (Gradle)
+npm run test          # frontend</code></pre>
+<p>Sama käsk läheb verify-sammuks workflow'sse (<a href="0025-spec-kit-workflow.html">0025</a>) ja <a href="../vaade/templates/CLAUDE.html">CLAUDE.md</a> või <a href="../vaade/templates/AGENTS.html">AGENTS.md</a> käskude jaotisse.</p>
+
+<h2 id="esimene">5. Esimene feature</h2>
+<p>Esimene <code>/speckit-specify</code> ja <code>/speckit-plan</code> peavad viitama stack-ile. Kontrolli <a href="../vaade/cases/0022/spec/specs/001-tervis/plan.html"><code>plan.md</code></a> tehnilist konteksti: iga tehnoloogia seal peab olema stack-is. Kui plaan lisab midagi uut, paranda kas plaan või ADR, enne kui lähed tasks-i.</p>
+
+<h2 id="kontekst">6. Kontekstipõhine variant (ilma spec-kit'ita)</h2>
+<p>Kontekstipõhine variant (<a href="../vaade/templates/CLAUDE.html">CLAUDE.md</a>, <a href="../vaade/templates/AGENTS.html">AGENTS.md</a>, docs/plans, lead, reviewer) on eraldi õppetükis <a href="0017-kontekst-tuhi-projekt.html">0017</a>. See õppetükk käsitleb ainult spec-kit'i varianti.</p>
+
+<h2 id="harjutus">7. Harjutus: stack ja ADR enne spec-i</h2>
+
+<p>Ülesanne: alusta tühja repot spec-kit'iga, kus stack ja otsus (ADR) on enne funktsiooni. Kontrollskript loeb kaustastruktuuri. Failid on näited, mitte kursuse failid.</p>
+
+<h3>Variant 1: kontekstipõhine (repo on ainult kood)</h3>
+<p>Tühi repo sisaldab ainult <a href="../vaade/cases/0022/tuhi/main.html"><code>main.py</code></a>. Stack ega spec pole kirjas, ja kontroll ütleb seda:</p>
+<pre><code>$ python3 <a href="../vaade/cases/0022/kit_check.html">kit_check.py</a> tuhi
+FAIL: kausta specs/001-*/ ei ole
+exit=1</code></pre>
+<p><strong>Mis muutus:</strong> kood on olemas, aga selle taga olev otsus (stack, ADR, spec) ei ole. Kontroll näeb ainult spec-i kausta. Kui keegi ütleb "stack on Python ja pytest", seda pole kuskil kirjas, mida agent või meeskond saaks lugeda.</p>
+
+<h3>Variant 2: spec-driven (stack, ADR ja spec koos)</h3>
+<p>Stack-fail (<code>Keel: Python 3.12. Testid: pytest.</code>), ADR (<code>Otsus: pytest.</code>) ja spec koos plaani ja ülesannetega, kus igal ülesandel on verify:</p>
+<pre><code>$ python3 <a href="../vaade/cases/0022/kit_check.html">kit_check.py</a> spec
+OK: specs/001-tervis spec, plan, tasks olemas ja ülesannetel verify
+exit=0</code></pre>
+<p><strong>Mis muutus:</strong> kõik kolm kihti on kirjas. Kontroll näeb faili olemasolu ja verify-välja, mitte stacki sisu. Kui plaanis oleks raamistik, mida stack-failis ei ole, peab see olema nähtav ülevaatuses.</p>
+
+<h3>Sinu katse</h3>
+<ol>
+  <li>
+    <p><strong>Käivita kontroll oma tühjal repol.</strong> Loo tühi repo, lisa <a href="../vaade/cases/0022/tuhi/main.html"><code>main.py</code></a> ja käivita kontroll.</p>
+    <p><em>Oodatud tulemus:</em> FAIL, sest spec-i kaust puudub.</p>
+    <p><em>Levinud viga:</em> arvad, et tühi repo on puhas leht ja stack tuleb hiljem. Hiljem tuleb sageli koos sõltuvustega, mida ei kirjutata.</p>
+  </li>
+  <li>
+    <p><strong>Lisa stack ja ADR, seejärel spec.</strong> Kirjuta <a href="../vaade/cases/0022/spec/stack.html"><code>stack.md</code></a> (keel, versioon, verify-käsk), ADR ühe otsusega, ja seejärel spec, plan ja tasks. Käivita kontroll.</p>
+    <p><em>Oodatud tulemus:</em> OK. Kui plaanis on raamistik, mida stack-failis ei ole, lisa see stack-faili ADR-iga või eemalda plaanist.</p>
+    <p><em>Levinud viga:</em> plaan lisab raamistiku ilma ADR-ita, sest kontroll ütleb OK. Kontroll ei kontrolli stack-faili sisu.</p>
+  </li>
+  <li>
+    <p><strong>Vasta.</strong> Miks on stack enne spec-i, mitte pärast? Kirjuta üks lause.</p>
+    <p><em>Oodatud vastus:</em> spec ja plaan kasutavad stacki. Kui stack muutub pärast, peab iga spec ja plaan muutuma.</p>
+  </li>
+</ol>
+
+<p><strong>Kontroll:</strong> kontrolli väljund tühja repo ja täieliku struktuuri kohta, stack ja ADR on olemas ning sinu vastus nimetab järjekorra põhjust.</p>
+
+<h2 id="kusimused">8. Kontroll arusaamisest</h2>
+
+<div class="quiz" data-correct="C" data-why="Jaotis 3: ADR-i ei pea kirjutama iga väikese valiku kohta. Kirjuta see, mida on raske tagasi võtta.">
+  <p class="q">1. Mida kirjutad ADR-i?</p>
+  <ol>
+    <li><button data-answer="A">Iga väikese valiku, näiteks muutuja nime</button></li>
+    <li><button data-answer="B">Kogu projekti spetsifikatsiooni</button></li>
+    <li><button data-answer="C">Valiku, mida on raske tagasi võtta: otsus, põhjus, alternatiivid ja hind, üks lehekülg</button></li>
+    <li><button data-answer="D">Iga agendi prompti</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="quiz" data-correct="B" data-why="Jaotis 3: /speckit-constitution genereerib konstitutsiooni, seega lisa stack-i rida käsitsi pärast seda, kui skill on selle loonud.">
+  <p class="q">2. Kes genereerib konstitutsiooni ja kuhu lisad stack-i rea?</p>
+  <ol>
+    <li><button data-answer="A">Sina kirjutad konstitutsiooni käsitsi nullist</button></li>
+    <li><button data-answer="B">/speckit-constitution loob selle, stack-i rea lisad käsitsi pärast seda</button></li>
+    <li><button data-answer="C">Agent lisab rea ise iga sessiooni alguses</button></li>
+    <li><button data-answer="D">Rida tuleb ADR-i, mitte konstitutsiooni</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="quiz" data-correct="D" data-why="Plaan peab vastama stack-ile. Kui plaan lisab uue tehnoloogia, otsus tuleb teha teadlikult: paranda plaan või ADR, enne tasks-i.">
+  <p class="q">3. Plaan lisab tehnoloogia, mida stack-is ei ole. Mida teed?</p>
+  <ol>
+    <li><button data-answer="A">Lasen minna, plaan on agendi oma</button></li>
+    <li><button data-answer="B">Kustutan plaani</button></li>
+    <li><button data-answer="C">Muudan stack-i plaani järgi ilma ADR-ita</button></li>
+    <li><button data-answer="D">Teen teadliku otsuse: paranda plaan või kirjuta ADR, enne tasks-i</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<h2 id="allikas">9. Allikad</h2>
+<ul>
+  <li><a href="https://docs.spring.io/spring-boot/4.1/system-requirements.html">Spring Boot 4.1 system requirements</a>. Kontrollitud 2026-12-23: Java 17+, kuni Java 27, Spring Framework 7.0.11+.</li>
+  <li><a href="https://spring.io/blog/2026/11/19/spring-boot-4-2-0-available-now/">Spring Boot 4.2.0 blog</a>. Kontrollitud 2026-12-23: välja antud 19.11.2026. Nõuete lehte ei loetud.</li>
+  <li><a href="https://mail.openjdk.org/pipermail/jdk-dev/2025-September/010483.html">JDK 25 GA (OpenJDK)</a> ja <a href="https://www.oracle.com/ae-ar/news/announcement/oracle-releases-java-25-2025-09-16/">Oracle, Java 25 press</a>. Kontrollitud 2026-12-23: GA 16.09.2025, tugi kuni 09.2028 ja 09.2033.</li>
+</ul>
+
+<h2 id="viited">10. Edasi lugemiseks</h2>
+<ul>
+  <li><a href="0026-suur-migratsioon.html">0026, suur migratsioon</a>. Järgmine samm, kui stack on paigas.</li>
+  <li><a href="../reference/sisseviimine.html">Sisseviimine olemasolevasse projekti</a>.</li>
+  <li><a href="../reference/spec-driven.html">Spec-driven arendus: juhend</a>.</li>
+</ul>
+
+<div class="next-step">
+  <p>Küsi mulle järgmisena, kui midagi on segane.</p>
+  <p>Järgmine õppetund: <a href="0023-spec-kit-olemasoleval-koodil.html">0023, spec-kit olemasoleval koodil</a>.</p>
+</div>
+
+<script src="../assets/quiz.js"></script>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

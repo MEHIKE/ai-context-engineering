@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ADR-[NNNN]: [PEALKIRI]</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+<script src="../../../../assets/kujundus.js"></script>
+</head>
+<body>
+<!-- Genereeritud tools/md_vaade.py abil. Ära muuda käsitsi. -->
+<p class="allikas"><a href="../../../../index.html">Avaleht</a> · <a href="../../../index.html">Vaadatavad failid</a> · allikas: <code>templates/docs/decisions/_template.md</code></p>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" aria-selected="true" data-tab="vaade">Vaade</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="toor">Toorsisu</button>
+</div>
+<main id="vaade">
+<h1>ADR-[NNNN]: [PEALKIRI]</h1>
+<p>Kuupäev: [KUUPÄEV]. Staatus: ettepanek, kinnitatud, asendatud (ADR-[NNNN]) või tühistatud. Versioon: 1.</p>
+<p>Kinnitatud ADR-i ei muudeta. Uus otsus on uus ADR, mis asendab vana.</p>
+<h2>Kontekst</h2>
+<p>[Mis on olukord ja mis sundis otsustama. Kuni kolm lauset.]</p>
+<h2>Otsus</h2>
+<p>[Mida teeme. Üks lause, kirjutatud nii, et agent saab seda järgida.]</p>
+<h2>Alternatiivid</h2>
+<ul>
+<li>[Alternatiiv] → [miks ei valitud]</li>
+<li>[Alternatiiv] → [miks ei valitud]</li>
+</ul>
+<h2>Tagajärjed</h2>
+<ul>
+<li>[Mis muutub koodis, reeglites või kuludes]</li>
+<li>[Mis on pöördumatu]</li>
+</ul>
+<h2>Seotud</h2>
+<ul>
+<li>Plaan või spec: <code>docs/plans/[FAIL]</code> või <code>docs/specs/[FAIL]</code></li>
+<li>Verify: <code>[TÄIDA: käsk, mis näitab, et otsus kehtib]</code></li>
+</ul>
+</main>
+<pre id="toor" hidden># ADR-[NNNN]: [PEALKIRI]
+
+Kuupäev: [KUUPÄEV]. Staatus: ettepanek, kinnitatud, asendatud (ADR-[NNNN]) või tühistatud. Versioon: 1.
+
+Kinnitatud ADR-i ei muudeta. Uus otsus on uus ADR, mis asendab vana.
+
+## Kontekst
+[Mis on olukord ja mis sundis otsustama. Kuni kolm lauset.]
+
+## Otsus
+[Mida teeme. Üks lause, kirjutatud nii, et agent saab seda järgida.]
+
+## Alternatiivid
+- [Alternatiiv] → [miks ei valitud]
+- [Alternatiiv] → [miks ei valitud]
+
+## Tagajärjed
+- [Mis muutub koodis, reeglites või kuludes]
+- [Mis on pöördumatu]
+
+## Seotud
+- Plaan või spec: `docs/plans/[FAIL]` või `docs/specs/[FAIL]`
+- Verify: `[TÄIDA: käsk, mis näitab, et otsus kehtib]`
+</pre>
+<script>
+document.querySelectorAll('[data-tab]').forEach(function (nupp) {
+  nupp.addEventListener('click', function () {
+    document.querySelectorAll('[data-tab]').forEach(function (n) {
+      n.setAttribute('aria-selected', n === nupp ? 'true' : 'false');
+    });
+    document.getElementById('vaade').hidden = nupp.dataset.tab !== 'vaade';
+    document.getElementById('toor').hidden = nupp.dataset.tab !== 'toor';
+  });
+});
+</script>
+<script src="../../../../assets/nav.js"></script>
+</body>
+</html>

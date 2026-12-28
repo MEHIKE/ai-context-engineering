@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spec-driven arendus: juhend</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+
+<h1>Spec-driven arendus: juhend</h1>
+<p class="lede">Mis on spec-driven arendus, millised on selle tasemed ja kuidas see erineb teistest lähenemistest.</p>
+<p class="allikas">Viimati uuendatud: 2026-12-27, versioon 4.</p>
+<p class="allikas">Allikad (kõik loetud 2026-12-23). Fowler ja Böckeler, "Understanding Spec-Driven-Development: Kiro, spec-kit, and Tessl" (15.10.2025). Thoughtworks, Liu Shangqi, "Spec-driven development: Unpacking one of 2025's key new AI-assisted engineering practices" (04.12.2025). Piskala, arXiv:2602.00180 (30.01.2026). Osmani, "How to write a good spec for AI agents" (13.01.2026). GitHub spec-kit (README, spec-driven.md, integrations, artifacts, quickstart). GitHubi blogi, Den Delimarsky, 02.09.2025 ("toolkit", mitte standard). Kiro dokumentatsioon (kiro.dev/docs/specs).</p>
+
+<div class="callout">
+  <strong>Üks lause, mida pead meeles pidama</strong>
+  Spec kirjeldab, mida süsteem peab tegema, enne kui agent kirjutab koodi. See on kontrollitav ja elav dokument. Kas see aitab, sõltub ülesande suurusest ja eluajast.
+</div>
+
+<h2>1. Mis see on</h2>
+<p>Fowler ja Böckeler: "Spec-driven development means writing a 'spec' before writing code with AI." Spec saab tõe-allikaks nii inimesele kui AI-le. Thoughtworks sõnastab sama nii: SDD on arendusparadigma, mis kasutab hoolikalt kirjutatud nõudeid promptidena.</p>
+<p><strong>Spec ei ole sama mis PRD.</strong> Thoughtworks: spec peab määratlema välise käitumise. Sisendi ja väljundi seosed, eeltingimused, järeltingimused, invariandid, piirangud, liidesed ja olekud. PRD ütleb, mida tahetakse. Spec ütleb, mida süsteem täpselt teeb.</p>
+<p><strong>Spec ei ole plaan.</strong> Meie kursuses on plaan (<code>docs/plans/</code>) sammud, omanikud ja verify-käsud. Spec on see, mida ehitatakse. Plaan on see, kuidas.</p>
+<p><strong>Terminoloogia on hajus.</strong> Fowler: termin on "semantically diffused". Sama sõna all on hulk erinevaid praktikaid. Enne kui kedagi usud, küsi: millist taset ta mõtleb? Fowler: mõned kasutavad sõna "spec" sünonüümina sõnale "detailed prompt".</p>
+
+<h2>2. Kolm taset</h2>
+<p>Need on arXiv (Piskala) ja Fowleri järgi. Fowler märgib, et kõik tema leitud definitsioonid olid spec-first.</p>
+<table>
+  <tr><th>Tase</th><th>Mida tehakse</th><th>Hooldus</th><th>Sobib</th></tr>
+  <tr><td><strong>Spec-first</strong></td><td>Spec kirjutatakse enne koodi ja kasutatakse praeguse ülesande jaoks. Pärast ehitust võib spec vananeda või kaduda. Fowleri diagrammi järgi kustutatakse spec pärast ehitust (alt-tekst, mitte tekst).</td><td>madal. arXiv: spec-first spec-id "may be discarded or allowed to drift".</td><td>esimene ehitus, uus funktsioon, prototüüp</td></tr>
+  <tr><td><strong>Spec-anchored</strong></td><td>Spec hoitakse koodiga koos kogu eluea. Igal käitumismuutusel uuendatakse mõlemat. Testid, mis tuletatakse specist, püüavad lahknevust.</td><td>kõrge. arXiv: "teams must commit to updating specs whenever behavior changes".</td><td>pikaealised tootmissüsteemid. arXiv: "sweet spot" enamiku tootmissüsteemide jaoks.</td></tr>
+  <tr><td><strong>Spec-as-source</strong></td><td>Inimene muudab ainult specit, kood genereeritakse. Fowler kirjeldab seda kolmanda tasemena (spec-as-source).</td><td>kõrge, aga nõuab usaldust genereerimisse.</td><td>ainult siis, kui genereerimistööriistale on täielik usaldus. Allikates on väide, et kood on täielikult spec-i väljund; sõnasõnalist tsitaati ei kinnitatud.</td></tr>
+</table>
+<p><strong>Reegel (parafraas):</strong> kasuta minimaalset täpsust, mis eemaldab ebaselguse sinu kontekstis. Sõnasõnalist tsitaati ei kinnitatud.</p>
+
+<h2>3. Kolm lähenemist võrreldes</h2>
+<p>Siin võrdleme kolme viisi, kuidas AI-ga arendada. "Kontekstipõhine" on meie kursuse praegune voog: plaan, juhend (<a href="../vaade/templates/AGENTS.html">AGENTS.md</a> või <a href="../vaade/templates/CLAUDE.html">CLAUDE.md</a>), skillid ja verify-käsud. Võrdlus on sünteesitud allikatest ja kogemusest. Mõõdetud tõendeid kõigi kolme kohta on vähe. Lühike võrdlus plusside, miinuste ja valikuga: <a href="arendusviisid.html">arendusviisid</a>.</p>
+<table>
+  <tr><th>Mõõde</th><th>Vibe coding</th><th>Kontekstipõhine (meie kursus <a href="../lessons/0001-luba-on-frontmatter.html">0001</a>-<a href="../lessons/0018-kontekst-suur-migratsioon.html">0018</a>)</th><th>Spec-driven</th></tr>
+  <tr><td>Algus</td><td>prompt ja kohe kood</td><td>plaan enne koodi, juhend ja skillid</td><td>spec enne koodi</td></tr>
+  <tr><td>Peamine artefakt</td><td>vestlus</td><td>plaan, juhend, skillid</td><td>spec, plaan, ülesanded</td></tr>
+  <tr><td>Kiirus alguses</td><td>kiire</td><td>keskmine</td><td>aeglasem, sest spec tuleb kirjutada (sünteesitud)</td></tr>
+  <tr><td>Kontroll</td><td>inimene vaatab koodi pärast</td><td>verify-käsk, reviewer, lead-reeglid</td><td>spec vs kood, testid, ülevaatus igal etapil (arXiv, Kiro)</td></tr>
+  <tr><td>Sobib</td><td>visand, lühike uurimus, üksik skript</td><td>igapäevane arendus, väike ja keskmine muudatus</td><td>suur funktsioon, mitme osaga süsteem, pikaealine toode</td></tr>
+  <tr><td>Hooldus</td><td>puudub</td><td>plaan jääb logisse, juhend uueneb käsitsi</td><td>spec-first aegub; spec-anchored hoitakse elus</td></tr>
+  <tr><td>Peamine risk</td><td>"too fast, spontaneous and haphazard", tulemuseks "unmaintainable, defective, one-off code" (TW)</td><td>kontekst kaob, juhend vananeb, liiga palju reegleid</td><td>üleformaliseerimine, dokumentide hulk, spec ja kood lahknevad</td></tr>
+  <tr><td>Tõendid</td><td>vähe, kvalitatiivne</td><td>meie kogemus, mõõtmata</td><td>arXiv: "no original experiments"; Fowler: katseid ei ole</td></tr>
+</table>
+
+<h2>4. Spec, plaan, ülesanded ja reeglid</h2>
+<table>
+  <tr><th>Kiht</th><th>Küsimus</th><th>Kus see on</th><th>Kes kirjutab</th></tr>
+  <tr><td>Spec</td><td>Mis ja miks? Käitumine, nõuded, piirangud, edu kriteerium</td><td><a href="../vaade/templates/docs/specs/_template.html"><code>docs/specs/&lt;funktsioon&gt;.md</code></a></td><td>inimene, agent aitab</td></tr>
+  <tr><td>Plaan</td><td>Kuidas? Tehnilised valikud, sammud, omanikud, verify</td><td><code>docs/plans/</code></td><td>agent, inimene kinnitab</td></tr>
+  <tr><td>Ülesanded</td><td>Väikesed tükid, mida saab eraldi teha ja testida (Osmani)</td><td>plaani sammud või <a href="../vaade/cases/0021/spec/specs/001-paeviku-otsing/tasks.html"><code>tasks.md</code></a></td><td>agent</td></tr>
+  <tr><td>Reeglid (constitution)</td><td>Projekti pidevad reeglid, mis kehtivad igale muudatusele</td><td><a href="../vaade/templates/AGENTS.html"><code>AGENTS.md</code></a> või <a href="../vaade/templates/CLAUDE.html"><code>CLAUDE.md</code></a></td><td>inimene</td></tr>
+</table>
+<p>Spec ei kirjelda faile ega funktsioone. Kui spec räägib failidest, on see plaan. Kui plaan räägib nõuetest, on see spec. Segamine on levinud viga.</p>
+
+<h2>5. Halb ja hea spec</h2>
+<p><strong>Halb:</strong> "Lisa päevikusse otsing. Peab olema kiire ja kasutajasõbralik."</p>
+<p>Miks halb: "kiire" ja "kasutajasõbralik" on hinnangud ilma mõõdikuta. Agent valib ise, mis on kiire ja mis on sõbralik. Tühja otsingu käsitlus puudub. Kuupäevavahemik puudub.</p>
+<p><strong>Hea:</strong></p>
+<ul>
+  <li><strong>R1.</strong> WHEN kasutaja sisestab otsingusõna ja kuupäevavahemiku, THE SYSTEM SHALL kuvada vastavad päevikukirjed kuupäeva järgi kasvavalt. Kontroll: test <code>test_search_sorted</code>.</li>
+  <li><strong>R2.</strong> WHEN otsingusõna on tühi, THE SYSTEM SHALL kuvada teate "Sisesta otsingusõna" ega tee päringut. Kontroll: test <code>test_empty_query</code>.</li>
+  <li><strong>R3.</strong> WHEN otsing ei leia ühtegi kirjet, THE SYSTEM SHALL kuvada tühja tulemuse teate. Kontroll: test <code>test_no_results</code>.</li>
+  <li><strong>R4.</strong> Loend laeb alla 500 ms 1000 kirjega. Kontroll: mõõtmine käsuga <code>[käsk]</code>.</li>
+</ul>
+<p>EARS-vorm (Kiro dokumentatsioon): "WHEN [tingimus või sündmus] THE SYSTEM SHALL [oodatav käitumine]." Kiro näide: "WHEN a user submits a form with invalid data THE SYSTEM SHALL display validation errors next to the relevant fields." Fowleri järgi sobib sama nõue ka GIVEN/WHEN/THEN-vormis (acceptance criteria).</p>
+
+<h2>6. Üldine voog</h2>
+<p>Tööriistast sõltumatu voog. Spec-kit'i konkreetne versioon on õppetunnis <a href="../lessons/0021-spec-kit-labor.html">0021</a>. Olemasoleva koodi juhend on <a href="../lessons/0023-spec-kit-olemasoleval-koodil.html">0023</a>, versioonimine ja hooldus <a href="../lessons/0024-spec-kit-versioonid-ja-hooldus.html">0024</a>.</p>
+<ol>
+  <li><strong>Eesmärk ja piirid.</strong> Kirjuta spec: eesmärk, nõuded, piirangud, edu kriteerium.</li>
+  <li><strong>Ebaselguse küsimine.</strong> Lase agendil küsida ebaselgeid kohti. Vasta, paranda spec.</li>
+  <li><strong>Ülevaatus 1.</strong> Inimene loeb spec-i. Ebaselged kohad on märgitud.</li>
+  <li><strong>Plaan.</strong> Agent kirjutab tehnilise plaani spec-i põhjal. Inimene kontrollib, et plaan katab kõik nõuded.</li>
+  <li><strong>Ülesanded.</strong> Plaan jaotatakse väikesteks, eraldi testitavateks tükkideks.</li>
+  <li><strong>Implementatsioon.</strong> Üks ülesanne korraga, värske sessioon suurema tüki jaoks. Verify-käsk pärast iga ülesannet.</li>
+  <li><strong>Kontroll.</strong> Võrdle kood spec-iga: iga nõue on täidetud või testitud. Lahknevus: paranda kood või spec, mitte ainult üks.</li>
+  <li><strong>Hooldus.</strong> Uuenda spec-i, kui käitumine muutub. Commit'i Gitis. Ütle agendile selgelt, et spec muutus. Vt <a href="../lessons/0024-spec-kit-versioonid-ja-hooldus.html">0024</a>.</li>
+</ol>
+
+<h2>7. Tööriistad</h2>
+<table>
+  <tr><th>Mõõde</th><th>Oma mall (meie)</th><th>GitHub spec-kit</th><th>Kiro (AWS)</th><th>Tessl</th></tr>
+  <tr><td>Mis see on</td><td>kaustad, mallid, käsitsi kontroll</td><td>avatud lähtekoodiga CLI ja käsud agendi vestluses</td><td>IDE (VS Code fork), Spec-režiim</td><td>CLI ja MCP server, spec-as-source ambitsioon</td></tr>
+  <tr><td>Spec-tase (Fowler)</td><td>spec ainult vajadusel (kontekstipõhine voog)</td><td>spec-first; iga spec on eraldi haru</td><td>peamiselt spec-first</td><td>spec-anchored ambitsioon, spec-as-source uuritakse</td></tr>
+<tr><td>Failid</td><td><code>docs/specs/</code>, <code>docs/plans/</code>, <a href="../vaade/templates/AGENTS.html"><code>AGENTS.md</code></a></td><td><code>specs/&lt;haru&gt;/</code>: spec.md, plan.md, research.md, data-model.md, contracts/, quickstart.md, tasks.md; <a href="../vaade/cases/0021/kontekst/.specify/memory/constitution.html"><code>memory/constitution.md</code></a></td><td><code>.kiro/specs/&lt;funktsioon&gt;/</code>: requirements.md, design.md, tasks.md</td><td>spec-fail ja genereeritud kood 1:1 (Fowler); "DO NOT EDIT" märge koodis</td></tr>
+  <tr><td>Töövoog</td><td>sina määrad</td><td>constitution, specify, (clarify), plan, (checklist), tasks, (analyze), implement, converge</td><td>Requirements-First (nõuded, disain, ülesanded) või Design-First; valitakse spec-i loomisel</td><td>spec, edit, <code>tessl build</code> (Fowler)</td></tr>
+  <tr><td>Integratsioon</td><td>Claude ja Copilot, käsitsi</td><td>41 tööriista, sh Claude Code ja GitHub Copilot</td><td>Kiro IDE; CLI kohta ei ole kinnitust</td><td>mitu assistenti (Fowler)</td></tr>
+  <tr><td>Kohandamine</td><td>vaba</td><td>presets ja project-local overrides; genereeritud komandeid ei muudeta käsitsi</td><td>sisseehitatud mallid</td><td>mitte kirjeldatud</td></tr>
+  <tr><td>Staatus</td><td>meie</td><td>MIT; viimase release'i kuupäev ei ole lehel nähtav</td><td>dokumentatsioon uuendatud 2026</td><td>Fowleri järgi 2025 private beta; praegune staatus kontrollimata</td></tr>
+  <tr><td>Ülevaatus</td><td>inimene igal sammul</td><td>inimene vaatab iga sammu tulemust (README)</td><td>inimene kinnitab faasi, Review-nupp dokumentidele</td><td>mitte kirjeldatud</td></tr>
+  <tr><td>Sobib</td><td>kõik suurused, kui distsipliin on</td><td>suur funktsioon, kui oled valmis faile läbi vaatama</td><td>suur funktsioon; bugi jaoks Bugfix Spec</td><td>katsetamiseks</td></tr>
+</table>
+<p>Kiro dokumentatsioon ütleb ise: Feature Spec "not ideal" bugi parandamiseks või uurimuslikuks kodeerimiseks, kus eesmärk on ebaselge. Kiro töövoogu ei saa pärast spec-i loomist muuta; uue voo jaoks tuleb luua uus spec. Kiro ei ole meie kursuse tööriist, seega on see võrdlus.</p>
+
+<h2>8. Eelised</h2>
+<p>Allikad: TW = Thoughtworks, AR = arXiv, FW = Fowler, KI = Kiro dokumentatsioon, OS = Osmani, SK = spec-kit.</p>
+<ul>
+  <li><strong>Ebaselgus väheneb.</strong> Spec sunnib ebaselgused üles tõstma enne koodi. Clear specs can still help reduce model hallucinations (TW). Spec-first aitab alustada korrektselt (AR).</li>
+  <li><strong>Jagatud tõe-allikas.</strong> Spec on nii inimesele kui AI-le ühine viide (FW).</li>
+  <li><strong>Lühem tagasiside tsükkel.</strong> Pakub lühemat ja tõhusamat tagasiside tsüklit kui puhas vibe coding (TW).</li>
+  <li><strong>Testitavad nõuded.</strong> Acceptance criteria ja EARS muudavad nõuded kontrollitavaks (KI, OS).</li>
+  <li><strong>Inimene kontrollib igal etapil.</strong> Igal kontrollpunktil on inimese ülevaade (AR, KI, SK).</li>
+  <li><strong>Hooldatav dokumentatsioon.</strong> Spec-anchored hoiab dokumentatsiooni koodiga kooskõlas (AR).</li>
+  <li><strong>Vähem juhuslikkust.</strong> Ülesanne on kirjas, mitte vestluses. Vibe coding on "too fast, spontaneous and haphazard" (TW).</li>
+  <li><strong>Kokkuhoid tokenites.</strong> Lühike, täpne spec säästab tokeneid (TW). Osmani hoiatab, et rohkem tokeneid ei tähenda alati paremat.</li>
+  <li><strong>Inseneridistsipliin.</strong> Taastab nõuete analüüsi, disaini ja piirangud (TW).</li>
+</ul>
+
+<h2>9. Puudused ja riskid</h2>
+<ul>
+  <li><strong>Üleformaliseerimine.</strong> "over-formalized specs can cause unnecessary trouble, and slow down change and feedback cycles" (TW). Fowler: lihtsale tööle on see "sledgehammer to crack a nut".</li>
+  <li><strong>Dokumentide hulk.</strong> spec-kit tekitas "a LOT of markdown files". Fowler: "I'd rather review code than all these markdown files" (FW). Ülevaatuse koormus kasvab.</li>
+  <li><strong>Ei ole ühtset voogu.</strong> "there's a lack of consensus on the 'correct' spec-driven development workflow" (TW). Tööriistad erinevad: "workflows in practice can vary significantly depending on the tools" (TW).</li>
+  <li><strong>Hindamist ei ole.</strong> "there's not yet a systematic way to evaluate specs as we do with evals" (TW).</li>
+  <li><strong>Mitte-determinism.</strong> "Code generation from spec to LLMs isn't deterministic" (TW). Sama spec võib anda erineva koodi.</li>
+  <li><strong>Spec drift ja hallutsinatsioon.</strong> "Spec drift and hallucination are inherently difficult to avoid" (TW). Testid peavad jääma, mitte ainult spec.</li>
+  <li><strong>Vale spec annab truu, aga vale tulemuse.</strong> Test kontrollib ainult, et kood vastab specile (AR).</li>
+  <li><strong>Agent ei järgi kõiki juhiseid.</strong> Fowler: "I frequently saw the agent ultimately not follow all the instructions." Tekib vale kontrolli tunne.</li>
+  <li><strong>Piir äri- ja tehnilise spec vahel on ebaselge.</strong> "defining the boundary between the two is often unclear" (TW).</li>
+  <li><strong>Brownfield on raskem.</strong> Fowler: kahe kolmest tööriistast on olemasoleva koodiga töö lisatöö. Ta ei nimeta, millised kaks. Juhend: <a href="../lessons/0023-spec-kit-olemasoleval-koodil.html">0023</a>.</li>
+  <li><strong>Liiga suur kuju.</strong> Fowler: "small work packages almost seem counter to the idea of SDD". Kiro muutis ühe väikese bugi 4 user storyks ja 16 acceptance criteriaks (Fowler: "the workflow was like using a sledgehammer to crack a nut"). Väike muudatus ei vaja spec-i.</li>
+  <li><strong>Tõendid on nõrgad.</strong> arXiv: "no original experiments". Juhtumid on mõõtmata, üks väide 75% tsükliaja kohta ilma baseline'ita. Kiro ja spec-kit on vendorite dokumendid.</li>
+</ul>
+
+<h2>10. Millal kasutada</h2>
+<table>
+  <tr><th>Ülesanne</th><th>Soovitatud lähenemine</th><th>Põhjus</th></tr>
+  <tr><td>Väike parandus, üks fail</td><td>kontekstipõhine (plaan ja verify)</td><td>spec oleks lisatöö (FW, AR)</td></tr>
+  <tr><td>Keskmine muudatus, mitu faili</td><td>kontekstipõhine, plaan kirjalikult</td><td>plaan katab suurema osa vajadusest</td></tr>
+  <tr><td>Uus funktsioon, selge eesmärk</td><td>spec-first, lühike spec, plaan, ülesanded</td><td>nõuded aitavad ebaselgust vähendada</td></tr>
+  <tr><td>Suur mitme osaga funktsioon või süsteemiosa</td><td>spec-anchored, spec hoitakse elus</td><td>AR: sweet spot pikaealistele süsteemidele</td></tr>
+  <tr><td>Ebaselge eesmärk, uurimine</td><td>ära kasuta spec-i enne uurimist</td><td>KI: "not ideal" uurimuslikuks kodeerimiseks</td></tr>
+  <tr><td>Bugi</td><td>bugi kirjeldus ja test, mitte täis spec</td><td>KI: Bugfix Spec on eraldi vorm</td></tr>
+</table>
+
+<h2>11. Hooldus</h2>
+<ul>
+  <li><strong>Elav dokument.</strong> "Don't write it and forget it." (OS). Uuenda spec, kui otsused muutuvad.</li>
+  <li><strong>Hoia Gitis.</strong> Commit'i spec koos koodiga. "Keep version history if possible" (OS).</li>
+  <li><strong>Sünkrooni agent.</strong> Pärast muudatust ütle agendile selgelt: "spec muutus, sünkroonin". (OS, KI).</li>
+  <li><strong>Õppetunnid järgmisse spec'i.</strong> "Incorporate those lessons into the next spec." (OS).</li>
+  <li><strong>Testid lahknevusele.</strong> arXiv: "automated enforcement through tests that fail when spec and code diverge".</li>
+  <li><strong>Omanik.</strong> Iga spec-il on omanik, kes vastutab uuendamise eest (TW: spec ilma omanikuta aegub).</li>
+</ul>
+
+<h2>12. Kontrollnimekiri</h2>
+<ul>
+  <li>Spec-il on eesmärk, nõuded ID-dega, piirangud ja edu kriteerium.</li>
+  <li>Iga nõue on testitav või mõõdetav.</li>
+  <li>Ebaselged kohad on märgitud <code>[küsi]</code>, mitte oletatud.</li>
+  <li>Spec ei kirjelda faile ega funktsioone (see on plaan).</li>
+  <li>Spec on Gitis ja uuendatud pärast viimast muudatust.</li>
+  <li>Plaan katab kõik nõuded.</li>
+  <li>Pärast implementatsiooni: iga nõue on testitud või kontrollitud.</li>
+</ul>
+
+<h2>13. Lahtised küsimused</h2>
+<ul>
+  <li><strong>Mis tase?</strong> Terminoloogia on hajus (FW). Vali tase ja kirjuta see üles.</li>
+  <li><strong>Waterfall?</strong> TW nimetab SDD-d mõnikord "return to waterfall". Autor ei nõustu, aga iteratiivse töö jaoks on vaja tööriista, mis seda toetab (FW). Vastus ei ole veel selge.</li>
+  <li><strong>Kes kirjutab?</strong> Ebaselge, kas arendaja, tootejuht või mõlemad (FW).</li>
+  <li><strong>Funktsionaalne vs tehniline spec?</strong> Fowler: "purely functional" tõlgendatakse erinevalt. Autor ei usu, et tööstus on seda eraldamist hästi teinud (FW).</li>
+  <li><strong>Kas spec või kood on lõplik artefakt?</strong> TW: "still needs to be explored".</li>
+  <li><strong>MDD paralleel.</strong> Fowler: spec-as-source võib saada MDD puudused: jäikus ja mitte-determinism.</li>
+</ul>
+
+<h2>14. Viited õppetundidesse</h2>
+<ul>
+  <li><a href="../lessons/0017-kontekst-tuhi-projekt.html">0017, tühi projekt kontekstipõhiselt</a></li>
+  <li><a href="../lessons/0018-kontekst-suur-migratsioon.html">0018, suur migratsioon kontekstipõhiselt</a></li>
+  <li><a href="../lessons/0019-spec-enne-koodi.html">0019, spec enne koodi: mõisted ja tasemed</a></li>
+  <li><a href="../lessons/0020-spec-kirjutamine.html">0020, spec kirjutamine: halb ja hea</a></li>
+  <li><a href="../lessons/0021-spec-kit-labor.html">0021, spec-kit praktikas (Taskify)</a></li>
+  <li><a href="../lessons/0022-tuhi-projekt-stack-ja-alus.html">0022, tühi projekt spec-kit'iga: stack ja alus</a></li>
+  <li><a href="../lessons/0023-spec-kit-olemasoleval-koodil.html">0023, spec-kit olemasoleval koodil</a></li>
+  <li><a href="../lessons/0024-spec-kit-versioonid-ja-hooldus.html">0024, spec-kit versioonid, muutmine ja hooldus</a></li>
+  <li><a href="../lessons/0025-spec-kit-workflow.html">0025, spec-kit workflow: automaatne voog ja inimkinnitus</a></li>
+  <li><a href="../lessons/0026-suur-migratsioon.html">0026, suur migratsioon spec-kit'iga: faasid, characterization testid, moodulid</a></li>
+  <li><a href="../lessons/0027-pilet-plaaniks.html">0027, pilet plaaniks: ticket-plan praktikas</a></li>
+  <li><a href="../lessons/0028-voordlus-ja-otsus.html">0028, võrdlus, eelised ja otsus</a></li>
+  <li><a href="ticket-plan.html">Pileti plaanimustand ja lahendus (Jira)</a></li>
+  <li>Mall: <a href="../vaade/templates/docs/specs/_template.html"><code>templates/docs/specs/_template.md</code></a>, näide: <a href="../vaade/templates/docs/specs/_naide-paeviku-otsing.html"><code>templates/docs/specs/_naide-paeviku-otsing.md</code></a></li>
+  <li><a href="arendusvoog.html">Arendusvoog</a> (kontekstipõhine voog, millega spec-driven võrdub)</li>
+</ul>
+
+<script src="../assets/nav.js"></script>
+</body>
+</html>

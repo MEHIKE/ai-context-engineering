@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cases/genereeritud/spec-kit/create-new-feature.sh</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+<script src="../../../../assets/kujundus.js"></script>
+</head>
+<body>
+<!-- Genereeritud tools/md_vaade.py abil. Ära muuda käsitsi. -->
+<p class="allikas"><a href="../../../../index.html">Avaleht</a> · <a href="../../../index.html">Vaadatavad failid</a> · allikas: <code>cases/genereeritud/spec-kit/create-new-feature.sh</code></p>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" aria-selected="true" data-tab="vaade">Vaade</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="toor">Toorsisu</button>
+</div>
+<main id="vaade">
+<h1>cases/genereeritud/spec-kit/create-new-feature.sh</h1>
+<pre><code class="language-bash">#!/bin/bash
+# GENEREERITUD NÄIDE (kursuse jaoks, mitte spec-kit'i originaal).
+# Loob specs/NNN-nimi/ ja kirjutab .specify/feature.json. Sinu versioonis võib see olla teistsugune.
+set -e
+name=&quot;$1&quot;
+mkdir -p specs .specify
+last=$(ls specs 2&gt;/dev/null | sed -n 's/^\([0-9][0-9][0-9]\)-.*/\1/p' | sort | tail -1)
+num=$(printf &quot;%03d&quot; $(( 10#${last:-0} + 1 )))
+dir=&quot;specs/${num}-${name}&quot;
+mkdir -p &quot;$dir&quot;
+touch &quot;$dir/spec.md&quot;
+printf '{&quot;feature_directory&quot;:&quot;%s&quot;}\n' &quot;$dir&quot; &gt; .specify/feature.json
+echo &quot;$dir&quot;
+
+</code></pre>
+</main>
+<pre id="toor" hidden>#!/bin/bash
+# GENEREERITUD NÄIDE (kursuse jaoks, mitte spec-kit&#x27;i originaal).
+# Loob specs/NNN-nimi/ ja kirjutab .specify/feature.json. Sinu versioonis võib see olla teistsugune.
+set -e
+name=&quot;$1&quot;
+mkdir -p specs .specify
+last=$(ls specs 2&gt;/dev/null | sed -n &#x27;s/^\([0-9][0-9][0-9]\)-.*/\1/p&#x27; | sort | tail -1)
+num=$(printf &quot;%03d&quot; $(( 10#${last:-0} + 1 )))
+dir=&quot;specs/${num}-${name}&quot;
+mkdir -p &quot;$dir&quot;
+touch &quot;$dir/spec.md&quot;
+printf &#x27;{&quot;feature_directory&quot;:&quot;%s&quot;}\n&#x27; &quot;$dir&quot; &gt; .specify/feature.json
+echo &quot;$dir&quot;
+</pre>
+<script>
+document.querySelectorAll('[data-tab]').forEach(function (nupp) {
+  nupp.addEventListener('click', function () {
+    document.querySelectorAll('[data-tab]').forEach(function (n) {
+      n.setAttribute('aria-selected', n === nupp ? 'true' : 'false');
+    });
+    document.getElementById('vaade').hidden = nupp.dataset.tab !== 'vaade';
+    document.getElementById('toor').hidden = nupp.dataset.tab !== 'toor';
+  });
+});
+</script>
+<script src="../../../../assets/nav.js"></script>
+</body>
+</html>

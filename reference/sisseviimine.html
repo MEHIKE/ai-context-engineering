@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sisseviimine olemasolevasse projekti</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+
+<h1>Sisseviimine olemasolevasse projekti</h1>
+<p class="lede">Kuidas tuua agendid ja juhendid olemasolevasse projekti väikeste sammudega, ilma midagi kustutamata.</p>
+<p class="allikas">Viimati uuendatud: 2026-12-25, versioon 5.</p>
+<p class="allikas">Allikad: Claude Code memory ja best practices (2026-12-23), Copilot custom instructions support, custom agents ja skills (2026-12-23), Copilot /fleet (2026-12-23).</p>
+<p>Ajaline maht: umbes 20 minutit lugemist ja 2 kuni 4 nädalat mõõtmist.</p>
+
+<div class="callout">
+  <strong>Üks lause, mida pead meeles pidama</strong>
+  Alusta väikseimast juhendist ja ühe pilootülesandega. Laienda ainult siis, kui mõõdik näitab, et see aitab. Tagasivõtmine peab olema üks käsk.
+</div>
+
+<h2>1. Enne midagi: kolm küsimust</h2>
+<ol>
+  <li><strong>Mis tööriist on lubatud?</strong> Ainult Copilot: tööprojekt, failid <code>.github/</code> all ja <a href="../vaade/templates/AGENTS.html">AGENTS.md</a>. Claude: koduprojekt, <code>.claude/</code> ja <a href="../vaade/templates/CLAUDE.html">CLAUDE.md</a>. Mõlemad: vali <a href="arendusvoog.html">arendusvoo</a> tabeli järgi.</li>
+  <li><strong>Kas on verify-käsk?</strong> Testid, build või lint ühe käsuga. Kui ei ole, on esimene samm see, mitte juhend.</li>
+  <li><strong>Kes projekti kasutab?</strong> Ainult sina või tiim. Tiimi puhul muudatus läbib ülevaatuse ja jõuab repo-sse.</li>
+</ol>
+
+<h2>2. Inventuur</h2>
+<p>Leia, mis juhendeid ja agente on juba olemas. Tööprojektis otsi <a href="../vaade/templates/AGENTS.html"><code>AGENTS.md</code></a>, <code>.github/</code>. Koduprojektis otsi <a href="../vaade/templates/CLAUDE.html"><code>CLAUDE.md</code></a> ja <code>.claude/</code>. Kirjuta nimekiri. Ära kustuta midagi, enne kui oled lugenud.</p>
+<ul>
+  <li>Kui kaks juhendit ütlevad erinevat, märgi konflikt ja otsusta. Vt <a href="../lessons/0002-juhendite-kihid.html">0002</a>.</li>
+  <li>Kui sama teema on kolmes kohas, jäta üks ja märgi viide.</li>
+</ul>
+
+<h2>3. Baseline enne muudatust</h2>
+<p>Vali 2 kuni 3 mõõdikut ja kirjuta need üles <em>enne</em> esimest muudatust. Näited: aeg ühe väikese ülesande kohta, mitu korda tuleb parandada, kas testid lähevad esimesel korral läbi. Vt <a href="../lessons/0012-mootmine.html">0012</a> ja <a href="metrics.html">mõõdikud</a>. Ilma baseline'ita ei saa väita, et midagi paranes.</p>
+
+<h2>4. Kopeeri vaikeseadistus</h2>
+<p>Vaata kõigepealt <a href="../vaade/templates/README.html"><code>templates/README.md</code></a>, mis on olemas. Kopeeri ainult see, mida vajad:</p>
+<ul>
+  <li><strong>Tööprojekt:</strong> <a href="../vaade/templates/AGENTS.html"><code>AGENTS.md</code></a>, <code>github/agents/</code>, <code>github/skills/</code>, <code>docs/</code>, <code>tasks/</code>, <code>tools/</code>, <a href="../vaade/templates/HISTORY.html"><code>HISTORY.md</code></a>.</li>
+  <li><strong>Koduprojekt:</strong> <a href="../vaade/templates/CLAUDE.html"><code>CLAUDE.md</code></a>, <code>claude/agents/</code>, <code>claude/skills/</code>, <code>docs/</code>, <code>tasks/</code>, <code>tools/</code>, <a href="../vaade/templates/HISTORY.html"><code>HISTORY.md</code></a>.</li>
+</ul>
+<p>Täida <code>[TÄIDA]</code> kohad. Juhend hoia alla 200 rea. Claude memory: "Longer files consume more context and reduce adherence." Ära kasuta IMPORTANT ega CAPS-i. Best practices: rõhutus ei aita.</p>
+<p><strong>Kontroll:</strong> Claude korral käivita <code>/context all</code>. Copilot korral <code>copilot instruction list</code>. Agendid: Copilot <code>/agent</code>, Claude <code>claude --agent lead</code>.</p>
+
+<h2>5. Lead ja juhtimine</h2>
+<p>Kui tahad lead-agenti, loe <a href="../vaade/templates/docs/lead/LEAD.html"><code>docs/lead/LEAD.md</code></a> jaotist 0 ja vasta sellele küsimusele: kas tööriist suudab juhtida? Kirjuta vastus <a href="../vaade/templates/HISTORY.html"><code>HISTORY.md</code></a>-sse. Kui vastus on ei, kasuta ainult järjestikust tööd. Lead ja konfliktireeglid: <a href="lead-ja-juhtimine.html">lead ja juhtimine</a>.</p>
+
+<h2>6. Pilootülesanne 1: ainult lugemine</h2>
+<p>Anna agendile ülesanne, mis ei muuda koodi: "Loe moodul X ja kirjuta plaan faili, ilma koodi muutmata." Vaata, kas agent kasutas verify-käske, järgis reegleid ja nimetas õiged failid. Kirjuta tulemus üles.</p>
+
+<h2>7. Pilootülesanne 2: väike muudatus</h2>
+<p>Üks väike parandus või funktsioon koos verify-käsuga. Lõpeta ainult siis, kui verify-väljund on näha. Kirjuta üles, kui palju parandusi kulus, võrdluseks baseline'iga.</p>
+
+<h2>8. Laienda ainult korduva probleemi järgi</h2>
+<table>
+  <tr><th>Probleem</th><th>Lisa</th></tr>
+  <tr><td>Sama viga kolm korda ühes kaustas</td><td>tööl <code>.github/instructions/</code> (<code>applyTo</code>); kodus <code>.claude/rules/</code> (<code>paths:</code>)</td></tr>
+  <tr><td>Korduv tüüpi töö (ülevaatus, muutmine)</td><td>agent: tööl <code>github/agents/</code>, kodus <code>claude/agents/</code>. Piira tööriistad ja vali odav mudel.</td></tr>
+  <tr><td>Sama protseduur mitu korda</td><td>skill samas kaustas: <code>github/skills/</code> või <code>claude/skills/</code></td></tr>
+  <tr><td>Ei ole kordunud</td><td>ära lisa</td></tr>
+</table>
+<p>Kolme korra reegel on minu soovitus, mitte allika nõue.</p>
+
+<h2>9. Tiimi kasutuselevõtt</h2>
+<ul>
+  <li>Tööprojekt: jagatud failid (<a href="../vaade/templates/AGENTS.html">AGENTS.md</a>, <code>.github/</code>, <code>docs/lead/</code>, <code>tools/</code>) lähevad repo-sse pärast ülevaatust.</li>
+  <li>Koduprojekt: <a href="../vaade/templates/CLAUDE.html">CLAUDE.md</a> ja <code>.claude/</code> lähevad repo-sse sinu otsusel.</li>
+  <li>Isiklik eelistus läheb <code>CLAUDE.local.md</code>, <code>~/.claude/</code> või <code>~/.copilot/</code>. Mitte repo-sse.</li>
+  <li><a href="../vaade/templates/docs/handover.html"><code>docs/handover.md</code></a> esimene versioon on kirjas.</li>
+  <li>Tiimile üks lehekülg: mis on, kuidas käivitada, kuidas tagasi võtta.</li>
+</ul>
+
+<h2>10. Mõõda ja otsusta</h2>
+<p>2 kuni 4 nädala pärast võrdle baseline'iga. Kui mõõdik ei parane, lihtsusta või eemalda. Juhend on hüpotees, mitte fakt. Vt <a href="../lessons/0013-juhend-on-hupotees.html">0013</a>.</p>
+
+<h2>11. Tagasivõtmine</h2>
+<p>Kui ei aita, võta tagasi ilma koodi muutmata:</p>
+<ol>
+  <li>Eemalda failid oma projektitüübi järgi. Kaks varianti:
+    <ol type="a">
+      <li>Tööprojekt: eemalda <a href="../vaade/templates/AGENTS.html"><code>AGENTS.md</code></a>, <code>.github/agents/</code>, <code>.github/instructions/</code>, <code>.github/skills/</code>, <code>.github/<a href="../vaade/templates/copilot-instructions.html">copilot-instructions.md</a></code>, <code>docs/lead/</code>, <a href="../vaade/templates/tools/check-owners.html"><code>tools/check-owners.sh</code></a>.</li>
+      <li>Koduprojekt: eemalda <a href="../vaade/templates/CLAUDE.html"><code>CLAUDE.md</code></a> ja <code>.claude/</code>.</li>
+    </ol>
+  </li>
+  <li><code>git status</code> näitab, et ainult need on muutunud. Commit'i eemaldamine ainult tiimi loal.</li>
+  <li>Jäta <a href="../vaade/templates/HISTORY.html"><code>HISTORY.md</code></a> ja <code>docs/</code> alles. Need on kasulikud ka siis, kui tööriista ei kasutata.</li>
+</ol>
+
+<h2>Vältida</h2>
+<ul>
+  <li>Valmis agendipaki kopeerimine, mida keegi ei loe.</li>
+  <li>Pikk juhend, mis kordab koodi.</li>
+  <li>Juhend ilma verify-käsuta.</li>
+  <li>Sama reegel kolmes failis.</li>
+  <li>Claude-failid tööprojektis.</li>
+  <li>Kallis mudel vaikimisi.</li>
+  <li>Kaks agenti sama failiga, ilma omanikuta.</li>
+  <li>Saladused juhendis. Vt <a href="../lessons/0009-load-ja-saladused.html">0009</a>.</li>
+</ul>
+
+<div class="next-step">
+  <p>Järgmine: <a href="arendusvoog.html">arendusvoog</a>. Juhtimine: <a href="lead-ja-juhtimine.html">lead ja juhtimine</a>. Failid: <a href="projekti-struktuur.html">projekti struktuur</a>.</p>
+  <p>Harjutus: <a href="../lessons/0015-arendusvoog-ja-sisseviimine.html">0015</a> ja <a href="../lessons/0016-lead-ja-failid.html">0016</a>.</p>
+</div>
+
+<script src="../assets/nav.js"></script>
+</body>
+</html>

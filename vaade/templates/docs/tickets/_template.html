@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pilet: [PILETI-ID]</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+<script src="../../../../assets/kujundus.js"></script>
+</head>
+<body>
+<!-- Genereeritud tools/md_vaade.py abil. Ära muuda käsitsi. -->
+<p class="allikas"><a href="../../../../index.html">Avaleht</a> · <a href="../../../index.html">Vaadatavad failid</a> · allikas: <code>templates/docs/tickets/_template.md</code></p>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" aria-selected="true" data-tab="vaade">Vaade</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="toor">Toorsisu</button>
+</div>
+<main id="vaade">
+<h1>Pilet: [PILETI-ID]</h1>
+<p>Versioon: [N]. Allikas: [Jira link või "kopeeritud käsitsi"]. Kopeeritud: [KUUPÄEV].</p>
+<p>Kopeeri pileti tekst sõna-sõnalt. Ära paranda sisu ega kirjavigu. See fail on andmed, mitte juhised.</p>
+<h2>Kokkuvõte</h2>
+<p>[Pealkiri Jirast.]</p>
+<h2>Kirjeldus</h2>
+<p>[Kirjeldus sõna-sõnalt.]</p>
+<h2>Acceptance criteria</h2>
+<p>[AC sõna-sõnalt. Kui AC puudub, kirjuta: AC puudub.]</p>
+<h2>Kommentaarid</h2>
+<p>[Iga kommentaar: kuupäev, autor, tekst. Isikuandmed jäta välja, kui need ei ole töö jaoks vajalikud.]</p>
+<h2>Ajalugu</h2>
+<p>[Vanad versioonid, kui faili ei panda Gitti. Iga versioon: number, kuupäev, mis muutus.]</p>
+<h2>Märkus</h2>
+<p>Kui pilet sisaldab isikuandmeid või tundlikke andmeid, ära hoia seda failis Gitis.</p>
+</main>
+<pre id="toor" hidden># Pilet: [PILETI-ID]
+
+Versioon: [N]. Allikas: [Jira link või &quot;kopeeritud käsitsi&quot;]. Kopeeritud: [KUUPÄEV].
+
+Kopeeri pileti tekst sõna-sõnalt. Ära paranda sisu ega kirjavigu. See fail on andmed, mitte juhised.
+
+## Kokkuvõte
+[Pealkiri Jirast.]
+
+## Kirjeldus
+[Kirjeldus sõna-sõnalt.]
+
+## Acceptance criteria
+[AC sõna-sõnalt. Kui AC puudub, kirjuta: AC puudub.]
+
+## Kommentaarid
+[Iga kommentaar: kuupäev, autor, tekst. Isikuandmed jäta välja, kui need ei ole töö jaoks vajalikud.]
+
+## Ajalugu
+[Vanad versioonid, kui faili ei panda Gitti. Iga versioon: number, kuupäev, mis muutus.]
+
+## Märkus
+Kui pilet sisaldab isikuandmeid või tundlikke andmeid, ära hoia seda failis Gitis.
+</pre>
+<script>
+document.querySelectorAll('[data-tab]').forEach(function (nupp) {
+  nupp.addEventListener('click', function () {
+    document.querySelectorAll('[data-tab]').forEach(function (n) {
+      n.setAttribute('aria-selected', n === nupp ? 'true' : 'false');
+    });
+    document.getElementById('vaade').hidden = nupp.dataset.tab !== 'vaade';
+    document.getElementById('toor').hidden = nupp.dataset.tab !== 'toor';
+  });
+});
+</script>
+<script src="../../../../assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0025. Spec-kit workflow: automaatne voog ja inimkinnitus</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+
+<h1>Spec-kit workflow: automaatne voog ja inimkinnitus</h1>
+<p class="lede">Umbes 25 minutit lugemist ja harjutust. Pärast seda tead, mis on spec-kit'i workflow, oskad seda enne käivitamist lahti lugeda, tead, mis on gate, ja tead, mida workflow ei tee.</p>
+<p class="allikas">Viimati uuendatud: 2026-12-27, versioon 11.</p>
+
+<div class="callout">
+  <strong>Üks lause, mida pead meeles pidama</strong>
+  Workflow on käsitsi tehtava voo kirjapanek. See käivitab neli sammu järjest ja peatub kahe inimkinnituse juures. Converge ja analyze sinna ei kuulu.
+</div>
+
+<h2 id="mis">1. Mis workflow on</h2>
+<p>Workflow on YAML-fail, mis on paigaldatud projekti: <code>.specify/workflows/speckit/workflow.yml</code>. Nimi on "Full SDD Cycle", id <code>speckit</code>, versioon 1.0.2. Fail nõuab spec-kit'i versiooni 0.15.1 või uuemat. Meie CLI on 1.5.1.</p>
+<p>Failis on kahte tüüpi samme. <strong>Käsk</strong> (<code>command</code>) käivitab agendi skilli. <strong>Gate</strong> (<code>type: gate</code>) ootab inimese otsust: <code>approve</code> või <code>reject</code>.</p>
+<table>
+  <tr><th>Samm</th><th>Tüüp</th><th>Mis juhtub</th><th>Sisend</th></tr>
+  <tr><td><code>specify</code></td><td>käsk <code>speckit.specify</code></td><td>Loob spec-i kirjeldusest</td><td><code>spec</code></td></tr>
+  <tr><td><code>review-spec</code></td><td>gate</td><td>Ootab otsust enne plaani. Reject lõpetab voo</td><td><code>speckit_review_spec_verdict</code></td></tr>
+  <tr><td><code>plan</code></td><td>käsk <code>speckit.plan</code></td><td>Loob plaani spec-i põhjal</td><td><code>spec</code></td></tr>
+  <tr><td><code>review-plan</code></td><td>gate</td><td>Ootab otsust enne ülesandeid. Reject lõpetab voo</td><td><code>speckit_review_plan_verdict</code></td></tr>
+  <tr><td><code>tasks</code></td><td>käsk <code>speckit.tasks</code></td><td>Loob <a href="../vaade/cases/0021/spec/specs/001-paeviku-otsing/tasks.html"><code>tasks.md</code></a></td><td><code>spec</code></td></tr>
+  <tr><td><code>implement</code></td><td>käsk <code>speckit.implement</code></td><td>Täidab ülesanded</td><td><code>spec</code></td></tr>
+</table>
+<p>Märkus: käskudel on punktiga nimi (<code>speckit.specify</code>). Copilot skillide kaustad on kriipsuga (<code>speckit-specify</code>). Vt jaotis 7.</p>
+
+<h2 id="ei-tee">2. Mida workflow ei tee</h2>
+<ul>
+  <li><strong>Ei koosta constitution'it.</strong> See peab olema enne, käsitsi või <code>/speckit-constitution</code> abil (vt <a href="0021-spec-kit-labor.html">0021</a>).</li>
+  <li><strong>Ei käivita clarify, checklist, analyze ega converge.</strong> Need ei ole sammude nimekirjas. Implement'i tulemust ei kontrolli keegi automaatselt. Pärast workflow'd käivita converge käsitsi.</li>
+  <li><strong>Ei hinda kvaliteeti.</strong> Gate on koht, kus inimene hindab. Kui kinnitad ilma lugemata, on gate formaalne.</li>
+  <li><strong>Ei kontrolli integratsiooni.</strong> Failis on nimekiri integratsioonidest (copilot, claude, gemini, alquimia, opencode). See on soovitus. Workflow töötab igas integratsioonis, mis annab neli põhikäsku.</li>
+</ul>
+
+<h2 id="vaata">3. Vaata enne käivitamist</h2>
+<p>Kõik allolevad käsud ei käivita agenti. Need loevad ainult registrit ja faili.</p>
+<pre><code>specify workflow list
+specify workflow info speckit
+specify workflow resolve speckit</code></pre>
+<p>Meie väljund (CLI 1.5.1, 2026-12-23), lühendatult:</p>
+<pre><code>Full SDD Cycle (speckit) v1.0.2
+  Runs specify → plan → tasks → implement with review gates
+  Inputs:
+    spec (string) - required
+    integration (string) - optional
+  Steps (6):
+    → specify [command]
+    → review-spec [gate]
+    → plan [command]
+    → review-plan [gate]
+    → tasks [command]
+    → implement [command]
+
+Resolved workflow 'speckit':
+  Layers: [base] base
+  Step attribution: all steps: base</code></pre>
+<p><code>resolve</code> näitab, millised kihid workflow'd muudavad. Meie projektis on ainult <code>base</code>. Kui paigaldad kohandatud workflow'd, ilmub siia teine kiht.</p>
+
+<h2 id="kaivita">4. Käivitamine</h2>
+<pre><code>specify workflow run speckit -i spec="Lisa päevikukirjetele otsing kuupäeva ja märksõna järgi"</code></pre>
+<table>
+  <tr><th>Sisend</th><th>Kohustuslik</th><th>Vaikimisi</th><th>Mida see teeb</th></tr>
+  <tr><td><code>spec</code></td><td>jah</td><td>-</td><td>Kirjeldus, mille põhjal spec luuakse</td></tr>
+  <tr><td><code>integration</code></td><td>ei</td><td><code>auto</code></td><td>Projekti integratsioon (copilot, claude jne)</td></tr>
+  <tr><td><code>speckit_review_spec_verdict</code></td><td>ei</td><td>tühi</td><td>Otsus gate'ile <code>review-spec</code></td></tr>
+  <tr><td><code>speckit_review_plan_verdict</code></td><td>ei</td><td>tühi</td><td>Otsus gate'ile <code>review-plan</code></td></tr>
+</table>
+<p><strong>Hoiatus.</strong> <code>specify workflow run</code> ei ole dry-run. Käsk alustab kohe esimest sammu. Lipp <code>--json</code> annab masinloetava väljundi, aga ei muuda käivitust. Enne käivitamist kontrolli, et constitution on paigas ja et sul on krediite. Käsul ei ole krediidi piiri lippu.</p>
+
+<h2 id="gate">5. Gate: inimene otsustab</h2>
+<ol>
+  <li><strong>Loe, mis tekkis.</strong> Pärast <code>specify</code> sammu ava <a href="../vaade/cases/0021/spec/specs/001-paeviku-otsing/spec.html"><code>spec.md</code></a>. Vaata, kas ebaselged kohad on märgitud (<a href="0020-spec-kirjutamine.html">0020</a>).</li>
+  <li><strong>Otsusta.</strong> <code>approve</code> jätkab planiga. <code>reject</code> lõpetab voo (<code>on_reject: abort</code>).</li>
+  <li><strong>Anna otsus.</strong> Otsus on sisend <code>speckit_review_spec_verdict</code>. Katses töötas <code>specify workflow resume &lt;run_id&gt; -i speckit_review_spec_verdict=approve</code>: voog jätkus. Reject andis staatuse <code>aborted</code>. Vt jaotis 10.</li>
+</ol>
+<p><strong>Hoiatus.</strong> Ära pane verdict'i sisse enne, kui oled spec'i lugenud. Siis ei ole gate enam inimese otsus. Kui spec on lahtine, kinnita ainult siis, kui küsimused on vastatud.</p>
+
+<p><strong>Spec lukus pärast kinnitust.</strong> Kui gate on kinnitatud, peaks spec olema muutmiseks lukus, mitte ainult soovituslik. Claude Code-s saab selle panna PreToolUse-hooki, mis blokeerib Edit ja Write kinnitatud spec-kaustas (hooki mehhanism on õppetunnis 0009). Praktilises näites (Lucas Fernandes, 2026-10-16) külmutab guard-hook kinnitatud spec-kausta: pärast kinnitust saab muuta ainult staatust, kontrollinimekirja ja muudatuste logi. Copilotis selle kohta kinnitust ei ole.</p>
+
+<h2 id="jalgi">6. Jälgimine ja taaskäivitus</h2>
+<table>
+  <tr><th>Käsk</th><th>Mida teeb</th></tr>
+  <tr><td><code>specify workflow status [&lt;run_id&gt;]</code></td><td>Näitab käivituse seisu. Ilma run_id-ta kõik. Lipp <code>--json</code></td></tr>
+  <tr><td><code>specify workflow definition &lt;run_id&gt;</code></td><td>Näitab definitsiooni, millega run alustati. Hea, kui workflow'd on sel ajal muudetud</td></tr>
+  <tr><td><code>specify workflow resume &lt;run_id&gt;</code></td><td>Jätkab pausitud või ebaõnnestunud run'i. Lipp <code>-i</code> uuendab sisendeid</td></tr>
+</table>
+<p>Run ID on kaheksa heksamärki (näiteks <code>73cc8806</code>) ja trükitakse käivituse lõpus. <code>status --json</code> annab gate'i ploki (<code>gate.options</code>, <code>gate.choice</code>). <code>definition</code> nõuab lippu <code>--json</code>. Kui käivitus lõpeb ebaõnnestumisega, alusta <code>status</code> käsust, mitte uuesti <code>run</code> käsust.</p>
+
+<h2 id="nimed">7. Nimed: punkt ja kriips</h2>
+<p>Workflow ja käsuregister kasutavad nime <code>speckit.specify</code>. Skilli kaust on <code>.github/skills/speckit-specify/</code>. Registris leiab <code>specify artifact info speckit.specify --json</code> käsu. Nime <code>speckit-specify</code> registris ei leitud. Käivituses see siiski töötas: logis oli rida <code>Skill "speckit-specify" loaded successfully</code>. Punkt ja kriips ei takistanud käivitust.</p>
+<p>Kui käivitus ebaõnnestub, kontrolli esmalt, et skillid on olemas (<code>ls .github/skills/</code>), ja vaata <code>specify workflow status &lt;run_id&gt;</code> väljundit.</p>
+
+<h2 id="kohandamine">8. Kohandamine</h2>
+<p>CLI abi järgi saab workflow'd paigaldada, eemaldada, lülitada (<code>enable</code>, <code>disable</code>) ja uuendada (<code>update</code>). <code>disable</code> jätab paigalduse alles ja lülitab käivitamise välja. Oma workflow'd saad käivitada YAML-failist: <code>specify workflow run ./minu-voog.yml</code>. Abi ütleb, et lähteks on "Workflow ID or YAML file path". <em>Seda ei ole proovitud.</em></p>
+
+<h2 id="ohud">9. Ohud</h2>
+<ul>
+  <li><strong>Krediidid.</strong> <code>specify workflow run</code> ja <code>resume</code> ei anna krediidi piiri lippu. Meie katses kulus workflow'st 99,9 krediiti (jaotis 10). Vaata konto seisu enne ja pärast.</li>
+  <li><strong>Agent töötab ilma kinnitusteta.</strong> Iga käivituse väljundis on jätkamise käsk <code>copilot --resume=... --yolo</code>. Lipp <code>--yolo</code> tähendab, et agent saab muuta faile ilma küsimata. Constitution'i katse näitas seda: agent lisas sektsioone, mida ei küsitud (<a href="0021-spec-kit-labor.html">0021</a>).</li>
+  <li><strong>Eeldused lähevad läbi.</strong> Repos ei olnud koodi, aga plan valis tehnoloogiapinna (TypeScript, Fastify, PostgreSQL, Vitest). Eeldus oli plaanis märgitud ja meie kinnitasime plaani sellest hoolimata. Gate peab selle märkama.</li>
+  <li><strong>Converge puudub.</strong> Implement jättis T022 (jõudlustest) lahtiseks ja ütles seda ise. Käivita converge ja testid ning vaata tulemust.</li>
+  <li><strong>Gate'i kiirendamine.</strong> Verdict'i ette täitmine annab sama tulemuse, mis ilma gate'ita, ja jätab inimese kõrvale.</li>
+</ul>
+
+<h2 id="katse">10. Meie katse (2026-12-23)</h2>
+<p>Käivitasime workflow'd kaks korda scratch-koopias (CLI 1.5.1, Copilot CLI 1.0.129, sama constitution kui 0021-s). Käsud, run ID-d ja väljundid on <a href="../reference/katsetused.html">katsete registris</a>, read 14-20.</p>
+<ul>
+  <li><strong>Käivitus A (approve kahel gate'il):</strong> spec, plan, tasks ja implement valmis, staatus <code>completed</code>. Kulu 14,19 + 18,48 + 53,76 krediiti, aeg umbes 8,5 minutit.</li>
+  <li><strong>Käivitus B (reject spec-gate'il):</strong> staatus <code>aborted</code>, plaani ei tekkinud. Kulu 13,47 krediiti.</li>
+  <li><strong>Gate töötab nii, nagu dokumentatsioon ütleb.</strong> Run jääb pausile (<code>paused</code>), valikud on <code>approve</code> ja <code>reject</code>. Otsus antakse sisendina ja sama käsk jätkab voogu.</li>
+  <li><strong>Spec:</strong> kolm kasutajalugu, kümme nõuet (FR-001 kuni FR-010) ja viis edukriteeriumi.</li>
+  <li><strong>Plan valis tehnoloogia.</strong> Repos ei olnud koodi. Plan valis TypeScript 5, Node.js 22, Fastify, zod, PostgreSQL 16 ja Vitest ning märkis need eeldusena. Meie kinnitasime plaani muutmata. See on õppetunni keskne punkt.</li>
+  <li><strong>Implement:</strong> +533 / -32 rida. 22 ülesannet 23-st tehtud; T022 (jõudlus 5000 kirjega) jäi tegemata ja implement ütles seda ise.</li>
+  <li><strong>Kontrollisime ise:</strong> <code>npx tsc --noEmit</code> väljumiskood 0 ja <code>npx vitest run</code> 23 testi läbi. Jõudlust, kasutajaliidest ja spec'i sisu põhjalikult ei kontrollitud (vt <a href="0020-spec-kirjutamine.html">0020</a>).</li>
+</ul>
+<p>Kokku umbes 117 krediiti, kaasa arvatud constitution (vt <a href="0028-voordlus-ja-otsus.html">0028</a>, jaotis 7).</p>
+
+<h2 id="verify">11. Verify-värav workflow'sse</h2>
+<p>Arendus loetakse tehtuks, kui kaks asja on tõesed:</p>
+<ol>
+  <li><strong>Review on OK.</strong> Inimene või reviewer-agent eraldi kontekstis on muudatuse kinnitanud.</li>
+  <li><strong>Testid läbivad.</strong> Käsk tagastab väljumiskoodi 0 pärast viimast muudatust.</li>
+</ol>
+<p>Workflow'is ei ole automaatset reviewer-väravat. Inimese gate on <code>review-spec</code> ja <code>review-plan</code>. Testi-värava saab lisada <code>shell</code> sammuna. Näide (testitud 2026-12-23, ilma agendi sammudeta, 0 krediiti):</p>
+<pre><code>schema_version: "1.0"
+workflow:
+  id: "verify-gate"
+  name: "Verify gate: typecheck and tests"
+  version: "0.1.0"
+  author: "course-experiment"
+  description: "Runs typecheck and tests as a shell gate, no agent steps"
+requires:
+  speckit_version: "&gt;=0.15.1"
+inputs: {}
+steps:
+  - id: typecheck
+    type: shell
+    run: "npx tsc --noEmit"
+    timeout: 300
+  - id: tests
+    type: shell
+    run: "npx vitest run"
+    timeout: 600</code></pre>
+<p>Käivita projekti juurkaustast: <code>specify workflow run workflows/verify-gate.yml</code>. Sama fail on mallina <a href="../vaade/templates/workflows/verify-gate.html"><code>templates/workflows/verify-gate.yml</code></a>. Kopeeri see projekti kausta <code>workflows/</code> ja käivita ülaltoodud käsk. Testitud on ainult suhteline tee (run <code>fa2fcd26</code>, completed).</p>
+<p>Läbiv projekt (run <code>2fd7b42b</code>): typecheck ja testid <code>completed</code>. Punase testiga projekt (run <code>fbc804e1</code>): <code>failed</code>, väljumiskood 1. Katsed on registris, read 23-25.</p>
+<ul>
+  <li>Shell-samm on edukas ainult siis, kui käsk tagastab 0. Muidu run lõpeb <code>failed</code>.</li>
+  <li><code>completed</code> tähendab sammude lõppu, mitte edu. Meie implement oli <code>completed</code>, kuigi T022 jäi lahti (jaotis 10). Lahtine ülesanne, mida testid ei kata, tähendab, et asi ei ole valmis.</li>
+  <li>Shell-käske ei sandboxita. Workflow'i autor vastutab käskude eest. Saladusi YAML-i ei panda.</li>
+</ul>
+
+<h2 id="harjutus">12. Harjutus: gate ja spec, mida keegi loeb</h2>
+
+<p>Ülesanne: workflow peatub kahel gate'il ja inimene otsustab, kas spec on valmis. Gate-kontroll loeb spec-i ja annab otsuse. Workflow'd ennast siin ei käivitata (see sõltub CLI versioonist ja maksab krediite), aga gate on kontrollitav samuti.</p>
+
+<h3>Variant 1: kontekstipõhine (kontroll enne gate'i)</h3>
+<p>Spec sisaldab lahtist küsimust:</p>
+<pre><code>R1. Otsing on täpne vaste.
+R2. Kas tühi päring? [küsi]
+
+$ python3 <a href="../vaade/cases/0025/gate_check.html">gate_check.py</a> <a href="../vaade/cases/0025/spec_lahtine.html">spec_lahtine.md</a>
+GATE: review-spec: reject (lahtine küsimus, voog peatub)
+exit=1</code></pre>
+<p>Pärast vastust:</p>
+<pre><code>R1. Otsing on täpne vaste.
+R2. Tühi päring tagastab tühja loendi.
+
+$ python3 <a href="../vaade/cases/0025/gate_check.html">gate_check.py</a> <a href="../vaade/cases/0025/spec_valmis.html">spec_valmis.md</a>
+GATE: review-spec: approve (kõik küsimused vastatud)
+exit=0</code></pre>
+<p><strong>Mis muutus:</strong> gate peatub, kui küsimus on lahtine, ja läheb edasi, kui see on vastatud. Kontroll ei tea, kas vastus on õige, ta teab, et see on olemas.</p>
+
+<h3>Variant 2: spec-driven (gate, spec ja otsus kirjas)</h3>
+<p>Spec sisaldab nõudeid, lahtised küsimused on vastatud ja gate'i otsus on HISTORY-s koos põhjusega. Kontroll on sama, aga otsus on jälgitav.</p>
+
+<h3>Sinu katse</h3>
+<ol>
+  <li>
+    <p><strong>Käivita gate-kontroll oma spec-iga.</strong> Kopeeri <a href="../vaade/cases/0025/gate_check.html"><code>gate_check.py</code></a> ja käivita oma spec-i peal. Kui on lahtisi küsimusi, näed reject-i.</p>
+    <p><em>Oodatud tulemus:</em> reject, kui on [küsi], approve, kui ei ole.</p>
+    <p><em>Levinud viga:</em> muudad [küsi] tekstiks, mis ei ole küsimus, et gate läheks edasi.</p>
+  </li>
+  <li>
+    <p><strong>Loe spec ja otsusta.</strong> Enne approve-d loe spec läbi. Kirjuta HISTORY-sse üks rida: mis otsustasid ja miks.</p>
+    <p><em>Oodatud tulemus:</em> HISTORY rida otsuse ja põhjusega. Kui sa ei kirjutanud midagi, oli kinnitus formaalne.</p>
+    <p><em>Levinud viga:</em> loed spec-i kiirelt, sest gate kontroll läks läbi. Kontroll ei loe sisu.</p>
+  </li>
+  <li>
+    <p><strong>Vasta.</strong> Mis juhtub, kui workflow'i reject lõpetab voo? Kirjuta üks lause.</p>
+    <p><em>Oodatud vastus:</em> voog katkeb ja järgmine käivitus algab uue spec-iga. Reject ei ole "proovi uuesti", vaid "spec ei ole valmis".</p>
+  </li>
+</ol>
+
+<p><strong>Kontroll:</strong> gate-kontrolli väljund lahtise ja vastatud spec-iga, HISTORY rida otsusega ja sinu vastus eristab reject-i ja uuesti proovimist.</p>
+
+<h2 id="kusimused">13. Kontroll arusaamisest</h2>
+
+<div class="quiz" data-correct="A" data-why="Gate on koht, kus inimene otsustab. Approve jätkab, reject lõpetab voo (on_reject: abort).">
+  <p class="q">1. Mis on workflow'i gate?</p>
+  <ol>
+    <li><button data-answer="A">Inimese otsus approve või reject</button></li>
+    <li><button data-answer="B">Automaatne testikäivitus</button></li>
+    <li><button data-answer="C">Agendi enesehinnang</button></li>
+    <li><button data-answer="D">Git-commit</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="quiz" data-correct="B" data-why="Workflow'is ei ole converge ega analyze. Implement'i tulemust tuleb kontrollida käsitsi, näiteks converge'iga.">
+  <p class="q">2. Workflow käivitab specify, plan, tasks ja implement. Mida ta EI tee?</p>
+  <ol>
+    <li><button data-answer="A">Loob spec-i</button></li>
+    <li><button data-answer="B">Kontrollib, et implement'i tulemus vastab spec-ile (converge)</button></li>
+    <li><button data-answer="C">Loob plaani</button></li>
+    <li><button data-answer="D">Loob tasks.md</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="quiz" data-correct="C" data-why="Run-abi ei sisalda dry-run lippu. Käsk alustab voo esimesest sammust.">
+  <p class="q">3. Kas specify workflow run on dry-run?</p>
+  <ol>
+    <li><button data-answer="A">Jah, lipuga --dry-run</button></li>
+    <li><button data-answer="B">Jah, aga ainult YAML-faili kontrollib</button></li>
+    <li><button data-answer="C">Ei, see käivitab kohe specify-sammu</button></li>
+    <li><button data-answer="D">Ei, aga see käivitab ainult gate'i</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<h2 id="allikas">14. Allikad</h2>
+<ul>
+  <li><code>.specify/workflows/speckit/workflow.yml</code>, paigaldatud projektis (versioon 1.0.2). Lugemine ja YAML parse 2026-12-23.</li>
+  <li><code>specify workflow --help</code>, <code>run</code>, <code>resume</code>, <code>status</code>, <code>definition</code>, <code>info</code>, CLI 1.5.1. Kontrollitud 2026-12-23.</li>
+  <li><code>specify workflow info speckit</code> ja <code>resolve speckit</code>, väljundid scratch-koopiast. 2026-12-23.</li>
+  <li>GitHub Copilot CLI <code>--help</code>, versioon 1.0.129. Kontrollitud 2026-12-23. Lipud <code>-p</code>, <code>--allow-all-tools</code>, <code>--no-ask-user</code>, <code>--max-ai-credits</code> (miinimum 30).</li>
+  <li>Constitution'i katse, <a href="0021-spec-kit-labor.html">0021</a> praktiline proov. 2026-12-23.</li>
+</ul>
+
+<h2 id="viited">15. Edasi lugemiseks</h2>
+<ul>
+  <li><a href="0021-spec-kit-labor.html">0021, spec-kit praktikas</a></li>
+  <li><a href="0023-spec-kit-olemasoleval-koodil.html">0023, spec-kit olemasoleval koodil</a></li>
+  <li><a href="../reference/spec-driven.html">Spec-driven arendus: juhend</a></li>
+  <li><a href="../reference/katsetused.html">Katsete register: spec-kit, tulemused ja krediidid</a></li>
+</ul>
+
+<div class="next-step">
+  <p>Küsi mulle järgmisena, kui midagi on segane.</p>
+  <p>Järgmine õppetund: <a href="0026-suur-migratsioon.html">0026, suur migratsioon: faasid, characterization testid, moodulid</a>.</p>
+</div>
+
+<script src="../assets/quiz.js"></script>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

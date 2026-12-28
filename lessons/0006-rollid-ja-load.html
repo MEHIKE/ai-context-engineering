@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0006. Rollid ja load</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+
+<h1>Rollid ja load</h1>
+<p class="lede">Umbes 15 minutit. Pärast seda oskad jagada agendid rollidesse, anda igaühele sobivad tööriistad ja tead, millal alamagent on väärt oma kulu.</p>
+<p class="allikas">Viimati uuendatud: 2026-12-26, versioon 14.</p>
+
+<div class="callout">
+  <strong>Üks lause, mida pead meeles pidama</strong>
+  Anna igale agendile väikseim tööriistade komplekt, mis tema töö teeb. Alamagent hoiab peakonteksti puhtana, aga maksab tokeneid.
+</div>
+
+<h2 id="rollid">1. Rollid</h2>
+<p>Mallides on kolm põhirolli: <code>lead</code> planeerib ja delegeerib, <code>implementer</code> muudab ühe piiritletud osa, <code>reviewer</code> kontrollib ega muuda faile. Lisaks on rollid <code>analyst</code>, <code>architect</code>, <code>tester</code>, <code>security</code>, <code>optimizer</code>, <code>sql</code>, <code>backend</code> ja <code>frontend</code>, mida lisad ainult vajadusel. Tööriistad ja põhjused on <a href="../reference/agent-roles.html">agendirollide kaardil</a>, komplektid ja näited <a href="../reference/agentide-komplektid.html">komplektide lehel</a>.</p>
+
+<h2 id="alamagent">2. Alamagent: mis see maksab</h2>
+<p>Claude Code best practices nimetab alamagendi kasutuse põhjuseid: pika väljundi hoidmine peavestlusest eemal ("Keeping long output, like a full test run or a wide search, out of your main conversation") ja ülesande andmine vähemate tööriistadega kui peasessioonil ("Giving a task fewer tools than the main session has"). Hind on peamiselt tokenites ("What they cost you is mostly tokens").</p>
+<p>Sama lehe soovitus: kui töö on lihtne, kasuta väiksemat mudelit ja nõua lühikesi kokkuvõtteid tagasi.</p>
+<p>Mudeli saab valida iga alamagendi jaoks eraldi, mitte ainult peasessiooni järgi. Mudel on agendi failis (vt <a href="#mudel">4. jaotis</a>). Lihtne töö, nagu failide otsing või pika verify-väljundi kokkuvõte, võib minna väiksemale ja tavaliselt odavamale mudelile. Raskem otsus, nagu plaan või ülevaade, sobib paremini suuremale mudelile. Kursuse ticket-plan skill valib mudeli parandusringi järgi: ring 1 <code>haiku</code>, ring 2 <code>sonnet</code>, ring 3 <code>opus</code>.</p>
+
+<h2 id="load">3. Tööriistade piirang Copilotis</h2>
+<p><strong>Copilot:</strong> tööriistade rida frontmatteris on luba. Puudumisel on kõik tööriistad lubatud. Tühi nimekiri <code>tools: []</code> keelab kõik. <strong>Claude:</strong> tööriistad on komaga eraldatud rida (<code>tools: Read, Grep, Glob</code>). Puudumine ja tühi rida on samad, mis Copilotis (<a href="../reference/cross-tool-config-map.html">tööriistade kaart</a>). Aliasid ei pea täpselt meeles pidama, tabel on <a href="../reference/agent-roles.html">kaardil</a>.</p>
+
+<h2 id="mudel">4. Mudel agendis</h2>
+<p>Agendi <code>model</code> võti ei muuda peamise sessiooni mudelit. Copilot: kui model puudub, võtab agent vaikemudeli. Claude: kui model puudub, jookseb alamagent samal mudelil, mis selle käivitas. Seega saab kiire agendi jaoks valida väiksema mudeli, ilma et peakontekst muutuks.</p>
+
+<h2 id="vaikekomplekt">5. Väike vaikekomplekt</h2>
+<p>Kursuse mallis on 11 agenti: <code>templates/claude/agents/</code> ja sama komplekt Copilot kujul <code>templates/github/agents/</code>. Vaikimisi kasuta kolme põhiroli (<code>lead</code>, <code>implementer</code>, <code>reviewer</code>) ja lisa teised ainult vajadusel. Väike vaikekomplekt on valik, mitte Copilot'i nõue. Copilot laadimise käitumist ei ole selles õppetunnis kinnitatud.</p>
+
+<h2 id="harjutus">6. Harjutus: rollid ja tööriistad</h2>
+
+<p>Ülesanne: kolm agenti (lint-check, reviewer, implementer) ja nende tööriistad. Lint-check käivitab lint'i ega muuda faile. Reviewer loeb ja ei muuda. Implementer muudab koodi. Kontrollskript loeb iga agendi tööriistade rea ja võrdleb tabeliga. Failid on näited.</p>
+
+<h3>Variant 1: kontekstipõhine (kitsad tööriistad)</h3>
+<p><strong>Claude</strong> (fail <code>.claude/agents/*.md</code>, tööriistad komaga):</p>
+<pre><code>lint-check:
+  tools: Read, Grep, Glob, Bash
+reviewer:
+  tools: Read, Grep, Glob
+implementer:
+  tools: Read, Grep, Glob, Edit, Write, Bash</code></pre>
+<p><strong>Copilot</strong> (fail <code>.github/agents/*.agent.md</code>, tööriistad nimekirjana, väiketähed):</p>
+<pre><code>lint-check:
+  tools: ["read", "search", "execute"]
+reviewer:
+  tools: ["read", "search"]
+implementer:
+  tools: ["read", "search", "edit", "execute"]</code></pre>
+<p>Kontrolli väljund Claude-variandi kohta:</p>
+<pre><code>$ python3 <a href="../vaade/cases/0006/roles_check.html">roles_check.py</a>
+OK   implementer ['Bash', 'Edit', 'Glob', 'Grep', 'Read', 'Write']
+OK   lint-check ['Bash', 'Glob', 'Grep', 'Read']
+OK   reviewer ['Glob', 'Grep', 'Read']
+exit=0</code></pre>
+<p><strong>Mis muutus:</strong> igal rollil on täpselt need tööriistad, mida ta vajab. Lint-check jätab <code>Bash</code>, sest lint'i käivitamine nõuab seda, ja see on laiem tööriist, mida tuleb piirata käsu tasemel (õppetükk 0009).</p>
+
+<h3>Variant 2: spec-driven (tööriistade tabel enne agenti)</h3>
+<p>Tabel on kirjas enne agendifaile ja kontroll loeb sama tabelit. Kui agendid kirjutatakse tabeli järgi, läbib kontroll esimesel korral:</p>
+<table>
+  <thead>
+    <tr><th>Roll</th><th>Claude tööriistad</th><th>Copilot tööriistad</th><th>Põhjus</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>lint-check</td><td><code>Read, Grep, Glob, Bash</code></td><td><code>read, search, execute</code></td><td>käivitab lint'i, ei muuda faile</td></tr>
+    <tr><td>reviewer</td><td><code>Read, Grep, Glob</code></td><td><code>read, search</code></td><td>loeb ja hindab, ei muuda</td></tr>
+    <tr><td>implementer</td><td><code>Read, Grep, Glob, Edit, Write, Bash</code></td><td><code>read, search, edit, execute</code></td><td>muudab koodi</td></tr>
+  </tbody>
+</table>
+<p><strong>Mis muutus:</strong> tabel on spec ja kontroll on test. Variant 1 ja 2 lõppevad samade ridadega, aga variant 2 kirjutas põhjuse enne agendit.</p>
+
+<h3>Sinu katse</h3>
+<ol>
+  <li>
+    <p><strong>Tee kolm faili, mille tööriistade loend on sama:</strong> kõik implementeri tööriistad (Claude: <code>Read, Grep, Glob, Edit, Write, Bash</code>; Copilot: <code>read, search, edit, execute</code>). Käivita kontroll.</p>
+    <p><em>Oodatud tulemus:</em> lint-check ja reviewer FAIL, implementer OK. Sama tööriistade loend kõigile on mugav, aga vale.</p>
+    <p><em>Levinud viga:</em> arvad, et sama tööriistade loend kõigile on turvaline, sest kõik on "meie" agendid.</p>
+  </li>
+  <li>
+    <p><strong>Kitsenda ja käivita uuesti.</strong> Kasuta variant 1 tööriistade loendeid. Kirjuta, mis muutus ja mis ei tohi enam juhtuda (näiteks "reviewer ei kirjuta faile").</p>
+    <p><em>Oodatud tulemus:</em> kõik OK. Kui kitsendatud agent ei saa tööd teha (näiteks lint-check ei käivitu), on tööriist liiga kitsas.</p>
+    <p><em>Levinud viga:</em> eemaldad <code>Bash</code> lint-check'ilt ja arvad, et see on ohutu. Siis lint ei käivitu ja sa ei tea, miks.</p>
+  </li>
+  <li>
+    <p><strong>Vasta.</strong> Miks reviewer ei tohi olla <code>Bash</code>-iga, isegi kui tema ülesanne on "käivita testid"? Kirjuta üks lause.</p>
+    <p><em>Oodatud vastus:</em> Bash lubab suvalise käsu, sealhulgas kirjutava. Testide käivitamine on võimalik lint-check agendi või eraldi käsuga, mille keeld on kirjas.</p>
+  </li>
+</ol>
+
+<p><strong>Kontroll:</strong> kontrolli väljund kõigi tööriistade ja kitsa loendi kohta, muutuse kirjeldus ja sinu vastus eristab tööriista ja keelu.</p>
+
+<h2 id="kusimused">7. Kontroll arusaamisest</h2>
+
+<div class="quiz" data-correct="C" data-why="Read-only reviewer vajab lugemist ja otsingut. Edit ja execute ei ole vajalikud.">
+  <p class="q">1. Milline tööriistade komplekt sobib read-only reviewerile?</p>
+  <ol>
+    <li><button data-answer="A">read, edit, execute</button></li>
+    <li><button data-answer="B">kõik tööriistad, sest see on vaikimisi</button></li>
+    <li><button data-answer="C">read, search</button></li>
+    <li><button data-answer="D">ainult execute</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="quiz" data-correct="A" data-why="Best practices: alamagendi kulu on peamiselt tokenid, sest igal alamagendil on oma kontekst.">
+  <p class="q">2. Mis on alamagendi peamine kulu?</p>
+  <ol>
+    <li><button data-answer="A">Peamiselt tokenid, sest igal alamagendil on oma kontekst</button></li>
+    <li><button data-answer="B">Litsentsitasu iga agendi eest</button></li>
+    <li><button data-answer="C">Mitte midagi, see on tasuta</button></li>
+    <li><button data-answer="D">Juurdepääs failisüsteemile</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="quiz" data-correct="D" data-why="Copilot custom agents configuration: tühi tools-nimekiri keelab kõik tööriistad.">
+  <p class="q">3. Copilot agendi frontmatteris on <code>tools: []</code>. Mis juhtub?</p>
+  <ol>
+    <li><button data-answer="A">Agent saab ainult lugemise</button></li>
+    <li><button data-answer="B">Agent ei käivitu üldse</button></li>
+    <li><button data-answer="C">Agent saab kõik tööriistad</button></li>
+    <li><button data-answer="D">Agent ei saa ühtegi tööriista</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<h2 id="allikas">8. Allikad</h2>
+<ul>
+  <li><a href="https://code.claude.com/docs/en/best-practices">Claude Code: best practices</a>. Alamagendi põhjused ja kulu. Kontrollitud 2026-12-23.</li>
+  <li><a href="https://docs.github.com/en/copilot/reference/custom-agents-configuration">GitHub Docs: custom agents configuration</a>. Tools ja model. Kontrollitud 2026-12-23.</li>
+  <li><a href="https://docs.github.com/en/copilot/how-tos/copilot-cli/use-copilot-cli/choose-a-model">GitHub Docs: choose a model</a>. Agendi mudel ei muuda peamist sessiooni. Kontrollitud 2026-12-23.</li>
+</ul>
+
+<h2 id="viited">9. Edasi lugemiseks</h2>
+<ul>
+  <li><a href="../reference/agent-roles.html">Agendirollid ja tööriistad</a></li>
+  <li><a href="../reference/agentide-komplektid.html">Agentide komplektid ja näited</a>. Millal roll lisada.</li>
+  <li><a href="../reference/permissions.html">Load ja permissions</a></li>
+  <li><a href="../reference/agendi-ja-skilli-formaat.html">Agendid ja skillid: formaadid</a></li>
+  <li><a href="../lessons/0001-luba-on-frontmatter.html">0001, luba frontmatteris</a></li>
+  <li><a href="../reference/glossary.html#subagent">Sõnastik: subagent</a></li>
+</ul>
+
+<p>Seotud: <a href="../reference/arendusvoog.html">arendusvoog</a> (juhtimine: subagent, agent teams, /fleet; mudel odav ees) ja <a href="../reference/projekti-struktuur.html">projekti struktuur</a> (agendite kaustad).</p>
+
+<div class="next-step">
+  <p>Küsi mulle järgmisena, kui midagi on segane.</p>
+  <p>Järgmine õppetund: <a href="0007-mudeli-valik.html">0007, mudeli valik</a>.</p>
+</div>
+
+<script src="../assets/quiz.js"></script>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spec: päevikuotsing (MEIE ILLUSTRATSIOON, mitte tööriista väljund)</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+<script src="../../../../assets/kujundus.js"></script>
+</head>
+<body>
+<!-- Genereeritud tools/md_vaade.py abil. Ära muuda käsitsi. -->
+<p class="allikas"><a href="../../../../index.html">Avaleht</a> · <a href="../../../index.html">Vaadatavad failid</a> · allikas: <code>templates/docs/specs/_naide-paeviku-otsing.md</code></p>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" aria-selected="true" data-tab="vaade">Vaade</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="toor">Toorsisu</button>
+</div>
+<main id="vaade">
+<h1>Spec: päevikuotsing (MEIE ILLUSTRATSIOON, mitte tööriista väljund)</h1>
+<p>Kuupäev: 2026-12-23  ·  Versioon: 2  ·  Omanik: [NIMI]</p>
+<h2>1. Eesmärk</h2>
+<p>Päeviku kasutaja leiab kirjeid otsingusõna ja kuupäevavahemiku järgi. Praegu pole otsingut, seega kasutaja kerib kogu päeviku läbi.</p>
+<h2>2. Kasutajad ja kontekst</h2>
+<ul>
+<li>Kasutaja: päeviku omanik, ühe kasutajaga.</li>
+<li>Olemas: päevikukirjed on CSV-failis. Lugemine töötab. Kuvamine on tabelivaade.</li>
+<li>Ei tohi rikkuda: olemasolevat tabelivaadet ja CSV-formaati.</li>
+</ul>
+<h2>3. Nõuded</h2>
+<ul>
+<li>R1. WHEN kasutaja sisestab otsingusõna ja kuupäevavahemiku, THE SYSTEM SHALL kuvada vastavad kirjed kuupäeva järgi kasvavalt. Kontroll: test <code>test_search_sorted</code>.</li>
+<li>R2. WHEN otsingusõna on tühi, THE SYSTEM SHALL kuvada teate "Sisesta otsingusõna" ega tee päringut. Kontroll: test <code>test_empty_query</code>.</li>
+<li>R3. WHEN otsing ei leia ühtegi kirjet, THE SYSTEM SHALL kuvada teate "Tulemusi ei leitud". Kontroll: test <code>test_no_results</code>.</li>
+<li>R4. WHEN kuupäevavahemik on tagurpidi (algus pärast lõppu), THE SYSTEM SHALL kuvada veateade "Algus peab olema enne lõppu". Kontroll: test <code>test_reversed_range</code>.</li>
+<li>R5. Loend laeb alla 500 ms 1000 kirjega. Kontroll: <code>[mõõtmiskäsk]</code>.</li>
+</ul>
+<p>Ebaselged kohad:</p>
+<ul>
+<li>Kas otsing on tõstutundlik? [küsi]</li>
+<li>Kas kuupäevavahemik on kaasav (lõpupäev kaasa)? [küsi]</li>
+</ul>
+<h2>4. Piirangud</h2>
+<ul>
+<li>Alati tee: kirjuta testid enne koodi. Ära muuda CSV-formaati.</li>
+<li>Küsi enne: uue sõltuvuse lisamine.</li>
+<li>Ära tee iial: otsing ei tohi kirjutada CSV-faili.</li>
+</ul>
+<h2>5. Edu kriteerium</h2>
+<p>Kõik testid R1-R4 on rohelised ja R5 mõõtmine on alla 500 ms.</p>
+<p>Verify-käsk: <code>[testikäsk]</code>, mõõtmine: <code>[mõõtmiskäsk]</code></p>
+<h2>6. Mis ei sisaldu</h2>
+<ul>
+<li>Täisteksti otsing (ainult otsingusõna ja kuupäev).</li>
+<li>Otsingutulemuste eksport.</li>
+<li>Kasutajate vaheline otsing.</li>
+</ul>
+<h2>7. Muudatuste logi</h2>
+<ul>
+<li>2026-12-23 v1: esimene versioon, R1-R3.</li>
+<li>2026-12-23 v2: lisatud R4 ja R5 ning kaks [küsi] kohta. Versioon 2 on see, mida kasutame lõplikult.</li>
+</ul>
+</main>
+<pre id="toor" hidden># Spec: päevikuotsing (MEIE ILLUSTRATSIOON, mitte tööriista väljund)
+
+Kuupäev: 2026-12-23  ·  Versioon: 2  ·  Omanik: [NIMI]
+
+## 1. Eesmärk
+Päeviku kasutaja leiab kirjeid otsingusõna ja kuupäevavahemiku järgi. Praegu pole otsingut, seega kasutaja kerib kogu päeviku läbi.
+
+## 2. Kasutajad ja kontekst
+- Kasutaja: päeviku omanik, ühe kasutajaga.
+- Olemas: päevikukirjed on CSV-failis. Lugemine töötab. Kuvamine on tabelivaade.
+- Ei tohi rikkuda: olemasolevat tabelivaadet ja CSV-formaati.
+
+## 3. Nõuded
+- R1. WHEN kasutaja sisestab otsingusõna ja kuupäevavahemiku, THE SYSTEM SHALL kuvada vastavad kirjed kuupäeva järgi kasvavalt. Kontroll: test `test_search_sorted`.
+- R2. WHEN otsingusõna on tühi, THE SYSTEM SHALL kuvada teate &quot;Sisesta otsingusõna&quot; ega tee päringut. Kontroll: test `test_empty_query`.
+- R3. WHEN otsing ei leia ühtegi kirjet, THE SYSTEM SHALL kuvada teate &quot;Tulemusi ei leitud&quot;. Kontroll: test `test_no_results`.
+- R4. WHEN kuupäevavahemik on tagurpidi (algus pärast lõppu), THE SYSTEM SHALL kuvada veateade &quot;Algus peab olema enne lõppu&quot;. Kontroll: test `test_reversed_range`.
+- R5. Loend laeb alla 500 ms 1000 kirjega. Kontroll: `[mõõtmiskäsk]`.
+
+Ebaselged kohad:
+
+- Kas otsing on tõstutundlik? [küsi]
+- Kas kuupäevavahemik on kaasav (lõpupäev kaasa)? [küsi]
+
+## 4. Piirangud
+- Alati tee: kirjuta testid enne koodi. Ära muuda CSV-formaati.
+- Küsi enne: uue sõltuvuse lisamine.
+- Ära tee iial: otsing ei tohi kirjutada CSV-faili.
+
+## 5. Edu kriteerium
+Kõik testid R1-R4 on rohelised ja R5 mõõtmine on alla 500 ms.
+
+Verify-käsk: `[testikäsk]`, mõõtmine: `[mõõtmiskäsk]`
+
+## 6. Mis ei sisaldu
+- Täisteksti otsing (ainult otsingusõna ja kuupäev).
+- Otsingutulemuste eksport.
+- Kasutajate vaheline otsing.
+
+## 7. Muudatuste logi
+- 2026-12-23 v1: esimene versioon, R1-R3.
+- 2026-12-23 v2: lisatud R4 ja R5 ning kaks [küsi] kohta. Versioon 2 on see, mida kasutame lõplikult.
+</pre>
+<script>
+document.querySelectorAll('[data-tab]').forEach(function (nupp) {
+  nupp.addEventListener('click', function () {
+    document.querySelectorAll('[data-tab]').forEach(function (n) {
+      n.setAttribute('aria-selected', n === nupp ? 'true' : 'false');
+    });
+    document.getElementById('vaade').hidden = nupp.dataset.tab !== 'vaade';
+    document.getElementById('toor').hidden = nupp.dataset.tab !== 'toor';
+  });
+});
+</script>
+<script src="../../../../assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+- Tellimuste loend filtreerib staatuse ja kliendi järgi (allikas: src/orders.py, list_orders)
+- Uus sõltuvus ainult küsimisega (allikas: soov, ei ole koodis)

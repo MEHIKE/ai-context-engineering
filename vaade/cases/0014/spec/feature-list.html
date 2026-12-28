@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cases/0014/spec/feature-list.json</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+<script src="../../../../assets/kujundus.js"></script>
+</head>
+<body>
+<!-- Genereeritud tools/md_vaade.py abil. Ära muuda käsitsi. -->
+<p class="allikas"><a href="../../../../index.html">Avaleht</a> · <a href="../../../index.html">Vaadatavad failid</a> · allikas: <code>cases/0014/spec/feature-list.json</code></p>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" aria-selected="true" data-tab="vaade">Vaade</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="toor">Toorsisu</button>
+</div>
+<main id="vaade">
+<h1>cases/0014/spec/feature-list.json</h1>
+<pre><code class="language-json">[
+  {
+    &quot;id&quot;: &quot;F1&quot;,
+    &quot;kirjeldus&quot;: &quot;otsing nime järgi&quot;,
+    &quot;verify&quot;: &quot;python3 -m pytest -q test_f1.py&quot;,
+    &quot;passes&quot;: true
+  },
+  {
+    &quot;id&quot;: &quot;F2&quot;,
+    &quot;kirjeldus&quot;: &quot;kuupäevafilter, vahemik kaasaarvatud&quot;,
+    &quot;verify&quot;: &quot;python3 -m pytest -q test_f2.py&quot;,
+    &quot;passes&quot;: true
+  },
+  {
+    &quot;id&quot;: &quot;F3&quot;,
+    &quot;kirjeldus&quot;: &quot;lehekülgede jaotus&quot;,
+    &quot;verify&quot;: &quot;python3 -m pytest -q test_f3.py&quot;,
+    &quot;passes&quot;: true
+  },
+  {
+    &quot;id&quot;: &quot;F4&quot;,
+    &quot;kirjeldus&quot;: &quot;otsing ja filter koos&quot;,
+    &quot;verify&quot;: &quot;python3 -m pytest -q test_f4.py&quot;,
+    &quot;passes&quot;: true
+  }
+]
+</code></pre>
+</main>
+<pre id="toor" hidden>[
+  {
+    &quot;id&quot;: &quot;F1&quot;,
+    &quot;kirjeldus&quot;: &quot;otsing nime järgi&quot;,
+    &quot;verify&quot;: &quot;python3 -m pytest -q test_f1.py&quot;,
+    &quot;passes&quot;: true
+  },
+  {
+    &quot;id&quot;: &quot;F2&quot;,
+    &quot;kirjeldus&quot;: &quot;kuupäevafilter, vahemik kaasaarvatud&quot;,
+    &quot;verify&quot;: &quot;python3 -m pytest -q test_f2.py&quot;,
+    &quot;passes&quot;: true
+  },
+  {
+    &quot;id&quot;: &quot;F3&quot;,
+    &quot;kirjeldus&quot;: &quot;lehekülgede jaotus&quot;,
+    &quot;verify&quot;: &quot;python3 -m pytest -q test_f3.py&quot;,
+    &quot;passes&quot;: true
+  },
+  {
+    &quot;id&quot;: &quot;F4&quot;,
+    &quot;kirjeldus&quot;: &quot;otsing ja filter koos&quot;,
+    &quot;verify&quot;: &quot;python3 -m pytest -q test_f4.py&quot;,
+    &quot;passes&quot;: true
+  }
+]</pre>
+<script>
+document.querySelectorAll('[data-tab]').forEach(function (nupp) {
+  nupp.addEventListener('click', function () {
+    document.querySelectorAll('[data-tab]').forEach(function (n) {
+      n.setAttribute('aria-selected', n === nupp ? 'true' : 'false');
+    });
+    document.getElementById('vaade').hidden = nupp.dataset.tab !== 'vaade';
+    document.getElementById('toor').hidden = nupp.dataset.tab !== 'toor';
+  });
+});
+</script>
+<script src="../../../../assets/nav.js"></script>
+</body>
+</html>

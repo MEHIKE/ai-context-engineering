@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0019. Spec enne koodi: mõisted ja tasemed</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+
+<h1>Spec enne koodi: mõisted ja tasemed</h1>
+<p class="lede">Umbes 25 minutit. Pärast seda oskad selgitada, mis on spec ja mis ei ole. Tead kolme taset (spec-first, spec-anchored, spec-as-source). Tead, miks termin on hajus, ja oskad küsida, millist taset keegi mõtleb.</p>
+<p class="allikas">Viimati uuendatud: 2026-12-27, versioon 11.</p>
+
+<div class="callout">
+  <strong>Üks lause, mida pead meeles pidama</strong>
+  Spec kirjeldab, mida süsteem peab tegema, enne kui agent kirjutab koodi. Termin on hajus, seega ütle alati, millist taset mõtled.
+</div>
+
+<h2 id="probleem">1. Miks spec</h2>
+<p>Mudel oskab mustreid hästi täita, aga mõtteid lugeda ei oska. Kui sa ütled "tee päevikusse otsing", agent valib ise, mida otsitakse, kuidas sorteeritakse ja mis juhtub tühja tulemuse korral. Need valikud teeb ta sinu eest, ilma et sa teaks. Spec paneb need valikud kirja enne koodi. Thoughtworks: spec on prompt, mis on hoolikalt kirjutatud.</p>
+<p>Kontekstipõhine voog (<a href="0004-plaan-enne-koodi.html">0004</a>, <a href="0005-kontrolltsukkel.html">0005</a>, <a href="0015-arendusvoog-ja-sisseviimine.html">0015</a>) lahendab osa sellest plaaniga ja verify-käskudega. Spec lisab veel ühe kihi: nõuded, mis on kirjas enne plaani. Vt <a href="../reference/spec-driven.html">spec-driven juhend</a>, jaotis 3.</p>
+
+<h2 id="mis">2. Mis spec on ja mis ei ole</h2>
+<p><strong>Fowler ja Böckeler:</strong> "Spec-driven development means writing a 'spec' before writing code with AI." Spec saab tõe-allikaks nii inimesele kui AI-le.</p>
+<p><strong>Spec ei ole PRD.</strong> Thoughtworks: spec peab määratlema välise käitumise. Sisendi ja väljundi seosed, eeltingimused, järeltingimused, invariandid, liidesed ja olekud. PRD ütleb, mida tahetakse. Spec ütleb, mida süsteem täpselt teeb.</p>
+<p><strong>Spec ei ole plaan.</strong> Plaan ütleb, kuidas: sammud, omanikud, verify. Spec ütleb, mida. Kui spec räägib failidest, on see plaan.</p>
+
+<h3>Palu vs piira</h3>
+<p>Reegel, mida mudelile ainult palutakse (nt CLAUDE.md-s), ei ole piir. Mudel võib selle ignoreerida ja keegi ei peata teda. Reegel, mis peatab tegevuse, on piir: <code>deny</code>-reegel seadetes (vt lessonit 0009), CI kontroll või test. Spec muutub lepinguks alles siis, kui miski seda jõustab. Muidu on see dokumentatsioon, mis aja jooksul lahkneb koodist.</p>
+<p>Allikas: Wasowski, "Specs as Executable Contracts", Medium, 2026-12-09 (sekundaarne).</p>
+
+<h2 id="tasemed">3. Kolm taset</h2>
+<p>Piskala (arXiv, 2026) ja Fowler eristavad kolme taset. Fowleri leitud definitsioonid kuuluvad kõik spec-first tasemele.</p>
+<ul>
+  <li><strong>Spec-first.</strong> Spec kirjutatakse enne koodi ja kasutatakse praeguse ülesande jaoks. Pärast ehitust võib spec vananeda või kaduda. Sobib esimeseks ehituseks.</li>
+  <li><strong>Spec-anchored.</strong> Spec ja kood muutuvad koos kogu eluea. Igal käitumismuutusel uuendatakse mõlemat. Artikli järgi enamiku tootmissüsteemide "sweet spot".</li>
+  <li><strong>Spec-as-source.</strong> Inimene muudab ainult specit, kood genereeritakse. Nõuab suurt usaldust genereerimisse. Kood ei tohi käsitsi muutuda.</li>
+</ul>
+<p>Reegel: kasuta minimaalset täpsust, mis eemaldab ebaselguse sinu kontekstis.</p>
+
+<h2 id="kiht">4. Spec, plaan ja ülesanded</h2>
+<p>Need on neli eraldi kihti. Segamine on levinud viga.</p>
+<table>
+  <tr><th>Kiht</th><th>Küsimus</th><th>Näide</th></tr>
+  <tr><td>Spec</td><td>Mis ja miks?</td><td>"Kasutaja saab otsida päevikut kuupäevavahemiku järgi."</td></tr>
+  <tr><td>Plaan</td><td>Kuidas?</td><td>"Lisa päringu meetod <code>PaevikRepository</code>-sse; lisa test."</td></tr>
+  <tr><td>Ülesanded</td><td>Väikesed tükid</td><td>"1. Päringu meetod. 2. Vaate filter. 3. Testid."</td></tr>
+  <tr><td>Reeglid</td><td>Mis kehtib alati?</td><td>"Kõik päringud on parameetriseeritud." (<a href="../vaade/templates/AGENTS.html">AGENTS.md</a>)</td></tr>
+</table>
+
+<h2 id="terminoloogia">5. Miks termin on hajus</h2>
+<p>Fowler: termin on "semantically diffused". Sama sõna all on hulk erinevaid praktikaid. Tema sõnul on inimesi, kes kasutavad "spec" sõna sünonüümina sõnale "detailed prompt". Thoughtworks märgib, et pole standardit: "there's a lack of consensus on the 'correct' spec-driven development workflow".</p>
+<p><strong>Mida teha:</strong> enne kui arutad kellegagi SDD-d, küsi: millist taset? Kas spec elab pärast ülesannet? Kes seda uuendab?</p>
+
+<h2 id="ebaselgus">6. Ebaselguse test</h2>
+<p>Iga nõue, mille lugemisel kaks inimest kirjutaksid erineva koodi, on ebaselge. Kolm näidet:</p>
+<ul>
+  <li>"Rakendus peab olema kiire." Ebaselge. Mida tähendab kiire, mille järgi mõõdad?</li>
+  <li>"Päeviku loend laeb alla 500 ms 1000 kirjega, mõõdetakse testiga X." Testitav.</li>
+  <li>"Kood peab olema puhas." Ebaselge. Mis on puhas? Kas see on stiili reegel (vt <a href="../vaade/templates/AGENTS.html"><code>AGENTS.md</code></a>)?</li>
+</ul>
+
+<h2 id="harjutus">7. Harjutus: sama nõue kahel kujul</h2>
+
+<p>Ülesanne: päevikuotsing, mis on suur-väikese tähe suhtes ükskõikne, sorteerib uuemad enne ja tühja päringu korral tagastab tühja loendi. Kontrollskript ja testid on näited.</p>
+
+<h3>Variant 1: kontekstipõhine (ebamäärane prompt jääb kontrollist kinni)</h3>
+<p>Prompt: "Lisa päevikusse kiire otsing, mis on kasutajasõbralik." Enne koodi käivitatakse hindajuht:</p>
+<pre><code>$ python3 <a href="../vaade/cases/0019/kontekst/hindajuht.html">hindajuht.py</a> <a href="../vaade/cases/0019/kontekst/prompt_ebamaarane.html">prompt_ebamaarane.txt</a>
+HOIATUS, hinnang ilma mõõdikuta: kiire, kasutajasõbralik
+exit=1
+
+$ python3 <a href="../vaade/cases/0019/kontekst/hindajuht.html">hindajuht.py</a> <a href="../vaade/cases/0019/kontekst/prompt_spec.html">prompt_spec.txt</a>
+OK, ebamäärasi sõnu ei leitud
+exit=0</code></pre>
+<p><strong>Mis muutus:</strong> ebamäärane prompt jäi kontrollist kinni enne koodi. Kontroll ei tea, mis on õige, aga ta teab, mis on ebaselge.</p>
+
+<h3>Variant 2: spec-driven (nõuded testidena)</h3>
+<p>Nõuded R1 kuni R3 on testidena. Esimene koodiversioon:</p>
+<pre><code>$ python3 -m pytest -q <a href="../vaade/cases/0019/spec/test_r.html">test_r.py</a>
+FAILED test_r1_case_insensitive_and_newest_first - AssertionError
+FAILED test_r2_empty_query_returns_nothing - AssertionError
+2 failed, 1 passed</code></pre>
+<p>Pärast parandust:</p>
+<pre><code>$ python3 -m pytest -q <a href="../vaade/cases/0019/spec/test_r.html">test_r.py</a>
+3 passed in 0.00s</code></pre>
+<p><strong>Mis muutus:</strong> testid ütlesid, mis valesti läks. Ilma nõudeta oleks esimene versioon "töötanud" ja vead oleksid jäänud tootmisse.</p>
+
+<h3>Sinu katse</h3>
+<ol>
+  <li>
+    <p><strong>Käivita hindajuht kahel prompti.</strong> Kirjuta oma prompt ja oma nõue. Käivita kumbki läbi kontrolli.</p>
+    <p><em>Oodatud tulemus:</em> prompt hinnangutega annab HOIATUS ja exit 1. Nõue mõõdikutega annab OK.</p>
+    <p><em>Levinud viga:</em> asendad "kiire" sõnaga "tõhus". Kontroll otsib sõnu, aga sõna vahetus ei tee nõuet testitavaks.</p>
+  </li>
+  <li>
+    <p><strong>Kirjuta nõuded testidena.</strong> Iga nõue on test, mis ebaõnnestub enne koodi. Käivita testid ja kirjuta välja punased.</p>
+    <p><em>Oodatud tulemus:</em> kõik nõuded on punased enne koodi ja rohelised pärast.</p>
+    <p><em>Levinud viga:</em> kirjutad testi koodi järgi, mitte nõude järgi. Siis test ei kontrolli nõuet.</p>
+  </li>
+  <li>
+    <p><strong>Vasta.</strong> Mis oleks kõige kallim viga, kui sorteerimine oleks vale ja tühi päring tagastaks kõik kirjed? Kirjuta üks lause.</p>
+    <p><em>Oodatud vastus:</em> kasutaja ei leia uuemat kirjet ja tühi päring kuvab kõik, mis on tellimata funktsioon, mida keegi ei kontrollinud.</p>
+  </li>
+</ol>
+
+<p><strong>Kontroll:</strong> hindajuhi väljund kahe prompti kohta, testide punane ja roheline väljund ja sinu vastus nimetab, mis oleks valesti.</p>
+
+<h2 id="kusimused">8. Kontroll arusaamisest</h2>
+
+<div class="quiz" data-correct="B" data-why="Spec-anchored tähendab, et spec ja kood muutuvad koos kogu eluea. Spec-first on enne koodi, spec-as-source genereerib koodi.">
+  <p class="q">1. Mis on spec-anchored?</p>
+  <ol>
+    <li><button data-answer="A">Spec kirjutatakse enne koodi ja pärast võib ta vananeda</button></li>
+    <li><button data-answer="B">Spec hoitakse koodiga koos kogu eluea ja muudatus uuendab mõlemat</button></li>
+    <li><button data-answer="C">Inimene muudab ainult specit, kood genereeritakse</button></li>
+    <li><button data-answer="D">Plaanirežiim, kus agent ei muuda faile</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="quiz" data-correct="C" data-why="Termin on hajus. Enne arutelu küsi, millist taset mõeldakse, sest spec-first ja spec-as-source on eri praktikad.">
+  <p class="q">2. Kolleeg ütleb: "Meie teeme SDD-d." Mis on esimene küsimus?</p>
+  <ol>
+    <li><button data-answer="A">Kui kiire on tööriist?</button></li>
+    <li><button data-answer="B">Kas kasutate Kiro-d?</button></li>
+    <li><button data-answer="C">Millist taset mõtled, ja kas spec elab pärast ülesannet?</button></li>
+    <li><button data-answer="D">Kui palju spec-e teil on?</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="quiz" data-correct="D" data-why="Spec on nõuete ja käitumise kirjeldus. Plaan ütleb, kuidas: failid ja sammud. Kui spec kirjeldab faile, on see plaan.">
+  <p class="q">3. Mis kuulub specisse, mitte plaani?</p>
+  <ol>
+    <li><button data-answer="A">Failide nimed ja funktsioonide signatuurid</button></li>
+    <li><button data-answer="B">Sammud ja omanikud</button></li>
+    <li><button data-answer="C">Verify-käsud</button></li>
+    <li><button data-answer="D">Nõuded ja edu kriteerium: mida süsteem teeb</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<h2 id="allikas">9. Allikad</h2>
+<ul>
+  <li>Fowler ja Böckeler, <a href="https://www.martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html">Understanding Spec-Driven-Development: Kiro, spec-kit, and Tessl</a> (15.10.2025). Kontrollitud 2026-12-23.</li>
+  <li>Thoughtworks, Liu Shangqi, <a href="https://www.thoughtworks.com/en-ca/insights/blog/agile-engineering-practices/spec-driven-development-unpacking-2025-new-engineering-practices">Spec-driven development: Unpacking one of 2025's key new AI-assisted engineering practices</a> (04.12.2025). Kontrollitud 2026-12-23.</li>
+  <li>Piskala, <a href="https://arxiv.org/html/2602.00180v1">arXiv:2602.00180</a> (30.01.2026). Kontrollitud 2026-12-23.</li>
+</ul>
+
+<h2 id="viited">10. Edasi lugemiseks</h2>
+<ul>
+  <li><a href="../reference/spec-driven.html">Spec-driven arendus: juhend</a></li>
+  <li><a href="0004-plaan-enne-koodi.html">0004, plaan enne koodi</a></li>
+</ul>
+
+<div class="next-step">
+  <p>Küsi mulle järgmisena, kui midagi on segane.</p>
+  <p>Järgmine õppetund: <a href="0020-spec-kirjutamine.html">0020, spec kirjutamine</a>.</p>
+</div>
+
+<script src="../assets/quiz.js"></script>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

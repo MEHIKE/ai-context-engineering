@@ -1,0 +1,3 @@
+R1 vasta eesti keeles | kasutaja | koht=~/.claude/CLAUDE.md
+R2 enne lõppu käivita make test | repo | koht=CLAUDE.md
+R3 API vastused on JSON | src/api | koht=.github/instructions/api.instructions.md

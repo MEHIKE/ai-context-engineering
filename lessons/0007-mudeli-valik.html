@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0007. Mudeli valik</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+
+<h1>Mudeli valik</h1>
+<p class="lede">Umbes 15 minutit. Pärast seda oskad valida mudeli ülesande suuruse, riski ja kulu järgi, ja tead, miks mudeli nimi ei tohi tulla mälust.</p>
+<p class="allikas">Viimati uuendatud: 2026-12-27, versioon 12.</p>
+
+<div class="callout">
+  <strong>Üks lause, mida pead meeles pidama</strong>
+  Vali mudel ülesande suuruse, riski ja kulu järgi. Enne mudeli nime kirjutamist ava elav leht.
+</div>
+
+<div class="callout">
+  <strong>Enne alustamist: kas mudel vajab muutmist?</strong>
+  Paljud arendajad kasutavad tööks tippmudeleid, nagu Opus ja Fable. Meie rollijaotus (lead ja implementer haiku, reviewer ja analyst sonnet) ei ole viga. Kui see töötab sinu ülesannetes, jää selle juurde. Tõsta mudelit ainult siis, kui odavam mudel ei piisa, ja kirjuta põhjus <a href="../vaade/templates/HISTORY.html"><code>HISTORY.md</code></a>-sse. Vahe on tavalise ülesande puhul sageli raskesti tajutav, seepärast mõõda, ära arva: sama ülesanne kahe mudeliga, verify-tulemus, ülevaataja otsus ja kulu.
+</div>
+
+<h2 id="kasud">1. Käsud</h2>
+<p>Copilot CLI "choose a model" leht: interaktiivses sessioonis <code>/model</code> muudab valiku. <code>/config model</code> seab vaikemudeli. Ühekordseks käivituseks on <code>copilot --model NIMI -p "..."</code>. Lehe sõnul: "This choice takes effect immediately if Copilot is currently idle, or when the current turn completes." Valik püsib ainult siis, kui sessioon hiljem jätkatakse, teised sessioonid ei muutu.</p>
+
+<h2 id="fusion">2. Automaatne valik ja Fusion</h2>
+<p>Leht kirjeldab Fusion-i: "Copilot chooses models, and execution patterns when needed, for your task, then returns a single response." Tasemed on standard, high, max, käsurealt <code>copilot --model fusion --fusion-tier standard</code>. Lehe sõnul sõltub saadaolev mudel plaanist ja organisatsiooni seadistusest.</p>
+
+<h2 id="kulu">3. Kulu</h2>
+<p>Supported models leht ütleb: "Choosing a larger context window or higher reasoning will impact AI credits consumption." Suurem kontekst ja kõrgem reasoning maksavad rohkem. Leht soovitab enamiku ülesannete jaoks vaikimisi väärtusi.</p>
+<p>Miljoni tokeni kontekst on saadaval ainult VS Code-is ja CLI-s.</p>
+
+<h2 id="nimed">4. Mudelite nimed</h2>
+<p>Kontrollitud 2026-12-23 elav leht nimetab 11 Claude mudelit, sealhulgas Fable 5.1 ja 5.2, Opus 5.5 ja 5.6, Sonnet 5 kuni 5.6. Leht ütleb: "Model availability is subject to change." Varasemad otsingud andsid teistsuguseid nimekirju. Seepärast: ära nimeta mudelit mälu järgi.</p>
+
+<h2 id="kriteeriumid">5. Kriteeriumid</h2>
+<p>Vaata <a href="../reference/model-criteria.html">mudeli kriteeriumide kaarti</a>. Lühidalt: väike ja kiire ülesanne väiksemale mudelile, keeruline arutluskäik tugevamale, pikk kontekst ainult siis, kui vajad, ja agendi mudel ei muuda peamist sessiooni.</p>
+
+<h2 id="harjutus">6. Harjutus: mudel, mida saab kontrollida</h2>
+
+<p>Ülesanne: määra mudel igale agendile (lead, implementer, reviewer). Reegel: väike ja kiire töö väiksemale mudelile, arutluskäik tugevamale, ja ülevaataja mudel peab erinema implementeri omast. Kontrollskript loeb agendi mudeli ja võrdleb tabeliga. Mudelinimed on näide, mitte viide elavale lehele.</p>
+
+<h3>Variant 1: kontekstipõhine (tabel ja kontroll)</h3>
+<p>Tabel: lead ja implementer haiku, reviewer sonnet. Agendid on tabeli järgi:</p>
+<pre><code>$ python3 <a href="../vaade/cases/0007/model_check.html">model_check.py</a>
+OK   implementer: model=haiku, tabel=haiku
+OK   lead: model=haiku, tabel=haiku
+OK   reviewer: model=sonnet, tabel=sonnet
+exit=0</code></pre>
+<p><strong>Mis muutus:</strong> iga roll on tabeli järgi ja kontroll näitab seda. Kui mudel tuleb hiljem muuta, muudetakse tabel ja versioon, mitte ainult agendi fail.</p>
+
+<h3>Variant 2: spec-driven (mudel kinnitatud otsusena)</h3>
+<p>Tabel on spec-is ja kinnitatud. Tabelil on põhjus ja kinnitus, mida saab hiljem üle vaadata:</p>
+<table>
+  <thead>
+    <tr><th>Roll</th><th>Mudel</th><th>Põhjus</th><th>Kinnitus</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>lead</td><td><code>haiku</code></td><td>juhib, ei kirjuta koodi</td><td>kasutaja, 2026-12-25</td></tr>
+    <tr><td>implementer</td><td><code>haiku</code></td><td>kood on odav, mõtlemine teeb tulemuse</td><td>kasutaja, 2026-12-25</td></tr>
+    <tr><td>reviewer</td><td><code>sonnet</code></td><td>teine mudel kui implementeril</td><td>kasutaja, 2026-12-25</td></tr>
+  </tbody>
+</table>
+<pre><code>$ python3 <a href="../vaade/cases/0007/model_check.html">model_check.py</a>
+OK   implementer: model=haiku, tabel=haiku
+OK   lead: model=haiku, tabel=haiku
+OK   reviewer: model=sonnet, tabel=sonnet
+exit=0</code></pre>
+<p><strong>Mis muutus:</strong> mudel on otsus põhjusega. Kui keegi tahab suuremat mudelit, peab ta muutma põhjust ja kinnitust, mitte ainult faili.</p>
+
+<h3>Sinu katse</h3>
+<ol>
+  <li>
+    <p><strong>Käivita kontroll oma agentidel.</strong> Kopeeri <a href="../vaade/cases/0007/model_check.html"><code>model_check.py</code></a> ja käivita oma agendifailide peal. Kui kõigil on sama mudel, kirjuta välja, mis see on.</p>
+    <p><em>Oodatud tulemus:</em> FAIL igal agendil, mille mudel ei vasta tabelile. Kui sul tabelit veel ei ole, tee see esimesena.</p>
+    <p><em>Levinud viga:</em> arvad, et suurem mudel on alati parem, ja jätad tabelist kõrvale. Kontroll näitab vastuolu.</p>
+  </li>
+  <li>
+    <p><strong>Kirjuta tabel põhjustega.</strong> Tee tabel oma rollidele. Kui saad, käivita sama ülesanne kahe mudeliga (õppetükk 0007 harjutus) ja kirjuta tulemus tabelisse. Kui ei saa, märgi see.</p>
+    <p><em>Oodatud tulemus:</em> kontroll OK ja tabelis on iga roll põhjusega.</p>
+    <p><em>Levinud viga:</em> kirjutad mudeli nime mälu järgi. Nimed muutuvad ja tabel peab olema kinnitatud kuupäevaga.</p>
+  </li>
+  <li>
+    <p><strong>Vasta.</strong> Kui reviewer ja implementer on sama mudel, mis juhtub? Kirjuta üks lause.</p>
+    <p><em>Oodatud vastus:</em> ülevaataja jagab samu eeldusi kui implementer ja võib jätta vea märkamata, mida mõlemad teevad samamoodi.</p>
+  </li>
+</ol>
+
+<p><strong>Kontroll:</strong> kontrolli väljund enne ja pärast tabelit, tabel põhjustega ja sinu vastus eristab mudeli valiku mõõtmisest.</p>
+
+<h2 id="kusimused">7. Kontroll arusaamisest</h2>
+
+<div class="quiz" data-correct="B" data-why="/model muudab valiku selles sessioonis. Vaikemudeli seab /config model.">
+  <p class="q">1. Kuidas seada vaikemudel tulevastele CLI sessioonidele?</p>
+  <ol>
+    <li><button data-answer="A">Kirjuta /model üks kord, see jääb igavesti</button></li>
+    <li><button data-answer="B">Käivita /config model interaktiivses sessioonis</button></li>
+    <li><button data-answer="C">Muuda README-d</button></li>
+    <li><button data-answer="D">Taaskäivita arvuti</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="quiz" data-correct="D" data-why="Supported models leht: suurem kontekst ja kõrgem reasoning tõstavad AI credits tarbimist.">
+  <p class="q">2. Mis kulub rohkem, kui valid suurema kontekstiakna?</p>
+  <ol>
+    <li><button data-answer="A">Mitte midagi, see on tasuta</button></li>
+    <li><button data-answer="B">Aeglasem CLI käivitus</button></li>
+    <li><button data-answer="C">Uus litsentsifail</button></li>
+    <li><button data-answer="D">Rohkem AI credits iga kasutuse kohta</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="quiz" data-correct="C" data-why="Mudelite nimekiri muutub. Enne nime kirjutamist kontrolli elavat lehte.">
+  <p class="q">3. Blogi, mis on vanem kui aasta, nimetab mudeli. Mida sa teed?</p>
+  <ol>
+    <li><button data-answer="A">Kasutan, nimed ei muutu</button></li>
+    <li><button data-answer="B">Võtan uusima nime, mida mäletan</button></li>
+    <li><button data-answer="C">Kontrollin elavat supported models lehte</button></li>
+    <li><button data-answer="D">Küsin kolleegilt, kes võib arvata</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="callout"><strong>Märkus: mudeli vahetus keset vestlust</strong>
+Iga mudel hoiab oma vahemälu (Claude Code prompt caching, 2026-12-26). Kui vahetad mudelit keset vestlust, loeb järgmine pöördumine kogu ajaloo ilma vahemäluta: vastus on aeglasem ja kallim. Pikas vestluses võib vahetus olla kallim kui sama mudeli jätkamine. Dokumentatsioon ei too konkreetset hinda, seega see on järeldus mehhanismist, mitte arv.
+</div>
+
+<h2 id="allikas">8. Allikad</h2>
+<ul>
+  <li><a href="https://code.claude.com/docs/en/prompt-caching">Claude Code: prompt caching</a>. Mudelipõhine vahemälu, plaanirežiim ja oskused sõnumitena. Kontrollitud 2026-12-26.</li>
+  <li><a href="https://docs.github.com/en/copilot/how-tos/copilot-cli/use-copilot-cli/choose-a-model">GitHub Docs: choose a model</a>. Käsud, automaatne valik. Kontrollitud 2026-12-23.</li>
+  <li><a href="https://docs.github.com/en/copilot/reference/ai-models/supported-models">GitHub Docs: supported models</a>. Elav nimekiri ja kulu. Kontrollitud 2026-12-23, lehel ei ole kuupäeva.</li>
+</ul>
+
+<h2 id="viited">9. Edasi lugemiseks</h2>
+<ul>
+  <li><a href="../reference/model-criteria.html">Mudeli valiku kriteeriumid</a></li>
+  <li><a href="../reference/glossary.html#fusion">Sõnastik: Fusion</a></li>
+  <li><a href="../reference/glossary.html#ai-credits">Sõnastik: AI credits</a></li>
+</ul>
+
+<div class="next-step">
+  <p>Küsi mulle järgmisena, kui midagi on segane.</p>
+  <p>Järgmine õppetund: <a href="0008-sessiooni-hugieen.html">0008, sessiooni hügieen</a>.</p>
+</div>
+
+<script src="../assets/quiz.js"></script>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

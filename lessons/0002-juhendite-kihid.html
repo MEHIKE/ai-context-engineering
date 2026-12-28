@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0002. Juhendite kihid: kes loeb mida</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+
+<h1>Juhendite kihid: kes loeb mida</h1>
+<p class="lede">Umbes 20 minutit. Pärast seda oskad valida, kuhu juhend kuulub, ja tead, miks reegel võib jääda lugemata.</p>
+<p class="allikas">Viimati uuendatud: 2026-12-27, versioon 20.</p>
+
+<div class="callout">
+  <strong>Üks lause, mida pead meeles pidama</strong>
+  Iga tööriist loeb juhiseid oma kindlatest kohtadest. Reegel, mis on valesti paigutatud, jääb lugemata.
+</div>
+
+<p><strong>Juhend</strong> on tekstifail, näiteks <a href="../vaade/templates/CLAUDE.html"><code>CLAUDE.md</code></a>. CLI-tööriist (Claude Code või Copilot CLI) loeb selle igas sessioonis enne tööd ja lisab sisu oma kontekstile. Sisu on reeglid, näiteks "vasta eesti keeles" või "testid on tests/ kaustas".</p>
+<p><strong>Kiht</strong> on koht, kust juhend loetakse. Kasutaja kiht kehtib kõigis sinu projektides. Projekti kiht kehtib ainult selles repos ja on commit-itud koos koodiga. Osa failide kiht kehtib ainult teatud failidele, näiteks API koodile.</p>
+
+<h2 id="vale-koht">1. Mis juhtub, kui reegel on valel kohal</h2>
+<p>Näide: reegel "API vastused on JSON" on kasutaja failis <code>~/.claude/CLAUDE.md</code>. See kehtib kõigis su projektides, ka sinna, kus API-d ei ole. Kui reegel on ainult API koodi jaoks, peab ta olema failis, mis kehtib ainult API failidele. Copilot CLI-s on selleks <code>.github/instructions/*.instructions.md</code> (vt tabel allpool).</p>
+<p>Sama on Claude Code-is: kasutaja fail <code>~/.claude/CLAUDE.md</code> kehtib kõigis projektides, projekti fail <a href="../vaade/templates/CLAUDE.html"><code>./CLAUDE.md</code></a> ainult selles repos. Kui kõigile mõeldud reegel on projektifailis, kehtib see ainult selles repos. Kui ühe repo reegel on kasutajafailis, kehtib see kõigis projektides.</p>
+
+<h2 id="copilot">2. Kus juhend elab: Claude Code ja Copilot CLI</h2>
+<table>
+  <tr><th>Kiht</th><th>Claude Code</th><th>Copilot CLI</th></tr>
+  <tr><td>Kasutaja, kõik sinu projektid</td><td><code>~/.claude/CLAUDE.md</code></td><td><code>~/.copilot/copilot-instructions.md</code></td></tr>
+  <tr><td>Repo, kogu projekt</td><td><a href="../vaade/templates/CLAUDE.html"><code>./CLAUDE.md</code></a></td><td><a href="../vaade/templates/copilot-instructions.html"><code>.github/copilot-instructions.md</code></a></td></tr>
+  <tr><td>Osa failidest (path-specific)</td><td><code>.claude/rules/*.md</code> koos <code>paths</code>-filtriga</td><td><code>.github/instructions/*.instructions.md</code> koos <code>applyTo</code>-ga</td></tr>
+  <tr><td>Agendi juhend</td><td><a href="../vaade/templates/AGENTS.html"><code>AGENTS.md</code></a>, ainult kui <a href="../vaade/templates/CLAUDE.html"><code>CLAUDE.md</code></a> puudub või impordib selle</td><td><a href="../vaade/templates/AGENTS.html"><code>AGENTS.md</code></a></td></tr>
+</table>
+<p>Allikas: Copilot custom instructions support ja Claude Code memory, kontrollitud 2026-12-23. Kohalik kontroll näitas, et Copilot CLI laadis ka <code>.claude/rules/coding.md</code> (vt 5. peatükk). Loe seda kohaliku tulemusena, mitte garantiina.</p>
+
+<h2 id="jarjekord">3. Copilot CLI: järjekord</h2>
+<p>Copilot CLI dokumentatsioon ei anna üldist järjekorda, mis kiht enne loetakse. Juhised ühendatakse. Seetõttu ei saa eeldada, et üks reegel tühistab teise. Leht soovitab vältida vastuolulisi juhiseid.</p>
+
+<h2 id="claude">4. Claude Code: kihid</h2>
+<p>Claude Code memory dokumentatsioon ütleb: "All discovered files are concatenated into context rather than overriding each other." Failid ei tühista üksteist, nad liidetakse. Kitsam kiht loetakse viimasena. Kui reeglid on vastuolus, võib Claude valida ükskõik kumma.</p>
+<p>Agendi juhend <a href="../vaade/templates/AGENTS.html"><code>AGENTS.md</code></a> loetakse vaikimisi ainult siis, kui töökaustas ja ülemkaustades ei ole <a href="../vaade/templates/CLAUDE.html">CLAUDE.md</a>-d. Kui <a href="../vaade/templates/CLAUDE.html">CLAUDE.md</a> impordib selle reaga <code>@<a href="../vaade/templates/AGENTS.html">AGENTS.md</a></code>, loetakse mõlemad.</p>
+
+<h2 id="kontroll">5. Kontroll: kas fail laeti</h2>
+<ul>
+  <li>Claude: käivita uues sessioonis <code>/context all</code> ja vaata jaotist <strong>Memory files</strong>.</li>
+  <li>Copilot CLI: käsk <code>copilot instruction list</code> näitab laaditud failid. Kohaliku kontrolli järgi (2026-12-23) laadis Copilot CLI koos <a href="../vaade/templates/CLAUDE.html"><code>CLAUDE.md</code></a>-ga faili <code>.claude/rules/coding.md</code>. Kursuse näidis on <a href="../vaade/templates/claude/rules/coding.html"><code>templates/claude/rules/coding.md</code></a>. Sessioonis näitab sama <code>/instructions</code>.</li>
+</ul>
+
+<h2 id="harjutus">6. Harjutus: kus reegel elab</h2>
+
+<p>Ülesanne: kolm reeglit on kolmes kohas: kasutaja fail (kõik projektid), repo juur (see repo) ja path-specific juhend (ainult API kood). Igal reeglil on ulatus. Path-specific juhend kehtib ainult failidele, mis vastavad päises olevale mustrile: Copilot CLI-s <code>applyTo</code>, Claude Code-is <code>paths</code>. Siin on muster <code>api/**</code>, seega reegel kehtib API koodile, mitte kogu repole. Kontrollskript kontrollib, kas reegel on õiges kohas. Failid on näited.</p>
+
+<h3>Variant 1: kontekstipõhine (kiht õiges kohas)</h3>
+<p>Repo juur: <a href="../vaade/templates/CLAUDE.html"><code>CLAUDE.md</code></a> (R2). Path-specific fail: <a href="../vaade/cases/0002/kontekst/.github/instructions/api.instructions.html"><code>.github/instructions/api.instructions.md</code></a> (R3). R1 jääb kasutaja faili, mida kontroll repos ei näe:</p>
+<pre><code>$ python3 <a href="../vaade/cases/0002/kiht_check.html">kiht_check.py</a> .
+SKIP R1: kasutajatasand (~/.claude/CLAUDE.md), ei ole selles repos
+OK   R2: <a href="../vaade/cases/0002/kontekst/CLAUDE.html">CLAUDE.md</a>
+OK   R3: <a href="../vaade/cases/0002/kontekst/.github/instructions/api.instructions.html">.github/instructions/api.instructions.md</a>
+exit=0</code></pre>
+<p><strong>Mis muutus:</strong> iga reegel on kohas, mis vastab tema ulatusele. SKIP ei ole OK: R1 kontrollitakse oma masinas, mitte repos. Kui ta puudub sinu masinas, on see sama viga, mis FAIL.</p>
+
+<h3>Variant 2: spec-driven (reeglite tabel enne faile)</h3>
+<p>Tabel (<a href="../vaade/cases/0002/reeglid.html"><code>reeglid.txt</code></a>) on kirjas enne ühtegi faili. Kontroll käivitatakse tühjas repos:</p>
+<pre><code>$ python3 <a href="../vaade/cases/0002/kiht_check.html">kiht_check.py</a> .        # tühi repo
+SKIP R1: kasutajatasand (~/.claude/CLAUDE.md), ei ole selles repos
+FAIL R2: fail puudub kohas <a href="../vaade/cases/0002/spec/CLAUDE.html">CLAUDE.md</a>
+FAIL R3: fail puudub kohas <a href="../vaade/cases/0002/spec/.github/instructions/api.instructions.html">.github/instructions/api.instructions.md</a>
+exit=1</code></pre>
+<p>Pärast kahe faili lisamist (variant 1 sisu) läheb kontroll roheliseks. Kontroll oli punane enne faile ja roheline pärast. Tabel on spec, kontroll on test, failid on implementatsioon.</p>
+
+<h3>Sinu katse</h3>
+<ol>
+  <li>
+    <p><strong>Vaata, kus su reeglid praegu on.</strong> Kirjuta oma reeglid tabelisse: reegel, ulatus (kõik projektid, repo, osa failidest). Seejärel käivita kontroll oma repos.</p>
+    <p><em>Oodatud tulemus:</em> iga reegel, mille ulatus ei vasta kohale, on FAIL. Kasutaja reegel on SKIP.</p>
+    <p><em>Levinud viga:</em> loed SKIP-i kui OK-d. SKIP tähendab, et seda ei kontrollitud.</p>
+  </li>
+  <li>
+    <p><strong>Liiguta reegel õigesse kohta.</strong> Liiguta FAIL-i reegel õigesse kohta ja käivita kontroll uuesti. Seejärel küsi Claude Code-ilt <code>/context all</code> ja kirjuta, mis faile ta näitab.</p>
+    <p><em>Oodatud tulemus:</em> OK ja <code>/context all</code> näitab sama faili, mida kontroll.</p>
+  </li>
+  <li>
+    <p><strong>Vasta.</strong> Kui sa lisaksid reegli "API vastused on JSON" repo juurde <a href="../vaade/templates/CLAUDE.html"><code>CLAUDE.md</code></a>-sse, mis sellest saaks? Kirjuta üks lause.</p>
+    <p><em>Oodatud vastus:</em> reegel kehtiks kogu repos, ka sinna, kus API-d ei ole (näiteks arvete koodis). Ulatus peab olema kirjas kohas.</p>
+  </li>
+</ol>
+
+<p><strong>Kontroll:</strong> kontrolli väljund enne ja pärast liigutamist, <code>/context all</code> on vaadatud ja sinu vastus eristab ulatust failikohast.</p>
+
+<h2 id="kusimused">7. Kontroll arusaamisest</h2>
+
+<div class="quiz" data-correct="A" data-why="Copilot CLI path-specific juhend on .github/instructions/*.instructions.md koos applyTo-ga. CLAUDE.md kehtib kogu projektile, ei ole path-specific.">
+  <p class="q">1. Milline fail on Copilot CLI path-specific juhend, mis kehtib ainult teatud failidele?</p>
+  <ol>
+    <li><button data-answer="A">.github/instructions/*.instructions.md</button></li>
+    <li><button data-answer="B">./CLAUDE.md</button></li>
+    <li><button data-answer="C">~/.claude/CLAUDE.md</button></li>
+    <li><button data-answer="D">AGENTS.md</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="quiz" data-correct="B" data-why="Isiklik eelistus käib kõigile projektidele, seega sobib kasutaja ~/.claude/CLAUDE.md.">
+  <p class="q">2. Isiklik eelistus: "vasta alati eesti keeles". Kuhu see Claude Code-is läheb?</p>
+  <ol>
+    <li><button data-answer="A">Projekti CLAUDE.md, mis on commit-itud</button></li>
+    <li><button data-answer="B">Kasutaja ~/.claude/CLAUDE.md</button></li>
+    <li><button data-answer="C">Managed policy fail serveril</button></li>
+    <li><button data-answer="D">Testifikstuur repos</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="quiz" data-correct="D" data-why="Claude memory: kui kaks juhist on vastuolus, võib Claude valida ükskõik kumma.">
+  <p class="q">3. Kaks reeglit on vastuolus. Mis Claude teeb?</p>
+  <ol>
+    <li><button data-answer="A">Lähem fail võidab alati</button></li>
+    <li><button data-answer="B">Kasutaja fail võidab alati</button></li>
+    <li><button data-answer="C">Mõlemad jäetakse välja</button></li>
+    <li><button data-answer="D">Võib valida ükskõik kumma</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<h2 id="allikas">8. Allikad</h2>
+<ul>
+  <li><a href="https://docs.github.com/en/copilot/concepts/prompting-and-context/custom-instructions">GitHub Docs: custom instructions (concepts)</a>. Juhiste ühendamine ja vastuolud. Kontrollitud 2026-12-23.</li>
+  <li><a href="https://docs.github.com/en/copilot/reference/custom-instructions-support">GitHub Docs: custom instructions support</a>. Kihtide tabel Copilot CLI-le. Kontrollitud 2026-12-23.</li>
+  <li><a href="https://code.claude.com/docs/en/memory">Claude Code: memory</a>. Kihid, laadimine, <a href="../vaade/templates/AGENTS.html">AGENTS.md</a>. Kontrollitud 2026-12-23.</li>
+  <li>Kohalik kontroll: <code>copilot instruction list</code>, 2026-12-23. Näitab, mis failid CLI laadis.</li>
+</ul>
+
+<h2 id="viited">9. Edasi lugemiseks</h2>
+<ul>
+  <li><a href="../reference/instruction-layers.html">Juhendite kihid, täielik tabel</a></li>
+  <li><a href="../reference/instructions-checklist.html">Juhendi kontrollnimekiri</a></li>
+  <li><a href="../reference/glossary.html#path-specific">Sõnastik: path-specific</a></li>
+  <li><a href="../reference/projekti-struktuur.html">Projekti struktuur: juhendi kihid eraldi failidesse (jaotis 8)</a></li>
+</ul>
+
+<p>Seotud: <a href="../reference/projekti-struktuur.html">projekti struktuur</a> (kes loeb, mida) ja <a href="../reference/sisseviimine.html">sisseviimine</a>.</p>
+
+<div class="next-step">
+  <p>Küsi mulle järgmisena, kui midagi on segane.</p>
+  <p>Järgmine õppetund: <a href="0003-konteksti-eelarve.html">0003, konteksti eelarve</a>.</p>
+</div>
+
+<script src="../assets/quiz.js"></script>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

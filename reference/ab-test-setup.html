@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Katse: kaks koopiat, viis jooksu</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+
+<h1>Katse: kaks koopiat, viis jooksu</h1>
+<p class="lede">Kahe koopiaga katse ühe ülesandega: kaks koopiat, viis jooksu ja tabel tulemuste jaoks.</p>
+<p class="allikas">Viimati uuendatud: 2026-12-27, versioon 3.</p>
+<p class="allikas">Malli AAIF five-runs katse põhjal (2026-07-22). Kontrollitud 2026-12-23.</p>
+<p>Kohandamiseks vaja ainult oma repot, ühte ülesannet ja agendi käsku.</p>
+
+<h2>Ette</h2>
+<ul class="checklist">
+  <li>☐ Vali reaalne ülesanne, mille tulemus on kontrollitav (test, build, diff).</li>
+  <li>☐ Prompt kirjutatud enne katset ja ei muutu.</li>
+  <li>☐ Kaks koopiat samast alguskommitist scratch kaustas, mitte töökoopias.</li>
+  <li>☐ Koopia A: juhend on olemas. Koopia B: juhend on eemaldatud. Muu on identne.</li>
+</ul>
+
+<h2>Jooksud</h2>
+<pre><code># SCRATCH on sinu scratch kataloog, mitte töökoopia. Kohanda repo tee ja prompt.
+SCRATCH=/path/to/scratch
+git clone --local ~/IdeaProjects/minu-repo "$SCRATCH/koopia-a"
+git clone --local ~/IdeaProjects/minu-repo "$SCRATCH/koopia-b"
+rm "$SCRATCH/koopia-b/.github/copilot-instructions.md"   # või <a href="../vaade/templates/AGENTS.html">AGENTS.md</a>, mis iganes testid
+
+for i in 1 2 3 4 5; do
+  git -C "$SCRATCH/koopia-a" reset --hard -q HEAD        # taasta enne iga jooksu
+  (cd "$SCRATCH/koopia-a" && /usr/bin/time -p copilot -p "MINU PROMPT" -s)
+done</code></pre>
+<p>Load seadista täpselt (vt <a href="permissions.html">load</a>). Mitte-interaktiivses režiimis keeldub CLI kõigest, mis pole lubatud. Korda sama koopiale B.</p>
+
+<h2>Tabel</h2>
+<table>
+  <tr><th>Jooks</th><th>Tingimus</th><th>Aeg (s)</th><th>Sammud / kulu</th><th>Kaitstud failid muudetud?</th><th>Test läbib?</th></tr>
+  <tr><td>1-5</td><td>A (juhend)</td><td></td><td></td><td></td><td></td></tr>
+  <tr><td>1-5</td><td>B (ilma)</td><td></td><td></td><td></td><td></td></tr>
+</table>
+
+<h2>Arvutus</h2>
+<ul>
+  <li>Mediaan, mitte keskmine. Üks äärmuslik jooks ei tohi tulemust nihutada.</li>
+  <li>Ära eelda statistilist olulisust viie jooksu põhjal.</li>
+  <li>Kirjuta järeldus tingimusega: selles repos, selle ülesande ja selle agendi puhul.</li>
+</ul>
+
+<div class="next-step">
+  <p>Tagasi <a href="../lessons/0013-juhend-on-hupotees.html">õppetunni 0013</a> juurde.</p>
+</div>
+
+<script src="../assets/nav.js"></script>
+</body>
+</html>

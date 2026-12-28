@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cases/0020/vibe/spec_tests.py</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+<script src="../../../../assets/kujundus.js"></script>
+</head>
+<body>
+<!-- Genereeritud tools/md_vaade.py abil. Ära muuda käsitsi. -->
+<p class="allikas"><a href="../../../../index.html">Avaleht</a> · <a href="../../../index.html">Vaadatavad failid</a> · allikas: <code>cases/0020/vibe/spec_tests.py</code></p>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" aria-selected="true" data-tab="vaade">Vaade</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="toor">Toorsisu</button>
+</div>
+<main id="vaade">
+<h1>cases/0020/vibe/spec_tests.py</h1>
+<pre><code class="language-python">from paevik import search
+from entries import ENTRIES
+
+def test_r1_case_insensitive_newest_first():
+    assert [e[&quot;date&quot;] for e in search(ENTRIES, &quot;JOOKSIN&quot;)] == [&quot;2026-01-02&quot;]
+
+def test_r2_empty_query_empty_list():
+    assert search(ENTRIES, &quot;  &quot;) == []
+
+def test_r4_deleted_entries_excluded():
+    # R4 [kinnitatud: ei, kustutatud kirjed ei kuulu otsingusse]
+    assert all(not e[&quot;deleted&quot;] for e in search(ENTRIES, &quot;jooksin&quot;))
+
+</code></pre>
+</main>
+<pre id="toor" hidden>from paevik import search
+from entries import ENTRIES
+
+def test_r1_case_insensitive_newest_first():
+    assert [e[&quot;date&quot;] for e in search(ENTRIES, &quot;JOOKSIN&quot;)] == [&quot;2026-01-02&quot;]
+
+def test_r2_empty_query_empty_list():
+    assert search(ENTRIES, &quot;  &quot;) == []
+
+def test_r4_deleted_entries_excluded():
+    # R4 [kinnitatud: ei, kustutatud kirjed ei kuulu otsingusse]
+    assert all(not e[&quot;deleted&quot;] for e in search(ENTRIES, &quot;jooksin&quot;))
+</pre>
+<script>
+document.querySelectorAll('[data-tab]').forEach(function (nupp) {
+  nupp.addEventListener('click', function () {
+    document.querySelectorAll('[data-tab]').forEach(function (n) {
+      n.setAttribute('aria-selected', n === nupp ? 'true' : 'false');
+    });
+    document.getElementById('vaade').hidden = nupp.dataset.tab !== 'vaade';
+    document.getElementById('toor').hidden = nupp.dataset.tab !== 'toor';
+  });
+});
+</script>
+<script src="../../../../assets/nav.js"></script>
+</body>
+</html>

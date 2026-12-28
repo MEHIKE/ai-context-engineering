@@ -1,0 +1,19 @@
+schema_version: "1.0"
+workflow:
+  id: "verify-gate"
+  name: "Verify gate: typecheck and tests"
+  version: "0.1.0"
+  author: "course-experiment"
+  description: "Runs typecheck and tests as a shell gate, no agent steps"
+requires:
+  speckit_version: ">=0.15.1"
+inputs: {}
+steps:
+  - id: typecheck
+    type: shell
+    run: "npx tsc --noEmit"
+    timeout: 300
+  - id: tests
+    type: shell
+    run: "npx vitest run"
+    timeout: 600

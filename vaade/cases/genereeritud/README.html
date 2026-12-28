@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Genereeritud näitefailid</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/kujundus.js"></script>
+</head>
+<body>
+<!-- Genereeritud tools/md_vaade.py abil. Ära muuda käsitsi. -->
+<p class="allikas"><a href="../../../index.html">Avaleht</a> · <a href="../../index.html">Vaadatavad failid</a> · allikas: <code>cases/genereeritud/README.md</code></p>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" aria-selected="true" data-tab="vaade">Vaade</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="toor">Toorsisu</button>
+</div>
+<main id="vaade">
+<h1>Genereeritud näitefailid</h1>
+<p>Need failid näitavad, mida tööriist või agent sinu repos loob. Lessonid viitavad neile, et sa näeksid, mis tekib. Sinu repo fail võib olla teistsugune.</p>
+<p>Miks sisu ei ole kõigil sama:
+- generaatori versioon (spec-kit 1.5.1 ja hilisem võivad erineda),
+- agent või mudel, kes käivitab (Copilot, Claude),
+- repo seis (kas git on, kas <code>specs/</code> juba on, milline stack on),
+- sinu valikud: presetid ja project-local overrides (<code>.specify/templates/overrides/</code>).</p>
+<p>Mida teha: ava oma repo genereeritud fail ja võrdle näitega. Erinevus ei ole viga, aga pead teadma, miks see on. Kohandus käib overrides'i kaudu, mitte genereeritud faili muutmisega (vt õppetund 0024).</p>
+<p>Mis on näide: failid on kirjutatud kursuse jaoks. Need ei ole spec-kit'i ega agendi originaalväljund. Päris käsk ja väljund on kirjeldatud lessonis ja katsete registris (<code><a href="../../../reference/katsetused.html">reference/katsetused.html</a></code>).</p>
+<p>Kaustad:
+- <code>spec-kit/</code>: spec-kit'i failid (feature.json, init-options.json, create-new-feature.sh). Näide: <code>.specify/init-options.json</code> sisaldab ainult välja, mida lesson 0021 kirjeldab. Päris fail on suurem.
+- <code>harness/</code>: initializer-agendi <code>init.sh</code>. Sisu sõltub stackist. See näide on Python.</p>
+</main>
+<pre id="toor" hidden># Genereeritud näitefailid
+
+Need failid näitavad, mida tööriist või agent sinu repos loob. Lessonid viitavad neile, et sa näeksid, mis tekib. Sinu repo fail võib olla teistsugune.
+
+Miks sisu ei ole kõigil sama:
+- generaatori versioon (spec-kit 1.5.1 ja hilisem võivad erineda),
+- agent või mudel, kes käivitab (Copilot, Claude),
+- repo seis (kas git on, kas `specs/` juba on, milline stack on),
+- sinu valikud: presetid ja project-local overrides (`.specify/templates/overrides/`).
+
+Mida teha: ava oma repo genereeritud fail ja võrdle näitega. Erinevus ei ole viga, aga pead teadma, miks see on. Kohandus käib overrides&#x27;i kaudu, mitte genereeritud faili muutmisega (vt õppetund 0024).
+
+Mis on näide: failid on kirjutatud kursuse jaoks. Need ei ole spec-kit&#x27;i ega agendi originaalväljund. Päris käsk ja väljund on kirjeldatud lessonis ja katsete registris (`reference/katsetused.html`).
+
+Kaustad:
+- `spec-kit/`: spec-kit&#x27;i failid (feature.json, init-options.json, create-new-feature.sh). Näide: `.specify/init-options.json` sisaldab ainult välja, mida lesson 0021 kirjeldab. Päris fail on suurem.
+- `harness/`: initializer-agendi `init.sh`. Sisu sõltub stackist. See näide on Python.
+</pre>
+<script>
+document.querySelectorAll('[data-tab]').forEach(function (nupp) {
+  nupp.addEventListener('click', function () {
+    document.querySelectorAll('[data-tab]').forEach(function (n) {
+      n.setAttribute('aria-selected', n === nupp ? 'true' : 'false');
+    });
+    document.getElementById('vaade').hidden = nupp.dataset.tab !== 'vaade';
+    document.getElementById('toor').hidden = nupp.dataset.tab !== 'toor';
+  });
+});
+</script>
+<script src="../../../assets/nav.js"></script>
+</body>
+</html>

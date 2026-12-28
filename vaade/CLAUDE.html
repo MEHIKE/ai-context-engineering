@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CLAUDE.md, Agentidega arendamine: kontekst, spec ja kontroll (õppekursus)</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+<!-- Genereeritud tools/md_vaade.py abil. Ära muuda käsitsi. -->
+<p class="allikas"><a href="../index.html">Avaleht</a> · <a href="index.html">Vaadatavad failid</a> · allikas: <code>CLAUDE.md</code></p>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" aria-selected="true" data-tab="vaade">Vaade</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="toor">Toorsisu</button>
+</div>
+<main id="vaade">
+<h1><a href="CLAUDE.html">CLAUDE.md</a>, Agentidega arendamine: kontekst, spec ja kontroll (õppekursus)</h1>
+<p>Õppekaust. Ära muuda sellest kaustast teiste projektide faile.</p>
+<ul>
+<li>Alusta <code>NOTES.md</code> osast "Jätkupunktid". Seal on praegune seis ja avatud punktid.</li>
+<li>Mission: <a href="MISSION.html"><code>MISSION.md</code></a>. Allikad: <a href="RESOURCES.html"><code>RESOURCES.md</code></a>. Lessonid: <code>lessons/</code>. Kaardid: <code>reference/</code>.</li>
+<li>Õppematerjal on eesti keeles. Tehnilised terminid jäävad inglise keelde.</li>
+<li>Enne õppetunni kirjutamist kontrolli väited elavast allikast ja märgi allika nimi ning kuupäev.</li>
+<li>Dokumentides ei kasutata pikki kriipse. Pärast muudatusi käivita <code>python3 tools/check_course.py</code>.</li>
+<li>Copilot on esimene tee, Claude on võrdlus.</li>
+<li>Enne <a href="MISSION.html"><code>MISSION.md</code></a> muutmist küsi kasutajalt kinnitust.</li>
+<li>Iga juhend, mall ja agendi- või skillifail kannab versiooni või kuupäeva. Sisu muutmisel tõsta versioon.</li>
+<li>Õppetunni 'Edasi lugemiseks' ei linki eelmist õppetundi. Eelmine ja järgmine on navigeerimises (sticky riba ja 'Järgmine õppetund'). <code>check_course.py</code> kontrollib.</li>
+<li>Iga HTML leht (index, õppetund, referents) laadib <code>assets/style.css</code>, <code>assets/kujundus.js</code> (head) ja <code>assets/nav.js</code> (enne <code>&lt;/body&gt;</code>). Uue lehe tegemisel kopeeri päis ja jalus olemasolevalt lehelt. <code>check_course.py</code> kontrollib nav.js-i.</li>
+</ul>
+</main>
+<pre id="toor" hidden># CLAUDE.md, Agentidega arendamine: kontekst, spec ja kontroll (õppekursus)
+
+Õppekaust. Ära muuda sellest kaustast teiste projektide faile.
+
+- Alusta `NOTES.md` osast &quot;Jätkupunktid&quot;. Seal on praegune seis ja avatud punktid.
+- Mission: `MISSION.md`. Allikad: `RESOURCES.md`. Lessonid: `lessons/`. Kaardid: `reference/`.
+- Õppematerjal on eesti keeles. Tehnilised terminid jäävad inglise keelde.
+- Enne õppetunni kirjutamist kontrolli väited elavast allikast ja märgi allika nimi ning kuupäev.
+- Dokumentides ei kasutata pikki kriipse. Pärast muudatusi käivita `python3 tools/check_course.py`.
+- Copilot on esimene tee, Claude on võrdlus.
+- Enne `MISSION.md` muutmist küsi kasutajalt kinnitust.
+- Iga juhend, mall ja agendi- või skillifail kannab versiooni või kuupäeva. Sisu muutmisel tõsta versioon.
+- Õppetunni &#x27;Edasi lugemiseks&#x27; ei linki eelmist õppetundi. Eelmine ja järgmine on navigeerimises (sticky riba ja &#x27;Järgmine õppetund&#x27;). `check_course.py` kontrollib.
+- Iga HTML leht (index, õppetund, referents) laadib `assets/style.css`, `assets/kujundus.js` (head) ja `assets/nav.js` (enne `&lt;/body&gt;`). Uue lehe tegemisel kopeeri päis ja jalus olemasolevalt lehelt. `check_course.py` kontrollib nav.js-i.
+</pre>
+<script>
+document.querySelectorAll('[data-tab]').forEach(function (nupp) {
+  nupp.addEventListener('click', function () {
+    document.querySelectorAll('[data-tab]').forEach(function (n) {
+      n.setAttribute('aria-selected', n === nupp ? 'true' : 'false');
+    });
+    document.getElementById('vaade').hidden = nupp.dataset.tab !== 'vaade';
+    document.getElementById('toor').hidden = nupp.dataset.tab !== 'toor';
+  });
+});
+</script>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

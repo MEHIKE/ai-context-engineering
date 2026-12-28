@@ -1,0 +1,26 @@
+[
+  {
+    "id": "F1",
+    "kirjeldus": "otsing nime järgi",
+    "verify": "python3 -m pytest -q test_f1.py",
+    "passes": true
+  },
+  {
+    "id": "F2",
+    "kirjeldus": "kuupäevafilter, vahemik kaasaarvatud",
+    "verify": "python3 -m pytest -q test_f2.py",
+    "passes": true
+  },
+  {
+    "id": "F3",
+    "kirjeldus": "lehekülgede jaotus",
+    "verify": "python3 -m pytest -q test_f3.py",
+    "passes": true
+  },
+  {
+    "id": "F4",
+    "kirjeldus": "otsing ja filter koos",
+    "verify": "python3 -m pytest -q test_f4.py",
+    "passes": true
+  }
+]

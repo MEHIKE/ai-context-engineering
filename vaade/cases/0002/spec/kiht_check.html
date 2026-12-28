@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cases/0002/spec/kiht_check.py</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+<script src="../../../../assets/kujundus.js"></script>
+</head>
+<body>
+<!-- Genereeritud tools/md_vaade.py abil. Ära muuda käsitsi. -->
+<p class="allikas"><a href="../../../../index.html">Avaleht</a> · <a href="../../../index.html">Vaadatavad failid</a> · allikas: <code>cases/0002/spec/kiht_check.py</code></p>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" aria-selected="true" data-tab="vaade">Vaade</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="toor">Toorsisu</button>
+</div>
+<main id="vaade">
+<h1>cases/0002/spec/kiht_check.py</h1>
+<pre><code class="language-python">import os, sys
+root = sys.argv[1]
+bad = 0
+for line in open(&quot;reeglid.txt&quot;, encoding=&quot;utf-8&quot;).read().splitlines():
+    if not line.strip():
+        continue
+    rid, rest = line.split(&quot; &quot;, 1)
+    parts = rest.split(&quot;|&quot;); meta = parts[-1].strip()
+    koht = meta.split(&quot;=&quot;)[1]
+    if koht.startswith(&quot;~&quot;):
+        print(f&quot;SKIP {rid}: kasutajatasand ({koht}), ei ole selles repos&quot;)
+        continue
+    if os.path.exists(os.path.join(root, koht)):
+        print(f&quot;OK   {rid}: {koht}&quot;)
+    else:
+        print(f&quot;FAIL {rid}: fail puudub kohas {koht}&quot;)
+        bad += 1
+sys.exit(1 if bad else 0)
+
+</code></pre>
+</main>
+<pre id="toor" hidden>import os, sys
+root = sys.argv[1]
+bad = 0
+for line in open(&quot;reeglid.txt&quot;, encoding=&quot;utf-8&quot;).read().splitlines():
+    if not line.strip():
+        continue
+    rid, rest = line.split(&quot; &quot;, 1)
+    parts = rest.split(&quot;|&quot;); meta = parts[-1].strip()
+    koht = meta.split(&quot;=&quot;)[1]
+    if koht.startswith(&quot;~&quot;):
+        print(f&quot;SKIP {rid}: kasutajatasand ({koht}), ei ole selles repos&quot;)
+        continue
+    if os.path.exists(os.path.join(root, koht)):
+        print(f&quot;OK   {rid}: {koht}&quot;)
+    else:
+        print(f&quot;FAIL {rid}: fail puudub kohas {koht}&quot;)
+        bad += 1
+sys.exit(1 if bad else 0)
+</pre>
+<script>
+document.querySelectorAll('[data-tab]').forEach(function (nupp) {
+  nupp.addEventListener('click', function () {
+    document.querySelectorAll('[data-tab]').forEach(function (n) {
+      n.setAttribute('aria-selected', n === nupp ? 'true' : 'false');
+    });
+    document.getElementById('vaade').hidden = nupp.dataset.tab !== 'vaade';
+    document.getElementById('toor').hidden = nupp.dataset.tab !== 'toor';
+  });
+});
+</script>
+<script src="../../../../assets/nav.js"></script>
+</body>
+</html>

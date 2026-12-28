@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>plan</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+<script src="../../../../assets/kujundus.js"></script>
+</head>
+<body>
+<!-- Genereeritud tools/md_vaade.py abil. Ära muuda käsitsi. -->
+<p class="allikas"><a href="../../../../index.html">Avaleht</a> · <a href="../../../index.html">Vaadatavad failid</a> · allikas: <code>cases/0004/kontekst/plan.md</code></p>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" aria-selected="true" data-tab="vaade">Vaade</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="toor">Toorsisu</button>
+</div>
+<main id="vaade">
+<h2>Sammud</h2>
+<ul>
+<li>[ ] S1 OrderService.cancel(id) muudab staatuse CANCELLED-iks → verify: ./gradlew test --tests "<em>OrderServiceTest.cancel</em>"</li>
+<li>[ ] S2 Tühistamine saadab OrderCancelledEvent'i → verify: ./gradlew test --tests "<em>OrderEventTest</em>"</li>
+<li>[ ] S3 Listener saadab ühe kirja → verify: ./gradlew test --tests "<em>EmailListenerTest</em>"</li>
+<li>[ ] S4 Integratsioonitest: kaks tühistust, üks kiri → verify: ./gradlew test --tests "<em>CancelEmailIT</em>"</li>
+<li>[ ] S5 Täis suite roheline → verify: ./gradlew check</li>
+</ul>
+<h2>Mis ei sisaldu</h2>
+<ul>
+<li>tühistamise tagasivõtmine</li>
+<li>kaupade tagastuse loogika</li>
+</ul>
+</main>
+<pre id="toor" hidden>## Sammud
+- [ ] S1 OrderService.cancel(id) muudab staatuse CANCELLED-iks → verify: ./gradlew test --tests &quot;*OrderServiceTest.cancel*&quot;
+- [ ] S2 Tühistamine saadab OrderCancelledEvent&#x27;i → verify: ./gradlew test --tests &quot;*OrderEventTest*&quot;
+- [ ] S3 Listener saadab ühe kirja → verify: ./gradlew test --tests &quot;*EmailListenerTest*&quot;
+- [ ] S4 Integratsioonitest: kaks tühistust, üks kiri → verify: ./gradlew test --tests &quot;*CancelEmailIT*&quot;
+- [ ] S5 Täis suite roheline → verify: ./gradlew check
+
+## Mis ei sisaldu
+- tühistamise tagasivõtmine
+- kaupade tagastuse loogika
+</pre>
+<script>
+document.querySelectorAll('[data-tab]').forEach(function (nupp) {
+  nupp.addEventListener('click', function () {
+    document.querySelectorAll('[data-tab]').forEach(function (n) {
+      n.setAttribute('aria-selected', n === nupp ? 'true' : 'false');
+    });
+    document.getElementById('vaade').hidden = nupp.dataset.tab !== 'vaade';
+    document.getElementById('toor').hidden = nupp.dataset.tab !== 'toor';
+  });
+});
+</script>
+<script src="../../../../assets/nav.js"></script>
+</body>
+</html>

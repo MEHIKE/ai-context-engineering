@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cases/0021/kit_check.py</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/kujundus.js"></script>
+</head>
+<body>
+<!-- Genereeritud tools/md_vaade.py abil. Ära muuda käsitsi. -->
+<p class="allikas"><a href="../../../index.html">Avaleht</a> · <a href="../../index.html">Vaadatavad failid</a> · allikas: <code>cases/0021/kit_check.py</code></p>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" aria-selected="true" data-tab="vaade">Vaade</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="toor">Toorsisu</button>
+</div>
+<main id="vaade">
+<h1>cases/0021/kit_check.py</h1>
+<pre><code class="language-python">import glob, os, re, sys
+root = sys.argv[1]
+feat = glob.glob(os.path.join(root, &quot;specs&quot;, &quot;001-*&quot;))
+if not feat:
+    print(&quot;FAIL: kausta specs/001-*/ ei ole&quot;); sys.exit(1)
+d = feat[0]
+probs = []
+for f in (&quot;spec.md&quot;, &quot;plan.md&quot;, &quot;tasks.md&quot;):
+    if not os.path.exists(os.path.join(d, f)):
+        probs.append(f&quot;{f} puudub&quot;)
+if not probs and os.path.exists(os.path.join(d, &quot;tasks.md&quot;)):
+    tasks = [l for l in open(os.path.join(d, &quot;tasks.md&quot;), encoding=&quot;utf-8&quot;) if l.startswith(&quot;- [ ]&quot;)]
+    no_v = [t.strip()[:40] for t in tasks if &quot;verify:&quot; not in t]
+    if no_v: probs.append(f&quot;{len(no_v)} ülesandel verify puudub&quot;)
+if not probs and os.path.exists(os.path.join(d, &quot;spec.md&quot;)):
+    if &quot;[küsi]&quot; in open(os.path.join(d, &quot;spec.md&quot;), encoding=&quot;utf-8&quot;).read():
+        probs.append(&quot;spec.md-s on lahtine [küsi]&quot;)
+if probs:
+    print(&quot;FAIL:&quot;, &quot;; &quot;.join(probs)); sys.exit(1)
+print(&quot;OK:&quot;, d.split(root)[-1].lstrip(&quot;/&quot;), &quot;spec, plan, tasks olemas ja ülesannetel verify&quot;)
+
+</code></pre>
+</main>
+<pre id="toor" hidden>import glob, os, re, sys
+root = sys.argv[1]
+feat = glob.glob(os.path.join(root, &quot;specs&quot;, &quot;001-*&quot;))
+if not feat:
+    print(&quot;FAIL: kausta specs/001-*/ ei ole&quot;); sys.exit(1)
+d = feat[0]
+probs = []
+for f in (&quot;spec.md&quot;, &quot;plan.md&quot;, &quot;tasks.md&quot;):
+    if not os.path.exists(os.path.join(d, f)):
+        probs.append(f&quot;{f} puudub&quot;)
+if not probs and os.path.exists(os.path.join(d, &quot;tasks.md&quot;)):
+    tasks = [l for l in open(os.path.join(d, &quot;tasks.md&quot;), encoding=&quot;utf-8&quot;) if l.startswith(&quot;- [ ]&quot;)]
+    no_v = [t.strip()[:40] for t in tasks if &quot;verify:&quot; not in t]
+    if no_v: probs.append(f&quot;{len(no_v)} ülesandel verify puudub&quot;)
+if not probs and os.path.exists(os.path.join(d, &quot;spec.md&quot;)):
+    if &quot;[küsi]&quot; in open(os.path.join(d, &quot;spec.md&quot;), encoding=&quot;utf-8&quot;).read():
+        probs.append(&quot;spec.md-s on lahtine [küsi]&quot;)
+if probs:
+    print(&quot;FAIL:&quot;, &quot;; &quot;.join(probs)); sys.exit(1)
+print(&quot;OK:&quot;, d.split(root)[-1].lstrip(&quot;/&quot;), &quot;spec, plan, tasks olemas ja ülesannetel verify&quot;)
+</pre>
+<script>
+document.querySelectorAll('[data-tab]').forEach(function (nupp) {
+  nupp.addEventListener('click', function () {
+    document.querySelectorAll('[data-tab]').forEach(function (n) {
+      n.setAttribute('aria-selected', n === nupp ? 'true' : 'false');
+    });
+    document.getElementById('vaade').hidden = nupp.dataset.tab !== 'vaade';
+    document.getElementById('toor').hidden = nupp.dataset.tab !== 'toor';
+  });
+});
+</script>
+<script src="../../../assets/nav.js"></script>
+</body>
+</html>

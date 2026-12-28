@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Praegune töö</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/kujundus.js"></script>
+</head>
+<body>
+<!-- Genereeritud tools/md_vaade.py abil. Ära muuda käsitsi. -->
+<p class="allikas"><a href="../../../index.html">Avaleht</a> · <a href="../../index.html">Vaadatavad failid</a> · allikas: <code>templates/tasks/todo.md</code></p>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" aria-selected="true" data-tab="vaade">Vaade</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="toor">Toorsisu</button>
+</div>
+<main id="vaade">
+<h1>Praegune töö</h1>
+<p>Kirjuta iga töö alguses üle. Vana seis on Gitis (eelmise töö commit).</p>
+<ul>
+<li>Ülesanne: [TÄIDA, üks lause]</li>
+<li>Spec: <a href="../docs/plans/_template.html"><code>docs/plans/AAAA-KK-PP-lühinimi.md</code></a> (täpne fail, versioon: [TÄIDA])</li>
+<li>Alustatud: [KUUPÄEV]</li>
+</ul>
+<h2>Plaan</h2>
+<ul>
+<li>[ ] 1. [samm] → verify: <code>[käsk]</code></li>
+<li>[ ] 2. [samm] → verify: <code>[käsk]</code></li>
+</ul>
+<h2>Lõpp</h2>
+<ul>
+<li>[ ] Testid läbivad, väljund on näha</li>
+<li>[ ] Ülevaataja ütles APPROVE (või märgi, miks mitte)</li>
+<li>[ ] <a href="../HISTORY.html"><code>HISTORY.md</code></a> kirje</li>
+<li>[ ] <a href="../docs/handover.html"><code>docs/handover.md</code></a> uuendatud, kui käitumine muutus</li>
+</ul>
+<h2>Järgmised</h2>
+<p>Aktiveeri alles siis, kui praegune ülesanne on lõpetatud.</p>
+<ul>
+<li>[ ] [ülesanne]</li>
+</ul>
+</main>
+<pre id="toor" hidden># Praegune töö
+
+Kirjuta iga töö alguses üle. Vana seis on Gitis (eelmise töö commit).
+
+- Ülesanne: [TÄIDA, üks lause]
+- Spec: `docs/plans/AAAA-KK-PP-lühinimi.md` (täpne fail, versioon: [TÄIDA])
+- Alustatud: [KUUPÄEV]
+
+## Plaan
+- [ ] 1. [samm] → verify: `[käsk]`
+- [ ] 2. [samm] → verify: `[käsk]`
+
+## Lõpp
+- [ ] Testid läbivad, väljund on näha
+- [ ] Ülevaataja ütles APPROVE (või märgi, miks mitte)
+- [ ] `HISTORY.md` kirje
+- [ ] `docs/handover.md` uuendatud, kui käitumine muutus
+
+## Järgmised
+Aktiveeri alles siis, kui praegune ülesanne on lõpetatud.
+
+- [ ] [ülesanne]
+</pre>
+<script>
+document.querySelectorAll('[data-tab]').forEach(function (nupp) {
+  nupp.addEventListener('click', function () {
+    document.querySelectorAll('[data-tab]').forEach(function (n) {
+      n.setAttribute('aria-selected', n === nupp ? 'true' : 'false');
+    });
+    document.getElementById('vaade').hidden = nupp.dataset.tab !== 'vaade';
+    document.getElementById('toor').hidden = nupp.dataset.tab !== 'toor';
+  });
+});
+</script>
+<script src="../../../assets/nav.js"></script>
+</body>
+</html>

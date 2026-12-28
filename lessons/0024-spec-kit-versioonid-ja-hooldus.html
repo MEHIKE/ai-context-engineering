@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0024. Spec-kit versioonid, muutmine ja hooldus</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+
+<h1>Spec-kit versioonid, muutmine ja hooldus</h1>
+<p class="lede">Umbes 25 minutit lugemist ja harjutust. Pärast seda tead, mis versioon kuhu kuulub, oskad uuendada projekti kindlal viisil, tead, mida uuendus ei puuduta, ja oskad muuta spec-i nii, et kood ja spec ei lahkne.</p>
+<p class="allikas">Viimati uuendatud: 2026-12-27, versioon 15.</p>
+
+<div class="callout">
+  <strong>Üks lause, mida pead meeles pidama</strong>
+  Kolm eraldi versiooni: CLI (<code>specify</code>), projektifailid (skillid, skriptid, mallid) ja sinu spec-id. Ühe käsuga ei uuenda neid kõiki.
+</div>
+
+<h2 id="kihid">1. Kolm kihti</h2>
+<table>
+  <tr><th>Kiht</th><th>Kus elab</th><th>Kuidas uuendada</th><th>Mis jääb puutumata</th></tr>
+  <tr><td>CLI</td><td>Sinu masinas, <code>specify</code> käsk</td><td><code>specify self check</code>, <code>specify self upgrade --dry-run</code>, <code>specify self upgrade</code>, <code>specify self upgrade --tag vX.Y.Z</code></td><td>Projektifailid, <code>specs/</code></td></tr>
+  <tr><td>Projektifailid</td><td><code>.specify/</code>, <code>.github/skills/speckit-*</code></td><td><code>specify integration status</code>, <code>specify integration upgrade copilot</code>, lisaks <code>--force</code> kui vaja</td><td><code>specs/</code>, <a href="../vaade/cases/0021/kontekst/.specify/memory/constitution.html"><code>.specify/memory/constitution.md</code></a></td></tr>
+  <tr><td>Spec</td><td><code>specs/&lt;feature&gt;/</code>, Gitis</td><td>Sina muudad, spec-kit ei uuenda</td><td>Kõik muu</td></tr>
+</table>
+<p>Dokumentatsioon ütleb: "The CLI tool (<code>specify</code>) is separate from your project files." Ja: "Repeating <code>uv tool install specify-cli</code> does not upgrade an existing installation." Vana käsk ei uuenda olemasolevat paigaldust.</p>
+
+<h2 id="proov">2. Meie proov (2026-12-23)</h2>
+<p>Tegime proovi versiooniga 1.5.1 scratch-repo'l, kus oli init tehtud ja baseline commit. Globaalset CLI-d ei muudetud.</p>
+<table>
+  <tr><th>Samm</th><th>Käsk</th><th>Tulemus</th></tr>
+  <tr><td>Kohalik muudatus skillis ja konstitutsioonis</td><td>käsitsi lisatud rida</td><td>Skill ja constitution muudetud</td></tr>
+  <tr><td>Staatus</td><td><code>specify integration status</code></td><td>"Integration status: WARNING", "Modified managed files: 1". Konstitutsiooni muudatust staatus ei märkinud.</td></tr>
+  <tr><td>Uuendus ilma <code>--force</code>-ita</td><td><code>specify integration upgrade copilot</code></td><td>Exit 1. Teade: "1 file(s) have been modified since installation". Muudatus jäi alles.</td></tr>
+  <tr><td>Puhas uuendus, skill tagastatud</td><td><code>specify integration upgrade copilot</code></td><td>Exit 0. Konstitutsiooni muudatus jäi alles. Teade: "13 shared infrastructure path(s) already exist and were not updated".</td></tr>
+  <tr><td>Uuendus <code>--force</code>-iga</td><td><code>specify integration upgrade copilot --force</code></td><td>Exit 0. Skilli muudatus kadus. Konstitutsiooni muudatus jäi alles.</td></tr>
+</table>
+<p><strong>Mida see näitab.</strong> Genereeritud skilli käsitsi muutmine peatab uuenduse. <code>--force</code> kirjutab skilli üle. Konstitutsioon ei ole selles teel uuendatav, seega sinu muudatus jääb. Teade 13 jagatud teest tähendab, et tavaline uuendus ei värskenda skripte ja malle, mis on olemas. Need värskendab <code>--force</code>.</p>
+<p><strong>Mida me ei testinud.</strong> Kõik proovid tehti sama versiooniga (1.5.1). Me ei näinud, mis uut uuendus tooks. <code>specify self upgrade</code> jäi testimata, sest see muudaks globaalset tööriista.</p>
+
+<h2 id="kohandus">3. Kohandus ja käsitsi muutmine</h2>
+<p>Genereeritud skill ja käsk on hallatav (managed) fail. Integrations-lehe reegel: "Do not manually edit Spec Kit-generated agent commands or skills." Kohanduse saab teha kahel viisil:</p>
+<ul>
+  <li><strong>Project-local override</strong>: fail <code>.specify/templates/overrides/&lt;nimi&gt;.md</code>. Ühe projekti muudatus.</li>
+  <li><strong>Preset</strong>: pakett, mis muudab mallide või käskude sisu. Customization-leht ja presets-API kirjeldavad seda. Meie ei proovinud.</li>
+</ul>
+<p>Lahendamise järjekord (presets/api.html): project-local override, siis presets, siis extensions, siis core. Iga paari (nimi, tüüp) lahendatakse eraldi.</p>
+<p>Muudatus, mida tuleb teada: <code>/constitution</code> uuendab nüüd ainult <a href="../vaade/cases/0021/kontekst/.specify/memory/constitution.html"><code>.specify/memory/constitution.md</code></a>-d. Ta ei muuda plan-, spec- ja tasks-malle ega paigaldatud käsufaile. Vana propageerimise käitumise saab tagasi lülitada presetiga <code>constitution-sync</code>. Dokumentatsioon ütleb, et see ei ole katkestav.</p>
+
+<h2 id="muutmine">4. Spec muutub: kavatsus või kood</h2>
+<p>Evolving-specs leht annab järjekorra. Esimene küsimus on kõige olulisem: kas avastus muudab kavatsust või ainult koodi?</p>
+<ol>
+  <li><strong>Otsusta.</strong> Leht: "Distinguish a defect against agreed intent from a proposed change to that intent." Viga kokkulepitud kavatsusest on üks asi. Muudatus kavatsusse on teine. Avastuse päritolu ei määra, milline artefakt on autoriteetne.</li>
+  <li><strong>Kui kavatsus muutub:</strong> uuenda <a href="../vaade/cases/0021/spec/specs/001-paeviku-otsing/spec.html"><code>spec.md</code></a>. Kas uus kaust <code>/speckit-specify</code>-ga või olemasoleva spec muutmine, sõltub tiimi reeglist.</li>
+  <li><strong>Plan ja tasks.</strong> Uuenda <a href="../vaade/cases/0021/spec/specs/001-paeviku-otsing/plan.html"><code>plan.md</code></a> ja <a href="../vaade/cases/0021/spec/specs/001-paeviku-otsing/tasks.html"><code>tasks.md</code></a>. Käivita <code>/speckit-analyze</code>. Leht: "Analyze reports inconsistencies without editing artifacts." Analyze ainult näitab lahknevusi, parandad ise.</li>
+  <li><strong>Implement ja converge.</strong> Käivita <code>/speckit-implement</code>, vaata koodi ja artefaktide diff'e koos, siis <code>/speckit-converge</code>. Leht: "Converge is append-only: its only possible write is adding remaining work to <a href="../vaade/cases/0021/spec/specs/001-paeviku-otsing/tasks.html"><code>tasks.md</code></a>."</li>
+</ol>
+<p>Kaks reeglit, mis kaitsevad lahknevuse eest:</p>
+<ul>
+  <li>"Revising artifacts does not by itself deliver changed behavior." Spec muutmine ei muuda koodi. Koodi muutmine tuleb implement'ist.</li>
+  <li>"Do not leave a lower-level change in tasks or code contradicting a spec that is meant to remain trustworthy." Kui spec peab jääma usaldusväärseks, ei tohi tasks ega kood sellele vastu minna.</li>
+</ul>
+<p>Spec-kit ei ühita kolme faili automaatselt. Leht ütleb, et selleks käsku ei ole. Ühita käsitsi või laienduse abil.</p>
+
+<h2 id="versioonimine">5. Versioonimine Gitis (meie soovitus)</h2>
+<p>Evolving-specs leht ei kirjelda muudatuste logi, spec-versiooni skeemi ega commit-konventsiooni. Allpool on meie soovitus, mitte spec-kit'i reegel:</p>
+<ul>
+  <li><strong>Üks kaust feature kohta.</strong> <code>specs/&lt;number&gt;-&lt;nimi&gt;/</code>. Init-options.json-s on <code>"feature_numbering": "sequential"</code>. Numbri reegel on dokumenteerimata.</li>
+  <li><strong>Muudatus eraldi commit'ina.</strong> Näiteks "spec: CSV eksport, piir R2 lisatud". Põhjus on commit'i kirjelduses.</li>
+  <li><strong>Haru.</strong> Evolving-specs: "Start from a clean working tree or a dedicated branch so every artifact change is reviewable."</li>
+  <li><strong><a href="../vaade/templates/HISTORY.html">HISTORY.md</a> kirje.</strong> Kuupäev, mis muutus, miks, spec-kit versioon (<code>specify version</code>).</li>
+  <li><strong>CLI versioon README-s.</strong> Pinned tag peab olema kujul <code>vMAJOR.MINOR.PATCH</code>. Haru nimi, hash või <code>latest</code> ei sobi.</li>
+</ul>
+
+<h3>Uus feature samas projektis</h3>
+<ol>
+  <li>Käivita <code>/speckit-specify &lt;kirjeldus&gt;</code>. Skript <a href="../vaade/cases/genereeritud/spec-kit/create-new-feature.html"><code>create-new-feature.sh</code></a> leiab <code>specs/</code> kaustast suurima olemasoleva numbri ja lisab ühe. Number on kolmekohaline: <code>001</code>, <code>002</code> jne.</li>
+  <li>Kaust on <code>specs/NNN-&lt;nimi&gt;/</code>. Nimi tuleb kirjeldusest. Skript kirjutab <a href="../vaade/cases/0021/spec/specs/001-paeviku-otsing/spec.html"><code>spec.md</code></a> mallist ja uuendab <a href="../vaade/cases/genereeritud/spec-kit/.specify/feature.html"><code>.specify/feature.json</code></a>-i. Fail on kujul <code>{"feature_directory":"specs/001-paeviku-otsing"}</code>. <a href="../vaade/cases/0021/spec/specs/001-paeviku-otsing/spec.html"><code>spec.md</code></a> algab mallina, kus on kohad <code>[FEATURE NAME]</code> ja <code>[###-feature-name]</code>. Agent täidab need.</li>
+  <li>Seejärel sama voog: clarify, plan, tasks, analyze, implement, converge. Iga feature'i oma kaust ja oma <a href="../vaade/cases/0021/spec/specs/001-paeviku-otsing/tasks.html"><code>tasks.md</code></a>.</li>
+</ol>
+<p>Märkused: core-skript harusid ei loo, need tulevad git-laiendusest (<code>specify extension add git</code>). Numeratsiooni asemel saab valida ajatempli lipuga <code>--timestamp</code>. Init-options.json-s on <code>"feature_numbering": "sequential"</code>. Need kaks väidet on meie lugemisel skriptist ja seadistusest, mitte proovitud kohapeal.</p>
+<p>Genereeritud failid (<a href="../vaade/cases/genereeritud/spec-kit/create-new-feature.html"><code>create-new-feature.sh</code></a>, <a href="../vaade/cases/genereeritud/harness/init.html"><code>init.sh</code></a>) ei ole igas repos samad. Need sõltuvad spec-kit'i versioonist, presetidest, overrides'ist ja repo seisust. Näited ja põhjus: <a href="../vaade/cases/genereeritud/README.html">genereeritud/README</a>.</p>
+
+<h2 id="cli">6. CLI versiooni valik</h2>
+<p>CHANGELOG (kontrollitud 2026-12-23) näitab, miks versioon on oluline:</p>
+<ul>
+  <li><strong>1.5.0</strong> (2026-12-09): Windows PowerShell 5.1 tugi on aegumas.</li>
+  <li><strong>1.5.1</strong> (2026-12-15): Deprecation-jaotis ütleb, et järgmine minor-versioon nõuab PowerShell 7 või uuemat.</li>
+</ul>
+<p>Dokumentatsioon ütleb, et CLI ja projektifailid peavad jääma ühilduvaks major-versiooni sees. Major-hüppel uuenda mõlemad koos. Enne uuendamist loe CHANGELOG ja GitHub Releases.</p>
+
+<h2 id="hooldus">7. Hooldusreeglid</h2>
+<ol>
+  <li><strong>Genereeritud faili ei muudeta käsitsi.</strong> Kohandus läheb overrides'i või presetti.</li>
+  <li><strong>Uuenda ainult pärast baseline'i.</strong> Commit või haru enne <code>--force</code>-i. Upgrade-leht soovitab ka varukoopiat: <code>cp -r .specify/templates .specify/templates-backup</code>. Pärast uuendust ühenda oma muudatused käsitsi.</li>
+  <li><strong>Kavatsus enne koodi.</strong> Kui käitumine muutub, muudad spec-i enne, siis plan, tasks ja implement. Kui kood näitab, et spec oli vale, otsusta, kumb on õige. Converge ei kirjuta spec-i ümber, sest kood tundub õige.</li>
+  <li><strong>Retentsioon.</strong> Kui palju specidest hoida, on eraldi otsus. Persisting-specs leht on lugemata, vt <a href="../vaade/RESOURCES.html">RESOURCES.md</a>.</li>
+</ol>
+
+<h3>Harness spec-kit'i vastu (meie tõlgendus)</h3>
+<p>Sõna "harness" ei esine spec-kit'i genereeritud failides ega CLI paketis. Õppetunnis <a href="0014-pikad-ulesanded.html">0014</a> tähendab see meie kursuses repo-faile, mis hoiavad pikka tööd sessioonide vahel koos. Vastendus spec-kit'iga on meie oma, mitte spec-kit'i definitsioon:</p>
+<table>
+  <tr><th>Harness (<a href="0014-pikad-ulesanded.html">0014</a>)</th><th>Spec-kit'i vaste</th><th>Mis hoiab</th></tr>
+  <tr><td><a href="../vaade/cases/genereeritud/harness/init.html"><code>init.sh</code></a>, keskkond</td><td>init ja <code>.specify/</code></td><td>mallid, skriptid, agendi skillid</td></tr>
+  <tr><td>progressifail</td><td><a href="../vaade/cases/0021/spec/specs/001-paeviku-otsing/tasks.html"><code>tasks.md</code></a> ja <a href="../vaade/cases/genereeritud/spec-kit/.specify/feature.html"><code>.specify/feature.json</code></a></td><td>mis on tehtud ja milline feature on aktiivne</td></tr>
+  <tr><td>feature-nimekiri (<code>passes</code>)</td><td><a href="../vaade/cases/0021/spec/specs/001-paeviku-otsing/tasks.html"><code>tasks.md</code></a> ülesanded ja converge</td><td>mis on lõpetatud ja mis on lahti</td></tr>
+  <tr><td>git-ajalugu</td><td>spec, plaan ja kood Gitis</td><td>mis muutus ja millal</td></tr>
+  <tr><td>reeglid</td><td>constitution</td><td>mida ei tohi teha</td></tr>
+</table>
+<p>Converge võrdleb koodi spec-i, plaani ja ülesannetega. Seda ei ole spec-kit'is sõnastatud harnessina. Vastendus on meie oma.</p>
+
+<h2 id="harjutus">8. Harjutus: kohandus, uuendus ja spec-muudatus</h2>
+
+<p>Ülesanne: sul on genereeritud skill, kuhu oled lisanud ühe kohandusrea. Spec-kit'i uuendus tuleb. Kontroll on päris skript ja failide kopeerimine simuleerib uuendust (sama mis <code>specify integration upgrade</code>, ilma käsuta).</p>
+
+<h3>Variant 1: kontekstipõhine (kohandus genereeritud skillis)</h3>
+<p>Kohandus on genereeritud skillis (<a href="../vaade/cases/0024/kontekst/.github/skills/speckit-specify/SKILL.html"><code>.github/skills/speckit-specify/SKILL.md</code></a>) ja overrides'i failis (<a href="../vaade/cases/0024/kontekst/.specify/templates/overrides/specify-lint.html"><code>.specify/templates/overrides/specify-lint.md</code></a>). <a href="../vaade/cases/0024/kontekst/check.html"><code>check.sh</code></a> loeb ainult SKILL.md-d:</p>
+<pre><code>$ ./<a href="../vaade/cases/0024/kontekst/check.html">check.sh</a>
+OK: kohandus alles
+exit=0</code></pre>
+<p>Pärast uuendust kirjutatakse SKILL.md uuesti üle. Kui overrides'i rakendamine jäi vahele, kontroll ütleb:</p>
+<pre><code>$ ./<a href="../vaade/cases/0024/kontekst/check.html">check.sh</a>
+FAIL: kohandus kadunud
+exit=1</code></pre>
+<p><strong>Mis muutus:</strong> kontroll ei tea, kas kohandus on õige, ta teab ainult, kas see on genereeritud failis. Overrides'i fail on see, mis uuenduse üle elab. Pärast uuendust rakenda overrides uuesti ja käivita kontroll.</p>
+
+<h3>Variant 2: spec-driven (muudatuse liigitus spec-is)</h3>
+<p>Spec v1 ütleb "otsing on täpne vaste". Tiim otsustas teisiti. Muudatus on kavatsuse muutus, ja spec-i versioon tõuseb:</p>
+<pre><code>$ ./<a href="../vaade/cases/0024/muutus_check.html">muutus_check.sh</a> <a href="../vaade/cases/0024/spec_v2.html">spec_v2.md</a>
+OK: kavatsuse muutus, versioon 2
+exit=0</code></pre>
+<p>Sama muudatus ilma liigituseta:</p>
+<pre><code>$ ./<a href="../vaade/cases/0024/muutus_check.html">muutus_check.sh</a> <a href="../vaade/cases/0024/spec_v2_bad.html">spec_v2_bad.md</a>
+FAIL: muutus ei ole liigitatud (kavatsus või parandus)
+exit=1</code></pre>
+<p><strong>Mis muutus:</strong> liigitatud muudatuses on nähtav, kas tiim muutis otsust või parandas viga. Liigitamata muudatuses ei tea keegi, kas kood või spec on õige.</p>
+
+<h3>Sinu katse</h3>
+<ol>
+  <li>
+    <p><strong>Lisa kohandus ja simuleeri uuendus.</strong> Lisa genereeritud skilli üks rida, kopeeri uus mall üle ja käivita <a href="../vaade/cases/0024/kontekst/check.html"><code>check.sh</code></a> enne ja pärast overrides'i uuesti rakendamist.</p>
+    <p><em>Oodatud tulemus:</em> FAIL pärast uuendust, OK pärast overrides'i uuesti rakendamist.</p>
+    <p><em>Levinud viga:</em> arvad, et kui rida oli enne olemas, on see ka pärast. Kontrolli alati pärast uuendust.</p>
+  </li>
+  <li>
+    <p><strong>Liigita spec-i muudatus.</strong> Muuda nõuet, lisa rida "Muudatus: kavatsus" või "Muudatus: parandus" ja tõsta versioon. Käivita <a href="../vaade/cases/0024/muutus_check.html"><code>muutus_check.sh</code></a>.</p>
+    <p><em>Oodatud tulemus:</em> OK koos versiooniga või FAIL, kui liigitus puudub.</p>
+    <p><em>Levinud viga:</em> muudad spec-i, et see vastaks koodile, kui kood on vale.</p>
+  </li>
+  <li>
+    <p><strong>Vasta.</strong> Kui uus mall muudab sama rea, mida sinu overrides parandab, mis juhtub? Kirjuta üks lause.</p>
+    <p><em>Oodatud vastus:</em> kaks muudatust võivad konflikti minna. Kontroll näeb ainult, kas rida on alles, mitte seda, kas see on õige. Vaata malli muudatust enne uuendust.</p>
+  </li>
+</ol>
+
+<p><strong>Kontroll:</strong> kontrolli väljund enne ja pärast uuendust, muutuse liigituse kontroll ja sinu vastus nimetab konflikti riski.</p>
+
+<h2 id="kusimused">9. Kontroll arusaamisest</h2>
+
+<div class="quiz" data-correct="B" data-why="Meie proov: exit 1, '1 file(s) have been modified since installation'. Muudatus jäi alles. --force kirjutaks skilli üle.">
+  <p class="q">1. Keegi muutis genereeritud skilli käsitsi. Mis juhtub, kui käivitad uuenduse ilma --force-ita?</p>
+  <ol>
+    <li><button data-answer="A">Uuendus kirjutab skilli üle</button></li>
+    <li><button data-answer="B">Uuendus peatub, teatab muudetud failist ja jätab selle alles</button></li>
+    <li><button data-answer="C">Uuendus kustutab kogu .specify/ kausta</button></li>
+    <li><button data-answer="D">Uuendus ignoreerib muudatust ja uuendab kõik muu</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="quiz" data-correct="D" data-why="Converge on append-only: ainus kirjutus on tasks.md lisamine. Spec-i ei kirjutata ümber, et kood tundub õige.">
+  <p class="q">2. Converge ütleb, et kood ja spec ei klapi. Mida converge teeb?</p>
+  <ol>
+    <li><button data-answer="A">Kirjutab spec-i ümber, et see koodiga klapiks</button></li>
+    <li><button data-answer="B">Ei tee midagi, kui testid on rohelised</button></li>
+    <li><button data-answer="C">Kustutab koodi, mis spec-iga ei klapi</button></li>
+    <li><button data-answer="D">Lisab puuduva töö tasks.md-sse ega muuda spec-i</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<div class="quiz" data-correct="B" data-why="Evolving-specs: kavatsuse muutus algab spec-ist. Ülejäänud artefaktid järgivad. Spec-i muutmine ei muuda koodi iseenesest.">
+  <p class="q">3. Tiim otsustas uue nõude. Mis on õige järjekord?</p>
+  <ol>
+    <li><button data-answer="A">Kood, siis spec, siis plan</button></li>
+    <li><button data-answer="B">Spec (kavatsus), siis plan ja tasks, siis analyze, siis implement ja converge</button></li>
+    <li><button data-answer="C">Ainult tasks.md, spec jääb vanaks</button></li>
+    <li><button data-answer="D">Ainult converge, see parandab kõik</button></li>
+  </ol>
+  <div class="feedback"></div>
+</div>
+
+<h2 id="allikas">10. Allikad</h2>
+<ul>
+  <li><a href="https://github.github.io/spec-kit/upgrade.html">spec-kit upgrade</a>. Kontrollitud 2026-12-23. Uuenduskäsud, kohandused, breaking changes.</li>
+  <li><a href="https://github.github.io/spec-kit/how-to/evolving-specs.html">spec-kit evolving specs</a>. Kontrollitud 2026-12-23. Kavatsus, analyze, converge, lähtepunkt.</li>
+  <li><a href="https://github.github.io/spec-kit/integrations/cli.html">spec-kit integrations/cli</a>. Kontrollitud 2026-12-23. Käsud ja failid per integratsioon.</li>
+  <li><a href="https://github.github.io/spec-kit/how-to/customization.html">spec-kit customization</a> ja <a href="https://github.github.io/spec-kit/presets/api.html">presets/api</a>. Kontrollitud 2026-12-23. Overrides ja lahendamise järjekord.</li>
+  <li><a href="https://raw.githubusercontent.com/github/spec-kit/refs/heads/main/CHANGELOG.md">spec-kit CHANGELOG</a>. Kontrollitud 2026-12-23. Versioonid 1.5.0 ja 1.5.1.</li>
+  <li>Meie proov 2026-12-23: <code>uvx --from specify-cli specify</code> versioon 1.5.1, jaotis 2.</li>
+</ul>
+
+<h2 id="viited">11. Edasi lugemiseks</h2>
+<ul>
+  <li><a href="0021-spec-kit-labor.html">0021, spec-kit praktikas</a></li>
+  <li><a href="0020-spec-kirjutamine.html">0020, spec kirjutamine</a></li>
+  <li><a href="../reference/spec-driven.html">Spec-driven arendus: juhend</a>, jaotis hooldus</li>
+</ul>
+
+<div class="next-step">
+  <p>Küsi mulle järgmisena, kui midagi on segane.</p>
+  <p>Järgmine õppetund: <a href="0025-spec-kit-workflow.html">0025, spec-kit workflow: automaatne voog ja inimkinnitus</a>.</p>
+</div>
+
+<script src="../assets/quiz.js"></script>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

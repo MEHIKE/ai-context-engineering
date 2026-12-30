@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Java AOT: cache, katsed ja kehtivus</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+
+<h1>Java AOT: cache, katsed ja kehtivus</h1>
+<p class="lede">Millal JDK AOT cache aitab, kuidas seda luua, mida katsetasime ja mis versioonides on mis. Annotatsioone JDK-s ei ole.</p>
+<p class="allikas">Viimati uuendatud: 2026-12-30, versioon 2.</p>
+<p class="allikas">Allikad: IBM Developer, Project Leyden ja Quarkus Leyden blogi (otsing 2026-12-30). JEP 516 ja 523 openjdk.org (otsingu kokkuvõte 2026-12-30). JEP 544 InfoQ, september 2026 (otsing 2026-12-30). JDK-8377507, hotspot-dev, veebruar 2026. Artikkel: Jitin Kayyala, "Java's AOT Cache from Java 24 to Java 28" (kleebitud 2026-12-30). JEP 483, 514, 515, 516, 523 ja 544 openjdk.org lehed: HTTP 403, tekst lugemata. Katsed: temurin 25.0.3 ja Homebrew 26.0.1, 2026-12-30.</p>
+
+<div class="callout">
+  <strong>Üks lause, mida pead meeles pidama</strong>
+  Cache on build-artefakt. Eelmise build'i cache käivitab vana koodi ilma hoiatuseta, kui JAR asendatakse samal teel.
+</div>
+
+<h2>1. Mis see on</h2>
+<p>JDK AOT cache on fail, mida käivitus kasutab klasside laadimise, lingimise ja (JDK 25-st) meetodiprofiilide kiirendamiseks. Koodi muutma ei pea. Cache luuakse treeningukäivituse ajal ja kasutatakse tootmises.</p>
+<pre><code># 1. JAR (kataloog ei sobi, vt allpool)
+jar --create --file app.jar -C classes .
+
+# 2. treening, build-samm (üks käsk, käivitab lapsprotsessi)
+java -XX:AOTCacheOutput=app.aot -cp app.jar Main
+
+# 3. tootmine
+java -XX:AOTCache=app.aot -cp app.jar Main</code></pre>
+<p>Katsetatud: classpath peab olema JAR. Kataloogiga treening ebaõnnestus veaga <code>Cannot have non-empty directory in paths</code>.</p>
+<p>Katsetatud JDK 25.0.3 peal: keskkonnamuutuja <code>JDK_AOT_VM_OPTIONS="-Xmx256m"</code> rakendub ainult cache loomisele (logi: "Picked up JDK_AOT_VM_OPTIONS"). JDK 24 kolmeastmeline töövoog töötab ka JDK 25-s: <code>-XX:AOTMode=record -XX:AOTConfiguration=app.aotconf</code>, seejärel <code>-XX:AOTMode=create -XX:AOTConfiguration=app.aotconf -XX:AOTCache=app.aot</code>. Üheastmeline <code>AOTCacheOutput</code> on mugavam, kolmeastmeline on endiselt kasutatav.</p>
+
+<h2>2. Mida mõõtsime</h2>
+<table>
+  <tr><th>Seadistus</th><th>Mediaan (10 vahelduvat kordust)</th><th>Väljund</th></tr>
+  <tr><td>ilma cache'ita</td><td>63 ms</td><td>sama</td></tr>
+  <tr><td>AOT cache</td><td>43 ms</td><td>sama</td></tr>
+</table>
+<p>Rakendus oli sünteetiline: 2000 record'it, sealed switch, streamid, <code>groupingBy</code>, <code>String.format</code> ja Gatherer. Mõõdeti ainult käivitust ühel masinal. See ei näita pikaajalise teenuse kiirust ega JIT-i mõju. Meetodiprofiilide (JEP 515) kasu jäi mõõtmata.</p>
+
+<h2>3. Kehtivus: katsetulemused</h2>
+<table>
+  <tr><th>Juhtum</th><th>Tulemus</th><th>Järeldus</th></tr>
+  <tr><td>JAR asendatud samal teel, cache treenitud vanal JAR-il (suurus 5962 → 5964 baiti)</td><td>JVM kasutab cache'it, väljund <code>batches=15</code> (vana kood). Ilma cache'ita: <code>batch-count=15</code> (uus kood). Veateadet ei ole.</td><td><strong>Oht: vana kood käivitub vaikselt.</strong> Sama JDK 26.0.1-s.</td></tr>
+  <tr><td>Classpath lisati lõppu (<code>app.jar:app_mod.jar</code>)</td><td>cache aktsepteeriti, keeldumist ei tulnud</td><td>Ära eelda, et classpath'i muutus tuvastatakse</td></tr>
+  <tr><td>Cache-faili ei ole</td><td>logi: <code>An error has occurred while processing the AOT cache</code>, programm töötab edasi, exit 0</td><td>Puudumine on ohutu, aga logi on vale-punane</td></tr>
+  <tr><td>JDK 21 proov Java 25 failiga</td><td>JDK 21 ei loe klassiversioon 69, cache-test ei olnud võimalik</td><td>JDK-versioonikontrolli ei kinnitanud</td></tr>
+</table>
+<p>Kuna JVM ei tuvastanud JAR-i muutust, on cache usaldatav ainult siis, kui see luuakse igal build'il koos sama JAR-iga. Artikkel seda ohtu ei kirjelda.</p>
+<p><strong>GC sobimatus</strong> (katsetatud JDK 25.0.3 ja 26.0.1 peal): G1-ga treenitud cache ZGC-ga käivitades annab hoiatuse <code>Unable to use AOT cache</code> ja <code>UseCompressedOops ... different from runtime, CDS will be disabled</code>. Programm jookseb edasi ilma cache'ita. SerialGC-ga treenitud cache G1-ga töötas hoiatuseta. Põhjus on compressed oops seade, mitte GC nimi: ZGC ei kasuta compressed oops'e, G1 ja SerialGC kasutavad. Artikli väide "treeni ühe kollektoriga, kasuta teist" on seetõttu liiga lai. Kehtib, kui compressed oops seade klapib.</p>
+
+<h2>4. Best practices</h2>
+<ol>
+  <li>Üks build-samm: JAR, seejärel treening samal build'il. Cache salvesta artefaktina koos JAR-iga.</li>
+  <li>Treeni esindaval koormusel. Klassid, mis treeningus ei käivitu, pole cache'is.</li>
+  <li>Treeni sama compressed oops režiimis, mis tootmises. G1 ja SerialGC on sama režiim, ZGC mitte.</li>
+  <li>Mõõda enne ja pärast: sama masin, vahelduvad kordused, sama väljund. Üks käivitus ei ole mõõtmine.</li>
+  <li>Kasuta ainult lühiajalistes protsessides, kus käivitus on kriitiline: CLI, testid, skriptid, serverless.</li>
+  <li>Kontrolli tootmises build-ID-d smoke-testiga, mitte ainult väljundit. Vana cache võib anda õige väljundi vanale koodile.</li>
+  <li>Käsitle cache'it nagu JAR-i: build-artefakt, mitte kellegi teise fail.</li>
+  <li><code>-Xlog:aot</code> ainult diagnostikaks. Vaikimisi logi ei ütle, kas cache tegelikult kasutati.</li>
+</ol>
+
+<h2>5. Versioonid 24 kuni 28</h2>
+<table>
+  <tr><th>Versioon</th><th>Mis lisandub</th><th>Staatus</th></tr>
+  <tr><td>JDK 24 (JEP 483)</td><td>Klassid laaditud, parsitud ja lingitud. Kolmeastmeline töövoog (record, create, tootmine).</td><td>töövoog kinnitatud JDK 25-s</td></tr>
+  <tr><td>JDK 25 (JEP 514, 515)</td><td>Üheastmeline <code>AOTCacheOutput</code>, <code>JDK_AOT_VM_OPTIONS</code>, meetodiprofiilid cache'is (JEP 515).</td><td>lipud kinnitatud. Profiilide kasu ei mõõdetud</td></tr>
+  <tr><td>JDK 26 (JEP 516)</td><td>Objektid cache'is, GC-agnostiline vorming. Compressed oops seade on endiselt nõue.</td><td>JEP-leht: release 26 (otsing). G1 → ZGC hoiatus katsetatud</td></tr>
+  <tr><td>JDK 26.0.1</td><td><code>AOTAdapterCaching</code> = false (vaikimisi)</td><td>kinnitatud katsega</td></tr>
+  <tr><td>JDK 27 (JEP 523, JDK-8377507)</td><td>G1 vaikimisi kõigis keskkondades. CPU-funktsioonide salvestamine ja kontroll AOT cache'is.</td><td>JEP 523 GA 2026-09 (sekundaarne). JDK-8377507 integreeritud 2026-02, versiooni ei kinnitatud</td></tr>
+  <tr><td>JDK 28 (JEP 544)</td><td>Koodi-cache: JIT-koodi salvestamine treeningust.</td><td>target JDK 28 (InfoQ 2026-09). Lõplik olek ja "GA märts 2027" kinnitamata</td></tr>
+</table>
+<p><strong>Ainult artiklist, kinnitamata:</strong> JDK 25.0.5 parandus, mis lülitab adapterite cache'imise vaikimisi välja (25.0.3-s lippu ei ole). Axelixi raport SIGILL-ist. Steve Pg JDK 28 EA benchmark (64% ja 28% kiirem) ning koolitusaja 58 → 115 s ja cache suuruse 133 → 182 MB väited. 65 kuni 80% kiirem JDK 28 kolmanda osapoole blogist. SoftwareMill PetClinic 28% ja 26% (JEP 516, otsingu kokkuvõte). Need on sekundaarsed või ühe autori mõõtmised.</p>
+<p>Compressed oops ja CPU-funktsioonide kontroll: Leyden-dev (jaan 2026) kirjeldab, et AOT kood jäetakse vahele, kui CPU-funktsioonid erinevad. See klapib artikli väitega, et cache jätab klassid ja profiilid alles, ainult koodi ei kasutata.</p>
+
+<h2>6. Annotatsioonid</h2>
+<ul>
+  <li><strong>JDK-s AOT annotatsioone ei ole.</strong> JVM AOT on lipp-põhine, mitte annotatsioonipõhine.</li>
+  <li><strong>Ökosüsteemis on annotatsioonipõhist AOT-d:</strong> GraalVM native-image reflection seadistus (<code>reachability-metadata.json</code>) ja Spring AOT (build-time genereerimine, RuntimeHints). Quarkus <code>@RegisterForReflection</code> ei ole allikates kinnitatud.</li>
+  <li><strong>Oma annotatsioon ja annotatsioonitöötleja</strong> on tehniliselt võimalikud kood-genereerimiseks. See on eraldi tehnika koos hoolduskuluga. Lihtsuse põhimõte ei toeta uue konventsiooni leiutamist.</li>
+</ul>
+
+<h2>7. Piirid ja lahtised punktid</h2>
+<ul>
+  <li>JEP 483, 514, 515, 516, 523 ja 544 tekst on lugemata (openjdk.org 403). Lipud on katsetest või otsingu kokkuvõtetest.</li>
+  <li>JDK 27 ja 28 väited tulevad sekundaarsetest allikatest. Lõplik staatus tuleb kontrollida JDK 27 ja 28 release note'idest.</li>
+  <li>Mõõtmine on ühe sünteetilise rakenduse ja ühe masina kohta.</li>
+  <li>JDK-versioonikontroll ja classpath-vastavuse reeglid on allikatest, mitte minu katsetest.</li>
+  <li>Kehtivusprobleem tuleb enne kasutamist kontrollida oma JDK ja build-süsteemiga. Kui see on ettenähtud käitumine, puudub siin dokumentatsioon.</li>
+</ul>
+
+<h2>8. Kuidas katset korrata</h2>
+<ol>
+  <li>Kompileeri klassid <code>--release 25</code> lipuga.</li>
+  <li>Paki JAR (kataloog treeninguks ei sobi).</li>
+  <li>Treeni <code>-XX:AOTCacheOutput</code> lipuga.</li>
+  <li>Mõõda 10 vahelduva kordusega ilma cache'ita ja cache'iga. Võrdle väljundit.</li>
+  <li>Muuda JAR samal teel, käivita cache'iga. Kui väljund on vana, on kehtivuse oht reprodutseeritud.</li>
+</ol>
+
+<div class="next-step">
+  <p>Seotud: <a href="java-moderniseerimine.html">Java moderniseerimise õppelisa</a> (Java 21 vs 25) ja <a href="../lessons/0005-kontrolltsukkel.html">0005, kontrolltsükkel</a> (mõõtmine ja kontroll).</p>
+</div>
+
+<script src="../assets/nav.js"></script>
+</body>
+</html>

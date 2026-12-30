@@ -1,3 +1,126 @@
+# 2026-12-30 - Java post-quantum: skill ja referents
+
+## Files Changed
+
+- `templates/claude/skills/java-pqc/SKILL.md` ja `templates/github/skills/java-pqc/SKILL.md` (uued, versioon 1.1): read-only PQ valmiduse kontroll. Versioonitabel, RSA/EC/DH inventuur, prioriteet (võtmevahetus enne allkirju, sümmeetriline jääb), lõksud, versioonivärav.
+- `templates/claude/agents/security.md` (versioon 1.2) ja `templates/github/agents/security.agent.md` (versioon 1.2): uus samm 4, PQ kontroll Java projektis, PQ leid on keskmine risk, mitte BLOCK.
+- `reference/java-pqc.html` (uus, versioon 1): Java faktid katsetatud, artikli väited eraldi staatusega.
+- `NOTES.md` punkt 13, `tasks/todo.md` (Partii 46), `vaade/`.
+
+## Result
+
+- Katsed: ML-KEM-768 ja ML-DSA-65 töötavad JDK 25 ja 26 peal, JDK 21 peal ei. Vaikimisi TLS grupid JDK 25 ja 26 peal ei sisalda `X25519MLKEM768`. ML-DSA-65 allkiri 3309 baiti, ML-KEM-768 krüptogramm 1088 baiti (artikli arvud klapivad). SLH-DSA ei ole JDK 25 ega 26 standardpakkujas. HKDF (`javax.crypto.KDF`) JDK 25-s jah, JDK 21-s ei.
+- Test: security agent scratch-projektis (`release 25`, RSA, ECDH, SHA256withRSA, TLSv1.1, AES-128) kasutas skilli, tõi välja TLS 1.1 kõrge riskina ja PQ leiud keskmisena. Lähtekood ja pom jäid muutmata.
+- Artikli väited, mis ei kinnitunud: NIST kuupäev (Federal Register: 14.08.2024), RFC 10024 (ei leitud), Cloudflare protsendid, brauseri ja CA seis. Need on referentsis eraldi märgitud.
+- `tools/check_course.py`: PROBLEMS 0.
+
+## Technical Details
+
+- JDK 27 hübriidi käitumist ei katsetatud. Staatus tuleb otsingust (JEP 527, completed, release 27).
+- Turvaagendi väljundis oli `.claude/.current-session-id` ja `.claude/logs/sessions.log` muutus. Need on Claude Code sessiooni failid, mitte agendi muudatus.
+- Scratchpad: `pqc/` ja `pqc-proj/`. Projekti ei lisatud.
+
+# 2026-12-30 - Java AOT: katsed ja referents
+
+## Files Changed
+
+- `reference/java-aot.html` (uus, versioon 1): JDK 25 AOT cache käsud, mõõtmine (63 ms vs 43 ms, sünteetiline rakendus), kehtivuse katsed, best practices, annotatsioonide selgitus, piirid, kuidas katset korrata.
+- `reference/java-aot.html` versioon 2: artikli info (JDK 24 kolmeastmeline töövoog ja `JDK_AOT_VM_OPTIONS` kinnitatud JDK 25-s), GC reegel täpsustatud (compressed oops, mitte GC nimi, G1 → ZGC katsetatud), versioonide 24 kuni 28 jaotis, artikli väited eraldi märgitud kinnitamata.
+- `NOTES.md` punkt 12.
+
+## Issues Fixed
+
+Kehtivuse oht: muudetud JAR samal teel koos vana cache'iga käivitas vana koodi ilma veateate või hoiatuseta. Reprodutseeritud kaks korda (in-place ja eraldi teel). Puuduva cache'i korral programm töötab edasi, logi on veaga.
+
+## Result
+
+- Küsimusele "kas Java AOT on hea otsus": jah lühiajalistes protsessides, ei pikaajalise teenuse jaoks (mõõtmata).
+- Custom AOT annotatsioone ei soovitata: JDK-s neid ei ole.
+- Skill ei tehtud. Kasutaja valis referentsi.
+- `tools/check_course.py`: PROBLEMS 0.
+
+## Technical Details
+
+- JEP 483, 514 ja 515 openjdk.org lehed andsid HTTP 403 kõigil kolmel. Web-fetch agent teatas sama. JEP-faktid on otsingust ja mu katsetest, mitte allikast.
+- Katsed: `javac --release 25`, `jar --create`, `java -XX:AOTCacheOutput` ja `-XX:AOTCache`, temurin 25.0.3. Kataloog classpath'is ei sobi treeninguks.
+- Scratchpad: `aot/` (rakendus, cache, mõõtmise skript). Projekti ei lisatud.
+
+## Files Changed
+
+- `reference/java-moderniseerimine.html` (uus, versioon 1): õppelisa, mitte lesson. Sisu: agent ja skillid, Java 21 vs 25 kompilaatori maatriks, eemaldatud ja käitumise muutused, lõksud, kasutusnumbrid kuupäevaga, kuidas uuendada, piirid. Ei sisalda kviise.
+- `lessons/0006-rollid-ja-load.html` (versioon 15): üks link "Edasi lugemiseks" loendisse.
+- `NOTES.md` punkt 11, `tasks/todo.md` (Partii 44, samm 9).
+
+## Result
+
+- Otsus: lisa, mitte uus lesson 0029. Põhjus: lesson nõuab kolme kviisi, 84 + 3 = 87 ei jagu neljaga, tasakaalureegel läheb katki. Lisa ei muuda õppejärjekorda.
+- `tools/check_course.py`: PROBLEMS 0. Referents on nav-skriptiga, ilma kviisita, kõik lingid lahenevad.
+
+# 2026-12-29 - Java 25 skill, erinevuste otsing ja agendi skillide lugemine
+
+## Files Changed
+
+- `templates/claude/skills/java25-modernize/SKILL.md` ja `templates/github/skills/java25-modernize/SKILL.md` (uued, versioon 1.2): 22 kuni 25 finaalsed funktsioonid (`_`, flexible constructor bodies, ScopedValue, Gatherers), preview loend, eemaldatud API-d, 25 lõksud. Eeldab `java-modernize`.
+- `templates/claude/agents/modernizer.md` (versioon 1.2): `skills:` plokk eemaldatud, agent loeb mõlema skilli failist Read-tööriistaga.
+- `templates/github/agents/modernizer.agent.md` (versioon 1.2): loeb mõlemad skillid teelt.
+- `RESOURCES.md`: uus jaotis "Java 21 vs 25: erinevused ja kasutus (2026-12-29)" ja Gaps-i rida.
+- `cases/0005/java25/` ja `cases/0005/gradle25/` (uued): kolm varianti kumbagi, kood sama, `release 25`. `cases/README.md`: üks rida 25 variantide kohta.
+- `NOTES.md` punkt 11, `tasks/todo.md` (Partii 44), `vaade/`.
+
+## Issues Fixed
+
+1. **Agent ei näinud skille.** `skills:` eelklaadimine ei toonud skille agendi konteksti (agent vastas "ei" mõlema kohta). Parandus: agent loeb skillid failist teelt. Sama tegi juba Copilot-versioon.
+2. **Java 25 lõksud puudusid skillist.** Kontrollitud javac ja java 25 peal: `ScopedValue` ei päri lõimi (lapsilõim `bound: false`), `get()` ilma sidumata viskab `NoSuchElementException`. Lisatud `java25-modernize` skilli.
+3. **Java 25 variant.** Kasutaja vastus: "kui on erinevusi palju, tekita". Erinevused otsiti eraldi (Oracle migratsioonileht ja keele kokkuvõte web-fetch agendiga, JEP-id, kompilaatoritest) ja leiti piisavalt palju, et eraldi skill on põhjendatud.
+
+## Result
+
+- Claude Code (`claude -p --agent modernizer`) scratch-projektis `release 25`: 4 leidu (`_`, flexible constructor, Gatherers, ScopedValue), sihtversioon 25 `pom.xml`-ist, preview-funktsioone ei soovitatud, failid muutumata.
+- Copilot CLI (`copilot -p --agent modernizer --available-tools view glob grep skill`): samad 4 leidu, skill laadis, failid muutumata.
+- `tools/check_course.py`: PROBLEMS 0.
+
+## Technical Details
+
+- Java 21 vs 25 kompilaatoritest (javac 25.0.3 temurin, javac 21.0.7 JBR): tabel RESOURCES.md-s. Kontrollitud testfailid asuvad scratchpad-is, projekti ei lisatud.
+- Usage: JRebel 2026 küsitlus (Java 25 16%), Datadog 2026 tootmistelemeetria (Java 25 9%, kallutatud valim). Java 21 on endiselt enim kasutatav.
+- Keised: `cases/0005/java25/` (Maven) ja `gradle25/` (Gradle) testitud JDK 25-ga: Maven 3 varianti (surefire 2, 3 ja 1 testi), Gradle 3 varianti `BUILD SUCCESSFUL`, launcher JVM 25.0.3. Testid jooksid scratch-koopiates, `cases/` ei saanud build-jäänuseid. Kopeerimisel tuli kaasa tühi `target/` kaust, eemaldatud. Pre-existing tühi `cases/0005/java/kontekst/target` (26.12) jäeti puutumata.
+
+## Files Changed
+
+- `templates/claude/agents/modernizer.md` (uus, versioon 1.0): read-only Java moderniseerija, mudel sonnet, laeb skilli `java-modernize`.
+- `templates/claude/skills/java-modernize/SKILL.md` (uus, versioon 1.2): sihtversiooni leidmine, mustrite tabel allikatega (JEP), lõksud, protsess ja riskiklassid (`ohutu`, `testi vaja`, `ettepanek`).
+- `templates/github/agents/modernizer.agent.md` ja `templates/github/skills/java-modernize/SKILL.md` (uus): Copilot peegel. Mudel on `TÄIDA`.
+- `RESOURCES.md`: uus jaotis "Java moderniseerimine (2026-12-29)" allikatega ja uus rida Gaps-i.
+- `tasks/todo.md`: Partii 43 plaan ja sammud.
+- `NOTES.md`: avatud punkt 11.
+- `vaade/`: `tools/md_vaade.py` genereeris uute mallide vaated ning uuendas RESOURCES ja HISTORY vaateid.
+
+## Issues Fixed
+
+Uus funktsioon, mitte parandus. Blogi "Stop Writing One-Line Strategy Classes" (Java 21) väited kontrolliti `javac` ja `java` peal enne skillisse panemist (scratchpad, projekti ei lisatud):
+
+- `default` lõks: ilma `default`-ita annab `javac --release 21` veateate `the switch expression does not cover all possible input values`. Kinnitatud.
+- Guardi järjekord: `this case label is dominated by a preceding case label`. Kinnitatud.
+- `null` pattern switchis viskab `NullPointerException`. Kinnitatud.
+- `--release 17` ei kompileeri pattern switchi. Kinnitatud.
+- Tühi list: `getLast()` viskab `NoSuchElementException`, `get(size() - 1)` viskab `IndexOutOfBoundsException`. Kinnitatud, lisatud skillile v1.1 pärast proovikäivitust.
+
+## Result
+
+- Proovikäivitus (`claude -p --agent modernizer`, Claude Code 2.1.358, scratch-projekt, Java 21 `pom.xml`-ist): agent leidis 6 mustrit, märkis riskid ja ei muutnud ühtegi faili (räsid enne ja pärast).
+- `tools/check_course.py`: PROBLEMS 0.
+- Copilot CLI proovikäivitus: skill laadus, agent luges faile ja andis tabeli viiest grupist. Faile ei muudetud (räsid enne ja pärast). Enne kasutamist täida mudel.
+
+## Technical Details
+
+- Claude Code proovikäivitus tehti skilliga v1.0. V1.1 ja v1.2 muutsid ainult lõksude tekste ja riskireegleid, neid ei käivitatud uuesti.
+- Copilot CLI 1.0.129 proovikäivitus: `copilot -p --agent modernizer --available-tools view glob grep skill --no-ask-user`. Esimene katse kukkus läbi: `--available-tools read search` ei tunne aliase nimesid ja keelas kõik tööriistad. Mudel templates'is on `TÄIDA`, testkoopias jäeti rida välja (vaikemudel).
+- Text block lõks lisati v1.2 pärast Copilot-testi: ilma `\`-ta teisendus muudab stringi väärtust, Copilot märkis selle esialgu "ohutuks".
+- Java 25 variante ei lisatud. Kasutaja vastus oli "kui vaja". Agent loeb sihtversiooni `pom.xml`-ist ja skill katab 16 kuni 21 mustrid, seega dubleerimist ei tulnud.
+- Agendi väljundis on kaks lahtrit kirjutusveaga "(all)". Ei parandatud, jälgida.
+- Agendi tööriistad on `Read, Grep, Glob`. Ta ei käivita kompilaatorit ega teste. Kinnitus käib verify-sammu kaudu.
+- Kursuse keised on Java 21. Java 25 on LTS (Oracle, september 2025). Vt NOTES punkt 11.
+
 # 2026-12-28 - README ja kontrollskripti tee
 
 ## Files Changed
@@ -1994,7 +2117,7 @@ Artiklitest jäeti välja kinnitamata numbrid ja turundusväited (vt eelmine vas
 1. **0025: kaks vastuolulist käsku.** Lõigu algus andis käsu `specify workflow run verify-gate.yml`, järgmine lause aga `workflows/verify-gate.yml`. Jäi ainult suhteline tee, mis on testitud (run `fa2fcd26`, completed).
 2. **0027: ebaselge lause "kahe kolmest tööriistast".** Asendatud Fowleri artikli (15.10.2025) sisulise parafraasiga: kolmest proovitud tööriistast kahe puhul oli olemasoleva koodi sisseviimine veel rohkem tööd. Allikas loetud 2026-12-24: martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html.
 3. **0015 ja 0016: harjutuse lõpulause viitas kaustale, mida kursus ei sisalda.** "tee kirje `learning-records/` kausta" asendatud lausega "kirjuta selle tulemus oma projekti `HISTORY.md`-sse". Kaust ei olnud registris ega kursuse failides.
-4. **Privaatsed tööprojektide nimed kursuse kaustas.** `drafts/` ja `learning-records/` sisaldasid tööprojektide nimesid (credit-apps, uus2, debt-apps, billing-*) ja isikliku seadistuse kirjeldust. Kumbagi ei olnud registris ja lessonid neile ei viidanud (v.a punkt 3).
+4. **Privaatsed tööprojektide nimed kursuse kaustas.** `drafts/` ja `learning-records/` sisaldasid tööprojektide nimesid ja isikliku seadistuse kirjeldust. Kumbagi ei olnud registris ja lessonid neile ei viidanud (v.a punkt 3).
 
 ## Files Changed
 
@@ -2008,7 +2131,7 @@ Artiklitest jäeti välja kinnitamata numbrid ja turundusväited (vt eelmine vas
 
 ## Result
 
-- `drafts/` mallid on juba projektidesse kopeeritud: reviewer ja tester (credit-apps, uus2, debt-apps) ning debt-apps `copilot-instructions.md`. Java versiooni küsimus (build 17, CLAUDE.md 21) on alles projekti enda failis, mitte kursuses.
+- `drafts/` mallid on juba projektidesse kopeeritud. Projektispetsiifilised küsimused on alles projektide enda failides, mitte kursuses.
 - `learning-records/0002` reegel "enne missiooni muutmist küsi kasutajalt" ei ole kursuse failides. Kui see reegel jääb kehtima, tuleb see lisada `CLAUDE.md`-sse.
 - Kontrollid: `check_course.py` ja linkikontroll (tulemus allpool).
 
@@ -2087,8 +2210,8 @@ Artiklitest jäeti välja kinnitamata numbrid ja turundusväited (vt eelmine vas
 ## Issues Fixed
 
 1. **Puudus selgitus, mis kuulub CLAUDE.md-sse ja copilot-instructions.md-sse.** Lessonisse 0003 lisati jaotis "Mis kuulub CLAUDE.md-sse ja copilot-instructions.md-sse": kuhu kuulub, mis ei kuulu, kaks näidet, path-specific näide, "mis on uuemal ajal muutunud". Allikad: Claude Code memory ja GitHub Docs custom instructions, loetud 2026-12-24.
-2. **NOTES.md oli vananenud töölogi.** Eemaldatud: build-plaan 0001-0014, kolm "Staatus" jaotist, Preferences (dubleeris CLAUDE.md-d), Receipts-osa. Alles jäi "Jätkupunktid" praeguse seisuga. Avalehe NOTES-link ja md-registri kirje eemaldati.
-3. **Receipts ja projektide viited.** CLAUDE.md, RESOURCES.md ja HISTORY.md üldistatud ("oma repo", "projekt A/B/C").
+2. **NOTES.md oli vananenud töölogi.** Eemaldatud: build-plaan 0001-0014, kolm "Staatus" jaotist, Preferences (dubleeris CLAUDE.md-d), projektiosa. Alles jäi "Jätkupunktid" praeguse seisuga. Avalehe NOTES-link ja md-registri kirje eemaldati.
+3. **Projektide viited.** CLAUDE.md, RESOURCES.md ja HISTORY.md üldistatud ("oma repo", "projekt A/B/C").
 4. **CLAUDE.md reegel:** lessonite väited kontrollitakse elavast allikast ja allika nimi ning kuupäev märgitakse.
 
 ## Files Changed
@@ -2102,7 +2225,7 @@ Artiklitest jäeti välja kinnitamata numbrid ja turundusväited (vt eelmine vas
 ## Result
 
 - `check_course.py`: PROBLEMS: 0. Katkiseid linke ei ole.
-- Kursuse sisus ei ole enam receipts-viiteid ega projektinimesid (v.a `drafts/` ja `learning-records/`, mis ei ole registris).
+- Kursuse sisus ei ole projektinimesid.
 
 ---
 

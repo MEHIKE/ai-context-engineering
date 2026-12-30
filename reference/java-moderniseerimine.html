@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Java moderniseerimine: agent ja skillid (21 vs 25)</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+
+<h1>Java moderniseerimine: agent ja skillid (21 vs 25)</h1>
+<p class="lede">Kuidas koodi ülevaataja agent soovitab moodsamat Java-t, mis on Java 21 ja 25 vahel erinev ning kuidas soovitus kompilaatoriga kontrollida.</p>
+<p class="allikas">Viimati uuendatud: 2026-12-29, versioon 1.</p>
+<p class="allikas">Allikad: Oracle, Significant Changes in JDK 25 ja Java Language Changes Summary, JDK 25 (loetud 2026-12-29). JEP 441, 440, 431 ja 513 (openjdk.org, otsing 2026-12-29). OpenRewrite, Migrate to Java 21 (otsing 2026-12-29). Kasutusnumbrid: JRebel 2026, Datadog State of Java, Eclipse Jakarta EE Developer Survey 2025 (otsing 2026-12-29). Kompilaatori tulemused: javac 25.0.3 ja javac 21.0.7 (2026-12-29).</p>
+
+<div class="callout">
+  <strong>Üks lause, mida pead meeles pidama</strong>
+  Moderniseerimise soovitus, mida pole kompileeritud ega testitud, on alles hüpotees. Agent soovitab, kompilaator ja testid otsustavad.
+</div>
+
+<h2>1. Mis see on</h2>
+<p>Kolm faili, mis koos moodustavad moderniseerimise töövoo:</p>
+<table>
+  <tr><th>Fail</th><th>Mida teeb</th></tr>
+  <tr><td><a href="../vaade/templates/claude/agents/modernizer.html"><code>modernizer</code></a> (agent)</td><td>Loeb koodi ja soovitab. Ei muuda faile. Tööriistad: Read, Grep, Glob. Mudel sonnet.</td></tr>
+  <tr><td><a href="../vaade/templates/claude/skills/java-modernize/SKILL.html"><code>java-modernize</code></a> (skill)</td><td>Java 16 kuni 21 mustrid: <code>instanceof</code> pattern, record, switch expression, sealed ja pattern switch, record pattern, sequenced collections, text block.</td></tr>
+  <tr><td><a href="../vaade/templates/claude/skills/java25-modernize/SKILL.html"><code>java25-modernize</code></a> (skill)</td><td>Ainult Java 21 ja 25 vahe: 22 kuni 25 finaalsed funktsioonid, preview-loend, eemaldatud API-d, lõksud. Eeldab <code>java-modernize</code>.</td></tr>
+</table>
+<p>Agent loeb sihtversiooni <code>pom.xml</code> või <code>build.gradle.kts</code> failist. Versioon 25 laeb mõlemad skillid, muu versioon ainult <code>java-modernize</code>. Copilot CLI versioon on sama, failid asuvad <code>.github/</code> all. Copilot mudel on mallis veel <code>TÄIDA</code>.</p>
+
+<h2>2. Java 21 ja 25 erinevused kompilaatoris</h2>
+<p>Iga rida on kompileeritud või käivitatud kahe kompilaatoriga. Lipu puudumine tähendab, et funktsioon ei ole selles versioonis lubatud.</p>
+<table>
+  <tr><th>Funktsioon</th><th>Java 21</th><th>Java 25</th><th>Märkus</th></tr>
+  <tr><td><code>_</code> muutuja (JEP 456)</td><td>viga, preview lipuga kompileerub</td><td>kompileerub ilma liputa</td><td>Oracle raport: finaalne 22-s</td></tr>
+  <tr><td>Flexible constructor bodies (JEP 513)</td><td>viga</td><td>kompileerub, käivitus annab <code>3</code></td><td>preview 22 kuni 24</td></tr>
+  <tr><td>ScopedValue (JEP 506)</td><td>preview API, viga ilma liputa</td><td>kompileerub, käivitus annab <code>alice</code></td><td>lapsilõim ei näe väärtust</td></tr>
+  <tr><td>Gatherers, <code>windowFixed</code> (JEP 485)</td><td><code>cannot find symbol</code></td><td>käivitus annab <code>[[1, 2], [3, 4], [5]]</code></td><td>finaalne 24, ei kontrollitud otse</td></tr>
+  <tr><td>Primitive patterns (JEP 507)</td><td>switch <code>double</code> järgi ei ole lubatud</td><td>viga ilma liputa, kompileerub <code>--enable-preview</code>-ga</td><td>preview, kolmas</td></tr>
+  <tr><td>StableValue (JEP 502)</td><td><code>cannot find symbol</code></td><td>viga ilma liputa, kompileerub <code>--enable-preview</code>-ga</td><td>preview</td></tr>
+  <tr><td><code>import module java.base;</code> (JEP 511)</td><td><code>module imports are not supported in -source 21</code></td><td>kompileerub ilma liputa</td><td>allikad lahknevad staatuses, test otsustas</td></tr>
+</table>
+
+<h3>Kuidas ise kontrollida</h3>
+<pre><code>javac --release 21 -d out Fail.java
+javac --release 25 -d out Fail.java
+java --source 21 Fail.java        # üksik fail ilma kompileerimiseta
+javac --release 25 --enable-preview -d out Fail.java   # ainult preview katsetamiseks</code></pre>
+<p>Lipp <code>--enable-preview</code> nõuab <code>--release</code> lipu sama versiooniga kui kompilaator. Kui kasutad Maven või Gradle, kontrolli <code>maven.compiler.release</code> ja <code>options.release</code> väärtust enne testi.</p>
+
+<h2>3. Erinevused, mis pole kompileerimises näha</h2>
+<ul>
+  <li><strong>Eemaldatud 23-s:</strong> <code>Thread.suspend()</code>, <code>Thread.resume()</code>, <code>ThreadGroup.stop()</code> ja String Templates. Asenda kooperatiivse tühistamisega, <code>String.format</code> või text blockiga.</li>
+  <li><strong>For removal 23-s:</strong> <code>sun.misc.Unsafe</code> mälumeetodid (JEP 471). Asenda VarHandle (JEP 193) või Foreign Function &amp; Memory API (JEP 454) abil.</li>
+  <li><strong>Virtuaallõimed:</strong> alates 24 ei kinnita <code>synchronized</code> virtuaallõime kandjalõime. Vana <code>ReentrantLock</code> workaround, mis tehti ainult pinningu pärast, tuleb kontrollida. Allikas: Azul, JEP 491 ei avatud otse.</li>
+  <li><strong>Java 25 muudatused, mis business-koodi ei puuduta:</strong> 32-bit x86 tugi eemaldati (JEP 503). Compact source files (JEP 512) on mõeldud esimesele programmile ja skriptidele. Need ei ole moderniseerimise reeglid.</li>
+</ul>
+
+<h2>4. Lõksud</h2>
+<ul>
+  <li><strong><code>default</code> peidab uue tüübi.</strong> Ilma <code>default</code>-ita annab sealed switch vea, kui lisada uus <code>record</code>. Kompileerimine annab: <code>the switch expression does not cover all possible input values</code>.</li>
+  <li><strong>Guardi järjekord.</strong> Üldine <code>case Card c</code> enne <code>case Card c when ...</code> annab <code>this case label is dominated by a preceding case label</code>.</li>
+  <li><strong><code>null</code> pattern switchis</strong> viskab <code>NullPointerException</code>. Valideeri sisendis või lisa <code>case null</code>.</li>
+  <li><strong>Tühi list:</strong> <code>list.get(list.size() - 1)</code> viskab <code>IndexOutOfBoundsException</code>, <code>getLast()</code> viskab <code>NoSuchElementException</code>. Kui kood püüab erindit, on muudatus testi vajav.</li>
+  <li><strong>ScopedValue ei sobi igale ThreadLocal-ile.</strong> Väärtus on muutumatu, kehtib ainult <code>run</code> või <code>call</code> ulatuses, lõim ei päri seda. Lapsilõim, mis luuakse <code>run</code>-i sees, näeb <code>bound: false</code>. <code>get()</code> ilma sidumata viskab <code>NoSuchElementException</code>.</li>
+  <li><strong>Text block muudab väärtust</strong>, kui reavahetused jäävad. Kasuta <code>\</code> lõpus, et tekst jääks samaks.</li>
+</ul>
+
+<h2>5. Kasutus: mis numbrid ütlevad</h2>
+<table>
+  <tr><th>Allikas</th><th>Kuupäev</th><th>Java 21</th><th>Java 25</th><th>Mida mõõdab</th></tr>
+  <tr><td>JRebel, Java Developer Productivity Report 2026</td><td>2026</td><td>48%</td><td>16% (eelmisel aastal 0)</td><td>arendajate raporteeritud kasutus</td></tr>
+  <tr><td>Datadog, State of Java</td><td>2026</td><td>40% teenustest</td><td>9% teenustest (alates 09.2025)</td><td>tootmistelemeetria, Datadogi kliendid, kallutatud valim</td></tr>
+  <tr><td>Eclipse, Jakarta EE Developer Survey</td><td>2025</td><td>43% (2024: 30%)</td><td>-</td><td>Jakarta EE arendajad</td></tr>
+</table>
+<p>Java 21 on endiselt enim kasutatav. Java 25 on LTS ja kasvab. Need on küsitluste ja telemeetria numbrid, mitte kindel turuosa. Azul 2026 küsitluse versiooninumbreid ei kinnitatud.</p>
+
+<h2>6. Kuidas uuendada</h2>
+<ol>
+  <li>Kontrolli Oracle migratsioonilehti sihtversiooni kohta (JDK 25: <code>significant-changes-jdk-25</code>).</li>
+  <li>Käivita OpenRewrite <code>UpgradeToJava21</code> dry-run enne muudatust. Tööriist muudab koodi, agent ainult soovitab. Juhendis on versioon 3.59.0, GitHubi releases lehel 2.29.0. Enne kinnitamist kontrolli Maven Centralist.</li>
+  <li>Käivita kompilaatori maatriks uuesti. Kui tabel muutub, muuda ka skill versiooni.</li>
+  <li>Uue LTS-i korral lisa uus skill, nagu <code>java25-modernize</code> on lisatud 21 kõrvale. Olemasolevat skilli muuda ainult siis, kui selle sihtversioon muutub.</li>
+</ol>
+
+<h2>7. Piirid</h2>
+<p>See lehekülg ei ole õppetekst. Java detailid vananevad, nii et ära õpeta neid kui püsivaid fakte. Kontrollimata jäid JEP 491, Gatherers finaalne versioon 24, Azul 2026 numbrid ja Java 27 staatus. Need on lahtised punktid kursuse märkmetes.</p>
+
+<div class="next-step">
+  <p>Seotud õppetunnid: <a href="../lessons/0006-rollid-ja-load.html">0006, rollid ja load</a> (read-only ülevaataja roll) ja <a href="../lessons/0005-kontrolltsukkel.html">0005, kontrolltsükkel</a> (Java keis, kompilaatori ja testide kontroll).</p>
+  <p>Keised: <a href="../vaade/cases/0005/java25/kontekst/pom.html">Maven, Java 25</a>, <a href="../vaade/cases/0005/gradle25/kontekst/build.gradle.html">Gradle, Java 25</a>. Java 21 keised on samal kujul, sihtversioon on <code>release 21</code>.</p>
+  <p>Seotud referentsid: <a href="agendi-ja-skilli-formaat.html">agendid ja skillid: formaadid</a>, <a href="agent-roles.html">agendirollid</a>.</p>
+</div>
+
+<script src="../assets/nav.js"></script>
+</body>
+</html>

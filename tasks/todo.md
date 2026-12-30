@@ -1,3 +1,43 @@
+## Partii 46: post-quantum skill ja referents (2026-12-30)
+
+Kasutaja valik: uus read-only skill `java-pqc` ja referents. Java-faktid katsetatud (ML-KEM, ML-DSA, SLH-DSA, TLS vaikimisi grupid, KDF, suurused) JDK 21, 25 ja 26 peal. Artikli poliitika ja protsendid jäävad referentsi kinnitamata märgiga.
+
+- [x] 1. Skill `java-pqc` (Claude ja Copilot, identsed, versioon 1.1). Verify: diff identne, alla 500 rea.
+- [x] 2. Referents `reference/java-pqc.html` (versioon 1). Verify: `check_course` PROBLEMS 0, lingid lahenevad.
+- [x] 3. Security agent (Claude 1.2, Copilot 1.2): samm 4 PQ kontrolliks. Verify: test scratch-projektis, failid muutmata.
+- [x] 4. HISTORY, NOTES punkt 13, vaated. Verify: check_course PROBLEMS 0.
+
+## Partii 44: Java 25 versioon ja erinevuste otsing (2026-12-29)
+
+Kasutaja otsus (2026-12-29): Java 25 jaoks tuleb luua eraldi versioon, kui 21 ja 25 vahel on palju erinevusi (sõnastus: "kui on erinevusi palju java versioonides ja nende kasutamises"). Erinevused ja kasutusandmed otsida eraldi, mitte eeldada. Mina tõlgendan: uus skill `java25-modernize` (ainult 22 kuni 25 delta, eeldab `java-modernize` 16 kuni 21 reegleid). Keisid ei muudeta; kui kasutaja tahab keisi 25-s, küsin eraldi.
+
+Plaan:
+- [x] 1. Otsing: Java 25 vs 21 erinevused (Oracle migrate ja keele muudatuste leheküljed, JEP-id 22 kuni 25), kasutusandmed (uuringud). Verify: iga väide allika ja kuupäevaga.
+- [x] 2. Kompilaatori kontroll: `javac` 25 (temurin-25) ja 21 (JBR), `--release` 21 ja 25, `--enable-preview`. Verify: tulemuste tabel, preview vs final.
+- [x] 3. Otsus: mis läheb 25-skilli (final, kasutatav) ja mis jääb välja (preview, eemaldatud). Verify: iga reegel kas kontrollitud või allikast.
+- [x] 4. `templates/claude/skills/java25-modernize/SKILL.md` ja Copilot peegel. Verify: viitab `java-modernize`-ile, versioon, alla 500 rea.
+- [x] 5. Agent `modernizer`: loeb mõlemad skillid failist, valib sihtversiooni järgi (`skills:` eelklaadimine ei töötanud, vt HISTORY). Copilot peegel. Verify: frontmatter ja sisu.
+- [x] 6. Proovikäivitus: scratch 25 projekt (pom release 25), Claude ja Copilot. Verify: agent kasutab 25-delta reegleid, faile ei muudeta.
+- [x] 7. `md_vaade` (.venv), `check_course` PROBLEMS 0, HISTORY, NOTES punkt 11, RESOURCES jaotis.
+- [x] 8. Keised: `cases/0005/java25/` ja `gradle25/` (release 25). Testid JDK 25-ga scratch-koopiates: Maven 3/3, Gradle 3/3. Eemaldatud kopeeritud tühi `target/`. Verify: `check_course` PROBLEMS 0, vaated olemas.
+- [x] 9. Õppelisa: `reference/java-moderniseerimine.html` (referents, versioon 1), link lessonis 0006 (versioon 15). Otsus: referents, mitte lesson 0029 (kviiside tasakaal 84 + 3 ei jagu neljaga). Verify: `check_course` PROBLEMS 0, lingid lahenevad.
+
+## Partii 43: Java moderniseerimise agent ja skill (2026-12-29)
+
+Kasutaja soov (2026-12-29): agent või skill, mis käib koodi üle ja soovitab, kuidas ja mida moodsamaks muuta. Näide: Medium-blogi Java 21 mustritest (HabibWahid). Otsus (mina): eraldi read-only agent `modernizer` ja skill `java-modernize`. `reviewer` jääb puutumata (ta on puhas, eraldi roll). Kui kasutaja tahab reviewerisse lülitada, on see hiljem.
+
+Plaan:
+- [x] 1. Otsing: JEP 440, 441, 431, 395, 394, Java 25 LTS, OpenRewrite UpgradeToJava21, SonarQube RSPEC 6880, 6878, 6201, PMD/Error Prone (moderniseerimisreegleid ei leitud). Verify: iga väide allikaga RESOURCES.md-s.
+- [x] 2. Blogi väited `javac` 21 ja 17 peal (scratchpad, projekti ei puudutatud): default-lõks, guard-järjekord, null, `--release 17`. Verify: 4 testi, kõik kattuvad blogiga.
+- [x] 3. RESOURCES.md: uus jaotis "Java moderniseerimine (2026-12-29)" ja rida Gaps-i. Verify: iga allikas kuupäevaga, kontrollimata väited märgitud.
+- [x] 4. `templates/claude/agents/modernizer.md`: read-only (Read, Grep, Glob), model sonnet, `skills: java-modernize`. Verify: YAML päis, versioonirida.
+- [x] 5. `templates/claude/skills/java-modernize/SKILL.md`: versioon, mustrite tabel, lõksud, protsess. Alla 500 rea. Verify: frontmatter ja versioon.
+- [x] 6. Copilot peegel: `templates/github/agents/modernizer.agent.md` (tools `[read, search]`, mudel TÄIDA) ja `templates/github/skills/java-modernize/SKILL.md`. Verify: sama sisu, versioon.
+- [x] 7. Proovikäivitus: scratch-projekt, `claude -p --agent modernizer` vanal Java-failil. Verify: leiab instanceof+cast, if-else, getter-klassi; failid ei muutu.
+- [x] 8. `python3 tools/check_course.py` PROBLEMS 0; vajadusel `tools/md_vaade.py` uutele mallidele. Verify: väljund.
+- [x] 9. HISTORY.md kirje; NOTES.md avatud punkt (lesson 0029 kinnitamata). Verify: kirjed olemas.
+- [x] 10. Copilot CLI proovikäivitus (testkoopia, mudelirida välja): esimene katse ebaõnnestus lipu tõttu (`read search` ei tööta), teine õnnestus (`view glob grep skill`). Verify: skill laadus, 5 gruppi, räsid muutmata. Text block lõks lisatud v1.2.
+
 ## Partii 42: guide vs sensor, hook-näide, spec lukus (2026-12-27)
 
 Kasutaja valis artiklist: glossary guide/sensor, PreToolUse exit 2 näide, spec külmutamine 0025-sse.

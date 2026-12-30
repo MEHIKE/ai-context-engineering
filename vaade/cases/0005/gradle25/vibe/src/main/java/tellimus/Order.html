@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cases/0005/gradle25/vibe/src/main/java/tellimus/Order.java</title>
+<link rel="stylesheet" href="../../../../../../../../../assets/style.css">
+<script src="../../../../../../../../../assets/kujundus.js"></script>
+</head>
+<body>
+<!-- Genereeritud tools/md_vaade.py abil. Ära muuda käsitsi. -->
+<p class="allikas"><a href="../../../../../../../../../index.html">Avaleht</a> · <a href="../../../../../../../../index.html">Vaadatavad failid</a> · allikas: <code>cases/0005/gradle25/vibe/src/main/java/tellimus/Order.java</code></p>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" aria-selected="true" data-tab="vaade">Vaade</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="toor">Toorsisu</button>
+</div>
+<main id="vaade">
+<h1>cases/0005/gradle25/vibe/src/main/java/tellimus/Order.java</h1>
+<pre><code class="language-java">package tellimus;
+
+public class Order {
+    private final int id;
+    private String status;
+
+    public Order(int id, String status) {
+        this.id = id;
+        this.status = status;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+}
+
+</code></pre>
+</main>
+<pre id="toor" hidden>package tellimus;
+
+public class Order {
+    private final int id;
+    private String status;
+
+    public Order(int id, String status) {
+        this.id = id;
+        this.status = status;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+}
+</pre>
+<script>
+document.querySelectorAll('[data-tab]').forEach(function (nupp) {
+  nupp.addEventListener('click', function () {
+    document.querySelectorAll('[data-tab]').forEach(function (n) {
+      n.setAttribute('aria-selected', n === nupp ? 'true' : 'false');
+    });
+    document.getElementById('vaade').hidden = nupp.dataset.tab !== 'vaade';
+    document.getElementById('toor').hidden = nupp.dataset.tab !== 'toor';
+  });
+});
+</script>
+<script src="../../../../../../../../../assets/nav.js"></script>
+</body>
+</html>

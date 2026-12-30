@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Java post-quantum krüpto: mis on kinnitatud</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/kujundus.js"></script>
+</head>
+<body>
+
+<h1>Java post-quantum krüpto: mis on kinnitatud</h1>
+<p class="lede">Mis Java pakub post-quantum (PQ) krüptograafiat, millises JDK versioonis, mida katsetasime ja mis on ainult artikli väide.</p>
+<p class="allikas">Viimati uuendatud: 2026-12-30, versioon 1.</p>
+<p class="allikas">Allikad: openjdk.org JEP 496 (ML-KEM) ja JEP 497 (ML-DSA), otsingu kokkuvõte 2026-12-30, release 24. Oracle, Java 24 teadaanne (märts 2025). JEP 527 (hübriid TLS 1.3), otsing 2026-12-30, staatus completed, release 27. NIST Federal Register, 14.08.2024 (FIPS 203, 204, 205). Artikkel: Sarath S, "SSL, TLS, HTTPS and post-quantum crypto, explained in plain English" (kleebitud 2026-12-30, Medium). Katsed: temurin 25.0.3, Homebrew 26.0.1 ja JBR 21.0.7, 2026-12-30.</p>
+
+<div class="callout">
+  <strong>Üks lause, mida pead meeles pidama</strong>
+  Java-faktid on katsetatud. Poliitika, ajakava ja protsendid tulevad artiklist ja on kinnitamata.
+</div>
+
+<h2>1. Mis Java pakub, versioonide kaupa</h2>
+<table>
+  <tr><th>JDK</th><th>ML-KEM</th><th>ML-DSA</th><th>Hübriid TLS</th><th>Märkus</th></tr>
+  <tr><td>21</td><td>ei</td><td>ei</td><td>ei</td><td>PQ API-d puuduvad (katsetatud)</td></tr>
+  <tr><td>24</td><td>jah (JEP 496)</td><td>jah (JEP 497)</td><td>ei</td><td>Oracle: API-d tulid märtsis 2025</td></tr>
+  <tr><td>25</td><td>jah</td><td>jah</td><td>ei</td><td>katsetatud, vaikimisi TLS grupid ilma hübriidita</td></tr>
+  <tr><td>26</td><td>jah</td><td>jah</td><td>ei</td><td>katsetatud, sama mis 25</td></tr>
+  <tr><td>27</td><td>eeldatav</td><td>eeldatav</td><td>jah (JEP 527)</td><td>otsing: staatus completed. Katsetamata</td></tr>
+</table>
+<p>Oracle kirjutas, et JDK 21 ja 17 saavad sama funktsionaalsuse 2027 esimesel poolel. See on plaan, mitte kinnitus.</p>
+
+<h2>2. Katsetulemused</h2>
+<ul>
+  <li>JDK 21: <code>KeyPairGenerator.getInstance("ML-KEM-768")</code> ja <code>"ML-DSA-65"</code> viskavad <code>NoSuchAlgorithmException</code>. RSA töötab.</li>
+  <li>JDK 25.0.3 ja 26.0.1: ML-KEM-768 võtme suurus 1206 baiti (avalik). ML-DSA-65 avalik võti 1974 baiti. <code>javax.crypto.KEM</code> töötab ML-KEM-768 jaoks.</li>
+  <li>ML-DSA-65 allkiri sõnumile "I am Sam": <strong>3309 baiti</strong>. Sama mis artiklis.</li>
+  <li>ML-KEM-768 krüptogramm: <strong>1088 baiti</strong>, jagatud saladus 32 baiti. Sama mis artiklis.</li>
+  <li>SLH-DSA: <code>KeyPairGenerator</code> ei leia ühtegi SLH-nimega teenust ei JDK 25 ega 26 peal. Artikli "backup" allkiri ei ole Java standardpakkujas kättesaadav.</li>
+  <li>TLS vaikimisi grupid JDK 25 ja 26 peal: <code>x25519, secp256r1, secp384r1, secp521r1, x448, ffdhe2048 ... ffdhe8192</code>. Hübriid <code>X25519MLKEM768</code> puudub. Java klient ei paku PQ-vahetust vaikimisi.</li>
+  <li>TLS protokollid vaikimisi: <code>TLSv1.3, TLSv1.2</code>.</li>
+  <li>HKDF: <code>javax.crypto.KDF.getInstance("HKDF-SHA256")</code> töötab JDK 25-s, JDK 21-s mitte. Sobib ECDH ja ML-KEM saladuste ühendamiseks.</li>
+</ul>
+
+<h2>3. Artikli väited ja nende staatus</h2>
+<table>
+  <tr><th>Väide</th><th>Staatus</th></tr>
+  <tr><td>NIST FIPS 203, 204, 205 said kinnituse 14.08.2024 (Federal Register, "effective" sama päev)</td><td>kinnitatud. Artikli kuupäev 13. august ei klapi</td></tr>
+  <tr><td>ML-KEM tuleb Kyberist, ML-DSA Dilithiumist, SLH-DSA SPHINCS+ ajast</td><td>kinnitatud (Federal Register ja sekundaarsed allikad)</td></tr>
+  <tr><td>Hübriid X25519MLKEM768 on TLS 1.3 standard RFC 10024 (aug 2026)</td><td>RFC 10024 ei leitud. Hübriid Java-s on JEP 527 (JDK 27)</td></tr>
+  <tr><td>ML-DSA-65 allkiri 3309 baiti, ML-KEM-768 krüptogramm 1088 baiti</td><td>katsetatud ✔</td></tr>
+  <tr><td>Kyber ja ML-KEM ei ole ühilduvad</td><td>kinnitatud Oracle'i kaudu (sekundaarne)</td></tr>
+  <tr><td>ML-DSA vaikeparameeter on ML-DSA-65</td><td>kinnitatud Oracle'i kaudu (JEP 497)</td></tr>
+  <tr><td>Cloudflare: 73% inimühendustest PQ (dets 2026), 31.9% origin serveritest (dets 2026, 3.7% okt 2025)</td><td>ei kontrollitud, ainult artikkel</td></tr>
+  <tr><td>Brauserid pakuvad hübriidi, PQ-sertifikaate ei usalda ükski brauser ega OS (dets 2026)</td><td>ei kontrollitud, ainult artikkel</td></tr>
+  <tr><td>AES jääb alles (Grover), NIST: "little or no advantage"</td><td>ei kontrollitud primaarallikast</td></tr>
+  <tr><td>TLS 1.0 ja 1.1 keelati märts 2021, SSL 3.0 juuni 2015</td><td>ei kontrollitud</td></tr>
+  <tr><td>RFC 9846 (juuli 2026) uuendab TLS 1.3 dokumenti</td><td>ei kontrollitud</td></tr>
+  <tr><td>"Harvest now, decrypt later": salvestatud liiklust saab hiljem lahti murda</td><td>üldine põhimõte, ei kontrollitud allikast</td></tr>
+  <tr><td>macOS LibreSSL 3.3.6 ei toeta hübriidi, OpenSSL 3.5+ toetab</td><td>ei kontrollitud</td></tr>
+</table>
+
+<h2>4. Migratsiooni järjekord (Java-põhine)</h2>
+<ol>
+  <li><strong>Inventuur.</strong> Otsi RSA, EC, DH ja ECDH kasutust ning vanu TLS versioone. Vanad TLS (1.1 ja vanem) on eraldi kõrge risk.</li>
+  <li><strong>Võtmevahetus.</strong> Esimene prioriteet. JDK 24 kuni 26: ML-KEM rakenduse tasemel. TLS hübriid JDK 27-st ja selle kontroll enne tootmist.</li>
+  <li><strong>Allkirjad.</strong> ML-DSA JDK 24+ rakenduse allkirjadeks. Avalikud sertifikaadid ei ole Java koodi otsus.</li>
+  <li><strong>Sümmeetriline.</strong> AES-256 jätkub. Lühema võtme leid on eraldi.</li>
+  <li><strong>Suurus.</strong> Testi ML-DSA ja ML-KEM suurusi JWT-des, sertifikaadiahelates ja andmebaasi veergudes.</li>
+</ol>
+
+<h2>5. Piirid</h2>
+<ul>
+  <li>JEP-tekstid on otsingu kokkuvõtetest. openjdk.org lehtede otsene avamine ei õnnestunud varasemal katsel (403).</li>
+  <li>JDK 27 hübriidi käitumist ei katsetatud. JDK 27 ei olnud selles keskkonnas.</li>
+  <li>Artikli poliitika, protsendid ja ajakava on kinnitamata.</li>
+  <li>Java-spetsiifilised suurused ja vaikimisi grupid on katsetatud JDK 25 ja 26 peal.</li>
+</ul>
+
+<div class="next-step">
+  <p>Skill: <a href="../vaade/templates/claude/skills/java-pqc/SKILL.html">java-pqc</a>. Turvaülevaataja: <a href="../vaade/templates/claude/agents/security.html">security</a>.</p>
+  <p>Seotud: <a href="java-aot.html">Java AOT</a> ja <a href="java-moderniseerimine.html">Java moderniseerimise õppelisa</a>.</p>
+</div>
+
+<script src="../assets/nav.js"></script>
+</body>
+</html>

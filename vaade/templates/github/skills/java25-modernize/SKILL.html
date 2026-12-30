@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>java25-modernize</title>
+<link rel="stylesheet" href="../../../../../assets/style.css">
+<script src="../../../../../assets/kujundus.js"></script>
+</head>
+<body>
+<!-- Genereeritud tools/md_vaade.py abil. Ära muuda käsitsi. -->
+<p class="allikas"><a href="../../../../../index.html">Avaleht</a> · <a href="../../../../index.html">Vaadatavad failid</a> · allikas: <code>templates/github/skills/java25-modernize/SKILL.md</code></p>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" aria-selected="true" data-tab="vaade">Vaade</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="toor">Toorsisu</button>
+</div>
+<main id="vaade">
+<pre><code class="language-yaml">name: java25-modernize
+description: Java 25 erinevused Java 21-st. Kasuta, kui sihtversioon on 25 (pom release 25 või toolchain 25). Lisab 22 kuni 25 finaalsed funktsioonid, eemaldatud API-d ja 25 lõksud. Eeldab skilli java-modernize. Ei muuda faile.
+</code></pre>
+<h1>java25-modernize</h1>
+<p>Eeldus: skill <code>java-modernize</code> (16 kuni 21 mustrid) kehtib ka 25 korral. See skill lisab ainult erinevused: 22 kuni 25 finaalsed funktsioonid, eemaldatud API-d ja käitumise muutused. Skill ei muuda faile.</p>
+<h2>1. Sihtversioon</h2>
+<p>Kinnita sihtversioon 25 (Maven <code>maven.compiler.release</code>, Gradle <code>options.release</code> või toolchain). Kui sihtversioon on 21, kasuta ainult <code>java-modernize</code>. Kui sihtversioon on 22 kuni 24, soovita ainult selle versiooni finaalseid funktsioone ja ütle, et see skill kirjeldab 25.</p>
+<h2>2. Uued finaalsed funktsioonid</h2>
+<table>
+<thead>
+<tr>
+<th>Vana muster</th>
+<th>Uus muster</th>
+<th>Versioon</th>
+<th>Risk</th>
+<th>Kontroll</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ThreadLocal</code> kasutaja või tenandi kontekstiks</td>
+<td><code>ScopedValue</code>: <code>ScopedValue.where(USER, u).run(...)</code></td>
+<td>25 (preview 21 kuni 24)</td>
+<td>testi vaja</td>
+<td><code>--release 25</code> kompileerub ilma liputa, käivitus annab väärtuse</td>
+</tr>
+<tr>
+<td><code>super(requirePositive(v))</code> abimeetodiga</td>
+<td>kontroll otse konstruktori alguses enne <code>super(...)</code>, ilma <code>this</code>-viiteta</td>
+<td>25 (preview 22 kuni 24)</td>
+<td>ohutu</td>
+<td><code>--release 25</code> kompileerub, käivitus annab 3</td>
+</tr>
+<tr>
+<td><code>catch (NumberFormatException e)</code>, kus <code>e</code> ei kasutata; lambda, mille parameetrit ei kasutata</td>
+<td><code>_</code></td>
+<td>22 (preview 21)</td>
+<td>ohutu</td>
+<td><code>--release 21</code> annab <code>unnamed variables are not supported in -source 21</code>; 25 kompileerub ilma liputa</td>
+</tr>
+<tr>
+<td>käsitsi tükeldamine alamlisteks (fikseeritud aken)</td>
+<td><code>stream().gather(Gatherers.windowFixed(n))</code></td>
+<td>24 (<code>Gatherers</code> puudub 21-s)</td>
+<td>testi vaja</td>
+<td>25 käivitus annab <code>[[1, 2], [3, 4], [5]]</code>; 21 ei leia <code>Gatherers</code>-it</td>
+</tr>
+</tbody>
+</table>
+<h2>3. Preview 25-s: ära soovita tootmiskoodi</h2>
+<ul>
+<li>Primitive types in patterns (JEP 507): kolmas preview. Ilma <code>--enable-preview</code>-ta viga <code>primitive patterns are a preview feature and are disabled by default</code>.</li>
+<li>Stable Values (JEP 502): preview. Ilma liputa viga <code>StableValue is a preview API and is disabled by default</code>.</li>
+<li>Structured Concurrency (JEP 505): viies preview.</li>
+<li>Vector API (JEP 508): incubator.</li>
+<li>Compact source files (JEP 512) on finaalne, aga mõeldud esimesele programmile ja skriptidele. Business-koodi see ei puuduta, ära soovita.</li>
+</ul>
+<h2>4. Eemaldatud ja aegunud (kontrolli oma koodi)</h2>
+<ul>
+<li><code>Thread.suspend()</code>, <code>Thread.resume()</code>, <code>ThreadGroup.suspend()</code>, <code>ThreadGroup.resume()</code>, <code>ThreadGroup.stop()</code>: eemaldatud JDK 23-s. Asenda kooperatiivse tühistamisega (<code>interrupt</code>, <code>ExecutorService.shutdownNow</code>). Risk: testi vaja.</li>
+<li>String Templates (<code>STR."..."</code>, JEP 430 ja 459): eemaldatud 23-s. Asenda <code>String.format</code> või text blockiga.</li>
+<li><code>sun.misc.Unsafe</code> mälumeetodid: for removal JDK 23-s (JEP 471). Asenda VarHandle (JEP 193) või Foreign Function &amp; Memory API (JEP 454).</li>
+<li><code>Object.finalize()</code> (JEP 421, alates 18): for removal. Asenda <code>Cleaner</code>-iga või try-with-resources.</li>
+</ul>
+<h2>5. Käitumise muutused</h2>
+<ul>
+<li>Virtuaallõimed ja <code>synchronized</code>: alates 24 ei kinnita <code>synchronized</code> virtuaallõime kandjalõime (pinning). Vana <code>ReentrantLock</code> workaround, mis tehti ainult pinningu pärast, on <code>testi vaja</code>.</li>
+</ul>
+<h2>6. Lõksud (kontrollitud javac 25 ja 21 peal, 2026-12-29)</h2>
+<ul>
+<li><code>ScopedValue.get()</code> ilma sidumata viskab <code>NoSuchElementException</code>, <code>ThreadLocal</code> andis <code>null</code>. Kui <code>null</code> on oodatav, kasuta <code>isBound()</code>-i (kontrollitud java 25 peal).</li>
+<li><code>ScopedValue</code> ei päri lõimi automaatselt. Lõim, mis luuakse <code>run</code>-i sees, ei näe väärtust (kontrollitud java 25 peal: <code>child thread bound: false</code>). Kui kood loob lõime või <code>ExecutorService</code>-i, edasta väärtus parameetrina.</li>
+<li><code>ScopedValue</code> on muutumatu ja kehtib ainult <code>run</code> või <code>call</code> ulatuses. <code>set</code> ja <code>remove</code> vahel käiv <code>ThreadLocal</code> kood tuleb ümber kirjutada, mitte lihtsalt asendada.</li>
+<li><code>import module java.base;</code> (JEP 511) kompileerub 25-s ilma liputa, 21-s mitte: <code>module imports are not supported in -source 21</code>. Allikad lahknevad staatuses, testi tulemus on finaalne. Ära lisa 21 sihtversiooniga koodi.</li>
+<li>Preview funktsioon kompileerub ainult <code>--enable-preview</code> lipuga. Kui build lisab lipu, tee see teadlikult ja ära jäta toodangusse.</li>
+</ul>
+<h2>7. Protsess</h2>
+<ol>
+<li>Kinnita sihtversioon 25 (punkt 1).</li>
+<li>Käi üle <code>java-modernize</code> reeglid. Need kehtivad ka 25-s.</li>
+<li>Otsi 25-spetsiifilisi mustreid: <code>ThreadLocal</code>, konstruktor, kus <code>super(</code> kutsub abimeetodit, <code>catch (... e)</code> kus <code>e</code> ei kasutata, käsitsi tükeldamine, <code>Thread.suspend</code>, <code>resume</code> või <code>stop</code>, <code>STR.</code>, <code>sun.misc.Unsafe</code>, <code>ReentrantLock</code> virtuaallõimedega, <code>finalize</code>.</li>
+<li>Märgi risk nagu <code>java-modernize</code> (<code>ohutu</code>, <code>testi vaja</code>, <code>ettepanek</code>). Preview funktsioone ära soovita.</li>
+<li>Vasta samade veergudega ja lisa veerg "kontroll" (javac, Oracle, allikas).</li>
+</ol>
+<h2>Reeglid</h2>
+<ul>
+<li>Soovitus on ainult finaalne funktsioon sihtversioonis. Preview ei ole soovitus.</li>
+<li>Moderniseerimine ei muuda käitumist. Kui muudab, märgi <code>testi vaja</code>.</li>
+<li>Ära lisa muid parandusi. Need on reviewer'i töö.</li>
+</ul>
+<!-- Versioon: 1.2, 2026-12-29 -->
+</main>
+<pre id="toor" hidden>---
+name: java25-modernize
+description: Java 25 erinevused Java 21-st. Kasuta, kui sihtversioon on 25 (pom release 25 või toolchain 25). Lisab 22 kuni 25 finaalsed funktsioonid, eemaldatud API-d ja 25 lõksud. Eeldab skilli java-modernize. Ei muuda faile.
+---
+
+# java25-modernize
+
+Eeldus: skill `java-modernize` (16 kuni 21 mustrid) kehtib ka 25 korral. See skill lisab ainult erinevused: 22 kuni 25 finaalsed funktsioonid, eemaldatud API-d ja käitumise muutused. Skill ei muuda faile.
+
+## 1. Sihtversioon
+
+Kinnita sihtversioon 25 (Maven `maven.compiler.release`, Gradle `options.release` või toolchain). Kui sihtversioon on 21, kasuta ainult `java-modernize`. Kui sihtversioon on 22 kuni 24, soovita ainult selle versiooni finaalseid funktsioone ja ütle, et see skill kirjeldab 25.
+
+## 2. Uued finaalsed funktsioonid
+
+| Vana muster | Uus muster | Versioon | Risk | Kontroll |
+|---|---|---|---|---|
+| `ThreadLocal` kasutaja või tenandi kontekstiks | `ScopedValue`: `ScopedValue.where(USER, u).run(...)` | 25 (preview 21 kuni 24) | testi vaja | `--release 25` kompileerub ilma liputa, käivitus annab väärtuse |
+| `super(requirePositive(v))` abimeetodiga | kontroll otse konstruktori alguses enne `super(...)`, ilma `this`-viiteta | 25 (preview 22 kuni 24) | ohutu | `--release 25` kompileerub, käivitus annab 3 |
+| `catch (NumberFormatException e)`, kus `e` ei kasutata; lambda, mille parameetrit ei kasutata | `_` | 22 (preview 21) | ohutu | `--release 21` annab `unnamed variables are not supported in -source 21`; 25 kompileerub ilma liputa |
+| käsitsi tükeldamine alamlisteks (fikseeritud aken) | `stream().gather(Gatherers.windowFixed(n))` | 24 (`Gatherers` puudub 21-s) | testi vaja | 25 käivitus annab `[[1, 2], [3, 4], [5]]`; 21 ei leia `Gatherers`-it |
+
+## 3. Preview 25-s: ära soovita tootmiskoodi
+
+- Primitive types in patterns (JEP 507): kolmas preview. Ilma `--enable-preview`-ta viga `primitive patterns are a preview feature and are disabled by default`.
+- Stable Values (JEP 502): preview. Ilma liputa viga `StableValue is a preview API and is disabled by default`.
+- Structured Concurrency (JEP 505): viies preview.
+- Vector API (JEP 508): incubator.
+- Compact source files (JEP 512) on finaalne, aga mõeldud esimesele programmile ja skriptidele. Business-koodi see ei puuduta, ära soovita.
+
+## 4. Eemaldatud ja aegunud (kontrolli oma koodi)
+
+- `Thread.suspend()`, `Thread.resume()`, `ThreadGroup.suspend()`, `ThreadGroup.resume()`, `ThreadGroup.stop()`: eemaldatud JDK 23-s. Asenda kooperatiivse tühistamisega (`interrupt`, `ExecutorService.shutdownNow`). Risk: testi vaja.
+- String Templates (`STR.&quot;...&quot;`, JEP 430 ja 459): eemaldatud 23-s. Asenda `String.format` või text blockiga.
+- `sun.misc.Unsafe` mälumeetodid: for removal JDK 23-s (JEP 471). Asenda VarHandle (JEP 193) või Foreign Function &amp; Memory API (JEP 454).
+- `Object.finalize()` (JEP 421, alates 18): for removal. Asenda `Cleaner`-iga või try-with-resources.
+
+## 5. Käitumise muutused
+
+- Virtuaallõimed ja `synchronized`: alates 24 ei kinnita `synchronized` virtuaallõime kandjalõime (pinning). Vana `ReentrantLock` workaround, mis tehti ainult pinningu pärast, on `testi vaja`.
+
+## 6. Lõksud (kontrollitud javac 25 ja 21 peal, 2026-12-29)
+
+- `ScopedValue.get()` ilma sidumata viskab `NoSuchElementException`, `ThreadLocal` andis `null`. Kui `null` on oodatav, kasuta `isBound()`-i (kontrollitud java 25 peal).
+- `ScopedValue` ei päri lõimi automaatselt. Lõim, mis luuakse `run`-i sees, ei näe väärtust (kontrollitud java 25 peal: `child thread bound: false`). Kui kood loob lõime või `ExecutorService`-i, edasta väärtus parameetrina.
+- `ScopedValue` on muutumatu ja kehtib ainult `run` või `call` ulatuses. `set` ja `remove` vahel käiv `ThreadLocal` kood tuleb ümber kirjutada, mitte lihtsalt asendada.
+- `import module java.base;` (JEP 511) kompileerub 25-s ilma liputa, 21-s mitte: `module imports are not supported in -source 21`. Allikad lahknevad staatuses, testi tulemus on finaalne. Ära lisa 21 sihtversiooniga koodi.
+- Preview funktsioon kompileerub ainult `--enable-preview` lipuga. Kui build lisab lipu, tee see teadlikult ja ära jäta toodangusse.
+
+## 7. Protsess
+
+1. Kinnita sihtversioon 25 (punkt 1).
+2. Käi üle `java-modernize` reeglid. Need kehtivad ka 25-s.
+3. Otsi 25-spetsiifilisi mustreid: `ThreadLocal`, konstruktor, kus `super(` kutsub abimeetodit, `catch (... e)` kus `e` ei kasutata, käsitsi tükeldamine, `Thread.suspend`, `resume` või `stop`, `STR.`, `sun.misc.Unsafe`, `ReentrantLock` virtuaallõimedega, `finalize`.
+4. Märgi risk nagu `java-modernize` (`ohutu`, `testi vaja`, `ettepanek`). Preview funktsioone ära soovita.
+5. Vasta samade veergudega ja lisa veerg &quot;kontroll&quot; (javac, Oracle, allikas).
+
+## Reeglid
+
+- Soovitus on ainult finaalne funktsioon sihtversioonis. Preview ei ole soovitus.
+- Moderniseerimine ei muuda käitumist. Kui muudab, märgi `testi vaja`.
+- Ära lisa muid parandusi. Need on reviewer&#x27;i töö.
+
+&lt;!-- Versioon: 1.2, 2026-12-29 --&gt;
+</pre>
+<script>
+document.querySelectorAll('[data-tab]').forEach(function (nupp) {
+  nupp.addEventListener('click', function () {
+    document.querySelectorAll('[data-tab]').forEach(function (n) {
+      n.setAttribute('aria-selected', n === nupp ? 'true' : 'false');
+    });
+    document.getElementById('vaade').hidden = nupp.dataset.tab !== 'vaade';
+    document.getElementById('toor').hidden = nupp.dataset.tab !== 'toor';
+  });
+});
+</script>
+<script src="../../../../../assets/nav.js"></script>
+</body>
+</html>
